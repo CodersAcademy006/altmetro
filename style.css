@@ -271,3 +271,13 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 body.zen #clock{right:12px;top:12px}
 @media (max-width:860px){#clock{top:calc(var(--pt) + 4px);right:8px}}
 #budget .budget-why{margin:4px 0 0;font-size:11px;color:var(--mute);line-height:1.35}
+/* loading: a train pulls into the station, opens its doors, and leaves */
+.ld-scene{display:block;width:min(320px,80vw);height:auto;margin:0 auto 14px;overflow:hidden}
+.ld-roof,.ld-post{fill:#2a3344}.ld-rail{fill:#3a4456}.ld-plat{fill:#1f2735}.ld-edge{fill:#f2c029}
+.ld-body,.ld-nose{fill:#b04ad8}.ld-band{fill:#f2f2f2;opacity:.85}.ld-win{fill:#dfe8ff;opacity:.9}.ld-gap{fill:#0d1118}.ld-door{fill:#d9d9e3}
+.ld-train{transform:translateX(-300px);animation:ld-run 3.6s infinite}
+.ld-door{transform-box:fill-box;animation:ld-door 3.6s infinite ease-in-out}
+.ld-door.l{--d:-7px}.ld-door.r{--d:7px}
+@keyframes ld-run{0%{transform:translateX(-300px);animation-timing-function:cubic-bezier(.15,.75,.3,1)}42%{transform:translateX(27px)}74%{transform:translateX(27px);animation-timing-function:cubic-bezier(.6,0,.85,.4)}100%{transform:translateX(360px)}}
+@keyframes ld-door{0%,46%{transform:none}52%,66%{transform:translateX(var(--d))}72%,100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.ld-train{animation:none;transform:translateX(27px)}.ld-door{animation:none}}
