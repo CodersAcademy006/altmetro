@@ -1,0 +1,451 @@
+{
+ "note": "Inputs for scripts/flyover-impact.mjs. peakVehPerHour = one way, morning peak, PCU: rough values from the counts in cities/bengaluru/data.json and research/flyovers/README.md; treat as assumptions.",
+ "params": {},
+ "projects": [
+  {
+   "id": "ejipura",
+   "name": "Ejipura to Kendriya Sadan elevated corridor",
+   "kind": "flyover",
+   "road": "Inner Ring Road, Koramangala",
+   "status": "under construction (missed Jul, Aug, Oct 2026 targets)",
+   "start": "2017-05",
+   "target": "2026-12",
+   "peakVehPerHour": 2900,
+   "lanes": 3,
+   "lanesDuring": 2,
+   "junctions": 3,
+   "flyKm": 2.4,
+   "through": 0.6,
+   "flyLanes": 2,
+   "cost": "₹158 cr (2017), ₹307 cr (2025)",
+   "at": [
+    12.93846,
+    77.62917
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1083590201,
+    1083590202,
+    1083590203,
+    1083590204,
+    1083590205,
+    1083590207,
+    1513448485,
+    1513448486,
+    1513448487,
+    1513448488
+   ],
+   "sources": [
+    "https://www.thenewsminute.com/karnataka/delays-debt-disputes-inside-the-saga-of-bengalurus-ejipura-flyover",
+    "https://www.oneindia.com/bengaluru/gta-6-is-finally-here-but-bengalurus-ejipura-flyover-is-still-waiting-after-9-years-8264103.html",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/b-smile-to-handle-ejipura-flyover-baiyappanahalli-underbridge-projects-in-bengaluru-3739490"
+   ],
+   "note": "Project report: 8,000 to 11,000 PCU per peak hour at each of its 3 junctions; peak flow here = about 30% of that, one way (assumption)."
+  },
+  {
+   "id": "yelahanka",
+   "name": "Yelahanka flyover (Doddaballapur Road)",
+   "kind": "flyover",
+   "road": "Doddaballapur Road, Yelahanka",
+   "status": "under construction (80% in Jul 2026)",
+   "start": "2021-12",
+   "target": "2026-09",
+   "peakVehPerHour": 1600,
+   "lanes": 2,
+   "lanesDuring": 1,
+   "junctions": 3,
+   "flyKm": 2.0,
+   "through": 0.6,
+   "flyLanes": 2,
+   "cost": "₹142 to 175 cr",
+   "at": [
+    13.09523,
+    77.59427
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1154807826,
+    1154807827,
+    1154807828,
+    1154807829,
+    1154807830,
+    1154807831,
+    1154807832,
+    1154807833
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
+   ]
+  },
+  {
+   "id": "dommasandra",
+   "name": "Dommasandra flyover",
+   "kind": "flyover",
+   "road": "Sarjapur Road at Dommasandra",
+   "status": "stalled (over half unfinished, Oct 2026)",
+   "start": "2020-09",
+   "peakVehPerHour": 1300,
+   "lanes": 2,
+   "lanesDuring": 1,
+   "junctions": 1,
+   "flyKm": 0.8,
+   "through": 0.6,
+   "flyLanes": 2,
+   "at": [
+    12.88372,
+    77.75088
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1070318376,
+    1070318377
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
+   ],
+   "note": "1.4 km takes up to an hour at peak (news, Oct 2026)."
+  },
+  {
+   "id": "windtunnel",
+   "name": "Wind Tunnel Road underpass",
+   "kind": "underpass",
+   "road": "Old Airport Road at Wind Tunnel Road",
+   "status": "under construction (75% in Jul 2026)",
+   "start": "2025-01",
+   "target": "2026-11",
+   "peakVehPerHour": 3500,
+   "lanes": 3,
+   "lanesDuring": 2,
+   "junctions": 1,
+   "flyKm": 0.3,
+   "through": 0.7,
+   "flyLanes": 2,
+   "cost": "₹19 cr",
+   "at": [
+    12.95946,
+    77.65337
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1499936122,
+    1499936123,
+    1499936124,
+    1499936125,
+    1499936126
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
+   ],
+   "note": "Last piece of the Old Airport Road signal-free corridor; queues from the earlier underpasses already end here.",
+   "downstreamRatio": 0.9
+  },
+  {
+   "id": "hmt",
+   "name": "HMT Road and Pipeline Road junction underpass",
+   "kind": "underpass",
+   "road": "Outer Ring Road (Kengeri side) at HMT Road",
+   "status": "under construction (no update since Jan 2026)",
+   "start": "2020-11",
+   "target": "2026-02",
+   "peakVehPerHour": 3000,
+   "lanes": 3,
+   "lanesDuring": 2,
+   "junctions": 1,
+   "flyKm": 1.0,
+   "through": 0.6,
+   "flyLanes": 2,
+   "at": [
+    13.03529,
+    77.53705
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1353056845,
+    1353056848
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
+   ]
+  },
+  {
+   "id": "annapoorneshwari",
+   "name": "Annapoorneshwari Nagar junction underpass",
+   "kind": "underpass",
+   "road": "Outer Ring Road (Kengeri side)",
+   "status": "stalled since 2022",
+   "start": "2022-07",
+   "target": "2026-03",
+   "peakVehPerHour": 3000,
+   "lanes": 3,
+   "lanesDuring": 2,
+   "junctions": 1,
+   "flyKm": 0.4,
+   "through": 0.6,
+   "flyLanes": 2,
+   "at": [
+    12.98036,
+    77.51107
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1464069264,
+    1464069265,
+    1464069266
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
+   ]
+  },
+  {
+   "id": "pipeline",
+   "name": "Pipeline Road underpass (Kurubarahalli)",
+   "kind": "underpass",
+   "road": "Pipeline Road, West of Chord Road",
+   "status": "under construction (no update since Jan 2026)",
+   "start": "2022-07",
+   "target": "2026-06",
+   "peakVehPerHour": 1800,
+   "lanes": 2,
+   "lanesDuring": 1,
+   "junctions": 1,
+   "flyKm": 0.9,
+   "through": 0.6,
+   "flyLanes": 2,
+   "at": [
+    12.99829,
+    77.52492
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1359072759,
+    1359263210
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
+   ]
+  },
+  {
+   "id": "ullal",
+   "name": "Ullal Main Road grade separator",
+   "kind": "underpass",
+   "road": "Outer Ring Road (Kengeri side) at Ullal Main Road",
+   "status": "stalled (no update since Jan 2026)",
+   "start": "2020-11",
+   "target": "2026-02",
+   "peakVehPerHour": 3000,
+   "lanes": 3,
+   "lanesDuring": 2,
+   "junctions": 1,
+   "flyKm": 0.3,
+   "through": 0.6,
+   "flyLanes": 2,
+   "at": [
+    12.955,
+    77.504
+   ],
+   "approxPosition": true,
+   "osmWays": [],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
+   ]
+  },
+  {
+   "id": "rrnagar",
+   "name": "RR Nagar Arch flyover",
+   "kind": "flyover",
+   "road": "Mysuru Road at the RR Nagar Arch",
+   "status": "stalled about 2 years, half built",
+   "start": "2023-01",
+   "target": "2024-06",
+   "peakVehPerHour": 3500,
+   "lanes": 3,
+   "lanesDuring": 2,
+   "junctions": 1,
+   "flyKm": 0.3,
+   "through": 0.6,
+   "flyLanes": 2,
+   "cost": "₹71.4 cr",
+   "at": [
+    12.9364,
+    77.51867
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1163891139
+   ],
+   "sources": [],
+   "note": "The half-built ramp narrows the junction (\"permanent bottleneck\", news)."
+  },
+  {
+   "id": "varthur",
+   "name": "Varthur elevated corridor",
+   "kind": "flyover",
+   "road": "Varthur Road",
+   "status": "unconfirmed status",
+   "peakVehPerHour": 2000,
+   "lanes": 2,
+   "lanesDuring": 1,
+   "junctions": 2,
+   "flyKm": 1.7,
+   "through": 0.6,
+   "flyLanes": 2,
+   "cost": "₹482 to 488 cr (corridor)",
+   "approxPosition": false,
+   "osmWays": [
+    1122561048,
+    1420862333,
+    1435013052
+   ],
+   "sources": [],
+   "at": [
+    12.9572,
+    77.74558
+   ]
+  },
+  {
+   "id": "mehkri",
+   "name": "Mehkri Circle rotary flyover (Ballari Road, BDA)",
+   "kind": "flyover",
+   "road": "Ballari Road, Mehkri Circle",
+   "status": "tendered, no award found",
+   "peakVehPerHour": 5000,
+   "lanes": 4,
+   "lanesDuring": 3,
+   "junctions": 2,
+   "flyKm": 1.7,
+   "through": 0.6,
+   "flyLanes": 2,
+   "cost": "₹405 to 420 cr",
+   "at": [
+    13.02036,
+    77.58397
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1576066143,
+    1576066144,
+    1576066155,
+    1576066156,
+    1576066157,
+    1576066158,
+    1576066159,
+    1576066160,
+    1576066161,
+    1576066162,
+    1576066163,
+    1576066164,
+    1576066165,
+    1576066166,
+    1576066167,
+    1576066168,
+    1576066169
+   ],
+   "sources": [],
+   "note": "Hebbal carries about 5 lakh vehicles a day."
+  },
+  {
+   "id": "ioc",
+   "name": "IOC junction rotary flyover and Baiyappanahalli rail bridge",
+   "kind": "flyover",
+   "road": "Dodda Banaswadi Road at the IOC junction",
+   "status": "work started (Sep 2026)",
+   "start": "2026-09",
+   "target": "2028-06",
+   "peakVehPerHour": 2000,
+   "lanes": 2,
+   "lanesDuring": 1,
+   "junctions": 1,
+   "flyKm": 1.0,
+   "through": 0.6,
+   "flyLanes": 2,
+   "cost": "₹436.44 cr",
+   "at": [
+    13.00414,
+    77.6368
+   ],
+   "approxPosition": false,
+   "osmWays": [
+    1293853710,
+    1293853712,
+    1293853713,
+    1293853715,
+    1293853716
+   ],
+   "sources": [
+    "https://www.moneycontrol.com/news/india/bengaluru-s-first-rotary-flyover-work-begins-at-ioc-junction-in-byappanahalli-at-rs-436-crore-14022749.html"
+   ]
+  },
+  {
+   "id": "sadahalli",
+   "name": "Sadahalli underpass (airport road, NHAI)",
+   "kind": "underpass",
+   "road": "NH-44 Ballari Road at Sadahalli",
+   "status": "under construction, night work only",
+   "start": "2026-09",
+   "target": "2027-12",
+   "peakVehPerHour": 3400,
+   "lanes": 3,
+   "lanesDuring": 3,
+   "junctions": 1,
+   "flyKm": 0.75,
+   "through": 0.85,
+   "flyLanes": 2,
+   "cost": "₹35 cr",
+   "at": [
+    13.169,
+    77.637
+   ],
+   "approxPosition": true,
+   "osmWays": [],
+   "sources": [],
+   "nightWorkOnly": true
+  },
+  {
+   "id": "kanteerava",
+   "name": "Kanteerava Studio underpass (BDA)",
+   "kind": "underpass",
+   "road": "Outer Ring Road near Kanteerava Studio",
+   "status": "resumed Dec 2025 after 10 years",
+   "start": "2016-01",
+   "target": "2026-06",
+   "peakVehPerHour": 3000,
+   "lanes": 3,
+   "lanesDuring": 2,
+   "junctions": 1,
+   "flyKm": 0.5,
+   "through": 0.6,
+   "flyLanes": 2,
+   "cost": "₹40 cr works + ₹60 cr land",
+   "at": [
+    13.0204,
+    77.5323
+   ],
+   "approxPosition": true,
+   "osmWays": [],
+   "sources": []
+  },
+  {
+   "id": "okalipuram",
+   "name": "Okalipuram rail underpass (8-lane corridor)",
+   "kind": "underpass",
+   "road": "Okalipuram, Majestic to Magadi Road",
+   "status": "stalled",
+   "start": "2015-01",
+   "target": "2025-02",
+   "peakVehPerHour": 2500,
+   "lanes": 3,
+   "lanesDuring": 2,
+   "junctions": 1,
+   "flyKm": 0.5,
+   "through": 0.6,
+   "flyLanes": 2,
+   "at": [
+    12.982,
+    77.5645
+   ],
+   "approxPosition": true,
+   "osmWays": [],
+   "sources": []
+  }
+ ]
+}

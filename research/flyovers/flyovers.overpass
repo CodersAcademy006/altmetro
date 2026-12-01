@@ -1,0 +1,11 @@
+[out:json][timeout:150];
+(
+  // roads being built (any road under construction that is a bridge, or named as a flyover)
+  way["highway"="construction"]["bridge"](12.75,77.35,13.25,77.85);
+  way["highway"="construction"]["name"~"[Ff]lyover|[Gg]rade [Ss]eparator|[Ee]levated|[Uu]nderpass"](12.75,77.35,13.25,77.85);
+  way["construction"]["bridge"]["construction"~"primary|secondary|trunk|tertiary|motorway|road|unclassified"](12.75,77.35,13.25,77.85);
+  // flyovers that exist (main roads on bridges), to learn from past examples
+  way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link)$"]["bridge"="yes"]["layer"~"^[1-9]"](12.75,77.35,13.25,77.85);
+  way["highway"]["name"~"[Ff]lyover"](12.75,77.35,13.25,77.85);
+);
+out tags geom;

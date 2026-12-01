@@ -1,0 +1,962 @@
+[
+ {
+  "id": "ejipura",
+  "name": "Ejipura to Kendriya Sadan elevated corridor",
+  "at": [
+   12.93846,
+   77.62917
+  ],
+  "yearsUnderWork": 9.6,
+  "lostVehicleHoursSoFar": 11208099,
+  "lostValueCroreSoFar": 273.5,
+  "before": {
+   "junctionMin": 13.332277348217797,
+   "queueMin": 13.332277348217797,
+   "downMin": 1.687614087154551,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 2958,
+   "perVehMin": 15.019891435372347
+  },
+  "during": {
+   "junctionMin": 26.42041049228805,
+   "queueMin": 26.42041049228805,
+   "downMin": 0.59948094299188,
+   "X": 1.265692236846885,
+   "downX": 0.5780000000000001,
+   "served": 1676.2,
+   "perVehMin": 27.019891435313163,
+   "divertedPerHour": 1168
+  },
+  "opened": {
+   "junctionMin": -0.5031408179585942,
+   "queueMin": 0.7928591820414059,
+   "downMin": 4.444092449405932,
+   "X": 0.8615384615384617,
+   "deckX": 0.512842105263158,
+   "downX": 1.12,
+   "served": 3248.0000000000005,
+   "perVehMin": 3.940951631447338
+  },
+  "longRun": {
+   "junctionMin": 1.6264143815088534,
+   "queueMin": 2.922414381508853,
+   "downMin": 11.22964200170973,
+   "X": 1.0481932697600003,
+   "deckX": 0.6239508358413476,
+   "downX": 1.3479907504128001,
+   "served": 3909.1731761971205,
+   "demand": 3952,
+   "perVehMin": 12.856056383218583
+  },
+  "longNoBuild": {
+   "junctionMin": 35.00481002738882,
+   "queueMin": 35.00481002738882,
+   "downMin": 1.687614087154551,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 2958,
+   "perVehMin": 36.69242411454337
+  },
+  "extraDuringVehHoursADay": 3898,
+  "savedAtOpeningVehHoursADay": 3598,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 1.63
+ },
+ {
+  "id": "yelahanka",
+  "name": "Yelahanka flyover (Doddaballapur Road)",
+  "at": [
+   13.09523,
+   77.59427
+  ],
+  "yearsUnderWork": 5,
+  "lostVehicleHoursSoFar": 3224313,
+  "lostValueCroreSoFar": 78.7,
+  "before": {
+   "junctionMin": 13.55169467187181,
+   "queueMin": 13.55169467187181,
+   "downMin": 1.8647085368400167,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 1632,
+   "perVehMin": 15.416403208711825
+  },
+  "during": {
+   "junctionMin": 26.85766858962081,
+   "queueMin": 26.85766858962081,
+   "downMin": 0.5587346190111635,
+   "X": 1.2666060684851428,
+   "downX": 0.4335,
+   "served": 693.6,
+   "perVehMin": 27.416403208673447,
+   "divertedPerHour": 931
+  },
+  "opened": {
+   "junctionMin": -0.19610711264774885,
+   "queueMin": 0.8838928873522509,
+   "downMin": 4.517231557290603,
+   "X": 0.8615384615384618,
+   "deckX": 0.28294736842105267,
+   "downX": 1.12,
+   "served": 1792.0000000000002,
+   "perVehMin": 4.321124444642854
+  },
+  "longRun": {
+   "junctionMin": 2.0557065940492687,
+   "queueMin": 3.1357065940492683,
+   "downMin": 11.261854862669766,
+   "X": 1.0481932697600003,
+   "deckX": 0.34424873701591585,
+   "downX": 1.3479907504128001,
+   "served": 2156.7852006604803,
+   "demand": 2180,
+   "perVehMin": 13.317561456719035
+  },
+  "longNoBuild": {
+   "junctionMin": 35.09861901465795,
+   "queueMin": 35.09861901465795,
+   "downMin": 1.8647085368400167,
+   "X": 1.3626512506880002,
+   "downX": 1.02,
+   "served": 1632,
+   "perVehMin": 36.96332755149797
+  },
+  "extraDuringVehHoursADay": 2150,
+  "savedAtOpeningVehHoursADay": 1988,
+  "junctionReliefAtOpening": 0.54,
+  "downstreamChangeAtOpening": 1.42
+ },
+ {
+  "id": "dommasandra",
+  "name": "Dommasandra flyover",
+  "at": [
+   12.88372,
+   77.75088
+  ],
+  "yearsUnderWork": 6.2,
+  "lostVehicleHoursSoFar": 3274210,
+  "lostValueCroreSoFar": 79.9,
+  "before": {
+   "junctionMin": 4.553842462716225,
+   "queueMin": 4.553842462716225,
+   "downMin": 1.942274535192979,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 1326,
+   "perVehMin": 6.496116997909204
+  },
+  "during": {
+   "junctionMin": 17.934077527021746,
+   "queueMin": 17.934077527021746,
+   "downMin": 0.5620394708305381,
+   "X": 1.5678484606868182,
+   "downX": 0.43349999999999994,
+   "served": 563.55,
+   "perVehMin": 18.496116997875337,
+   "divertedPerHour": 590
+  },
+  "opened": {
+   "junctionMin": -0.11905242621414051,
+   "queueMin": 0.3129475737858594,
+   "downMin": 4.553842462716225,
+   "X": 0.8615384615384617,
+   "deckX": 0.2298947368421053,
+   "downX": 1.12,
+   "served": 1456.0000000000002,
+   "perVehMin": 4.4347900365020845
+  },
+  "longRun": {
+   "junctionMin": 0.6518035309405316,
+   "queueMin": 1.0838035309405316,
+   "downMin": 11.278361599939258,
+   "X": 1.0481932697600003,
+   "deckX": 0.2797020988254316,
+   "downX": 1.3479907504128001,
+   "served": 1752.3879755366402,
+   "demand": 1771,
+   "perVehMin": 11.93016513087979
+  },
+  "longNoBuild": {
+   "junctionMin": 11.71556807883832,
+   "queueMin": 11.71556807883832,
+   "downMin": 1.942274535192979,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 1326,
+   "perVehMin": 13.6578426140313
+  },
+  "extraDuringVehHoursADay": 1747,
+  "savedAtOpeningVehHoursADay": 300,
+  "junctionReliefAtOpening": 0.54,
+  "downstreamChangeAtOpening": 1.34
+ },
+ {
+  "id": "windtunnel",
+  "name": "Wind Tunnel Road underpass",
+  "at": [
+   12.95946,
+   77.65337
+  ],
+  "yearsUnderWork": 1.9,
+  "lostVehicleHoursSoFar": 2700489,
+  "lostValueCroreSoFar": 65.9,
+  "before": {
+   "junctionMin": 4.428297101099827,
+   "queueMin": 4.428297101099827,
+   "downMin": 4.829377196135785,
+   "X": 1.12,
+   "downX": 1.1333333333333333,
+   "served": 3570,
+   "perVehMin": 9.257674297235612
+  },
+  "during": {
+   "junctionMin": 20.635043704951542,
+   "queueMin": 20.635043704951542,
+   "downMin": 0.6226305922777251,
+   "X": 1.661570875174092,
+   "downX": 0.6422222222222222,
+   "served": 2023.0000000000002,
+   "perVehMin": 21.257674297230277,
+   "divertedPerHour": 625
+  },
+  "opened": {
+   "junctionMin": 0.020126030597157583,
+   "queueMin": 0.20912603059715756,
+   "downMin": 8.13150179086801,
+   "X": 0.8615384615384616,
+   "deckX": 0.7221052631578947,
+   "downX": 1.2444444444444445,
+   "served": 3920,
+   "perVehMin": 8.151627821465167
+  },
+  "longRun": {
+   "junctionMin": 0.5665232995905545,
+   "queueMin": 0.7555232995905544,
+   "downMin": 15.833643690778596,
+   "X": 1.0481932697600003,
+   "deckX": 0.8785514642593685,
+   "downX": 1.5018398616462225,
+   "served": 4730.795564185601,
+   "demand": 4769,
+   "perVehMin": 16.40016699036915
+  },
+  "longNoBuild": {
+   "junctionMin": 11.661649625401463,
+   "queueMin": 11.661649625401463,
+   "downMin": 4.829377196135785,
+   "X": 1.3626512506880002,
+   "downX": 1.1333333333333333,
+   "served": 3570,
+   "perVehMin": 16.491026821537247
+  },
+  "extraDuringVehHoursADay": 4704,
+  "savedAtOpeningVehHoursADay": 434,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 0.68
+ },
+ {
+  "id": "hmt",
+  "name": "HMT Road and Pipeline Road junction underpass",
+  "at": [
+   13.03529,
+   77.53705
+  ],
+  "yearsUnderWork": 6.1,
+  "lostVehicleHoursSoFar": 7354736,
+  "lostValueCroreSoFar": 179.5,
+  "before": {
+   "junctionMin": 4.441031464571654,
+   "queueMin": 4.441031464571654,
+   "downMin": 1.6792853089020914,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 3060,
+   "perVehMin": 6.120316773473745
+  },
+  "during": {
+   "junctionMin": 17.521307093690137,
+   "queueMin": 17.521307093690137,
+   "downMin": 0.5990096797449506,
+   "X": 1.557404841532116,
+   "downX": 0.578,
+   "served": 1734,
+   "perVehMin": 18.12031677344328,
+   "divertedPerHour": 712
+  },
+  "opened": {
+   "junctionMin": -0.2740512119574308,
+   "queueMin": 0.2659487880425692,
+   "downMin": 4.441031464571654,
+   "X": 0.8615384615384617,
+   "deckX": 0.5305263157894737,
+   "downX": 1.12,
+   "served": 3360.0000000000005,
+   "perVehMin": 4.166980252614223
+  },
+  "longRun": {
+   "junctionMin": 0.4372920470345264,
+   "queueMin": 0.9772920470345264,
+   "downMin": 11.228316234511983,
+   "X": 1.0481932697600003,
+   "deckX": 0.6454663819048423,
+   "downX": 1.3479907504128001,
+   "served": 4043.9722512384005,
+   "demand": 4088,
+   "perVehMin": 11.66560828154651
+  },
+  "longNoBuild": {
+   "junctionMin": 11.66698333900504,
+   "queueMin": 11.66698333900504,
+   "downMin": 1.6792853089020914,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 3060,
+   "perVehMin": 13.34626864790713
+  },
+  "extraDuringVehHoursADay": 4032,
+  "savedAtOpeningVehHoursADay": 656,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 1.64
+ },
+ {
+  "id": "annapoorneshwari",
+  "name": "Annapoorneshwari Nagar junction underpass",
+  "at": [
+   12.98036,
+   77.51107
+  ],
+  "yearsUnderWork": 4.4,
+  "lostVehicleHoursSoFar": 5344684,
+  "lostValueCroreSoFar": 130.4,
+  "before": {
+   "junctionMin": 4.441031464571654,
+   "queueMin": 4.441031464571654,
+   "downMin": 1.6792853089020914,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 3060,
+   "perVehMin": 6.120316773473745
+  },
+  "during": {
+   "junctionMin": 17.521307093690137,
+   "queueMin": 17.521307093690137,
+   "downMin": 0.5990096797449506,
+   "X": 1.557404841532116,
+   "downX": 0.578,
+   "served": 1734,
+   "perVehMin": 18.12031677344328,
+   "divertedPerHour": 712
+  },
+  "opened": {
+   "junctionMin": 0.04353207314475719,
+   "queueMin": 0.2595320731447572,
+   "downMin": 4.441031464571654,
+   "X": 0.8615384615384617,
+   "deckX": 0.5305263157894737,
+   "downX": 1.12,
+   "served": 3360.0000000000005,
+   "perVehMin": 4.484563537716411
+  },
+  "longRun": {
+   "junctionMin": 0.7472322345196831,
+   "queueMin": 0.9632322345196831,
+   "downMin": 11.228316234511983,
+   "X": 1.0481932697600003,
+   "deckX": 0.6454663819048423,
+   "downX": 1.3479907504128001,
+   "served": 4043.9722512384005,
+   "demand": 4088,
+   "perVehMin": 11.975548469031665
+  },
+  "longNoBuild": {
+   "junctionMin": 11.66698333900504,
+   "queueMin": 11.66698333900504,
+   "downMin": 1.6792853089020914,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 3060,
+   "perVehMin": 13.34626864790713
+  },
+  "extraDuringVehHoursADay": 4032,
+  "savedAtOpeningVehHoursADay": 550,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 1.64
+ },
+ {
+  "id": "pipeline",
+  "name": "Pipeline Road underpass (Kurubarahalli)",
+  "at": [
+   12.99829,
+   77.52492
+  ],
+  "yearsUnderWork": 4.4,
+  "lostVehicleHoursSoFar": 3206545,
+  "lostValueCroreSoFar": 78.2,
+  "before": {
+   "junctionMin": 4.499358868961796,
+   "queueMin": 4.499358868961796,
+   "downMin": 1.8245966692414837,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 1836,
+   "perVehMin": 6.323955538203279
+  },
+  "during": {
+   "junctionMin": 17.766812601838115,
+   "queueMin": 17.766812601838115,
+   "downMin": 0.5571429363327878,
+   "X": 1.563623675387627,
+   "downX": 0.43350000000000005,
+   "served": 780.3000000000001,
+   "perVehMin": 18.32395553818407,
+   "divertedPerHour": 820
+  },
+  "opened": {
+   "junctionMin": -0.19978598626634161,
+   "queueMin": 0.28621401373365857,
+   "downMin": 4.499358868961796,
+   "X": 0.8615384615384616,
+   "deckX": 0.3183157894736843,
+   "downX": 1.12,
+   "served": 2016.0000000000002,
+   "perVehMin": 4.299572882695454
+  },
+  "longRun": {
+   "junctionMin": 0.5407400831929438,
+   "queueMin": 1.0267400831929439,
+   "downMin": 11.253888783476539,
+   "X": 1.0481932697600003,
+   "deckX": 0.3872798291429054,
+   "downX": 1.3479907504128001,
+   "served": 2426.3833507430404,
+   "demand": 2453,
+   "perVehMin": 11.794628866669482
+  },
+  "longNoBuild": {
+   "junctionMin": 11.691805636886489,
+   "queueMin": 11.691805636886489,
+   "downMin": 1.8245966692414837,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 1836,
+   "perVehMin": 13.516402306127972
+  },
+  "extraDuringVehHoursADay": 2419,
+  "savedAtOpeningVehHoursADay": 408,
+  "junctionReliefAtOpening": 0.54,
+  "downstreamChangeAtOpening": 1.47
+ },
+ {
+  "id": "ullal",
+  "name": "Ullal Main Road grade separator",
+  "at": [
+   12.955,
+   77.504
+  ],
+  "yearsUnderWork": 6.1,
+  "lostVehicleHoursSoFar": 7354736,
+  "lostValueCroreSoFar": 179.5,
+  "before": {
+   "junctionMin": 4.441031464571654,
+   "queueMin": 4.441031464571654,
+   "downMin": 1.6792853089020914,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 3060,
+   "perVehMin": 6.120316773473745
+  },
+  "during": {
+   "junctionMin": 17.521307093690137,
+   "queueMin": 17.521307093690137,
+   "downMin": 0.5990096797449506,
+   "X": 1.557404841532116,
+   "downX": 0.578,
+   "served": 1734,
+   "perVehMin": 18.12031677344328,
+   "divertedPerHour": 712
+  },
+  "opened": {
+   "junctionMin": 0.09646262066178848,
+   "queueMin": 0.2584626206617885,
+   "downMin": 4.441031464571654,
+   "X": 0.8615384615384617,
+   "deckX": 0.5305263157894737,
+   "downX": 1.12,
+   "served": 3360.0000000000005,
+   "perVehMin": 4.537494085233442
+  },
+  "longRun": {
+   "junctionMin": 0.7988889324338759,
+   "queueMin": 0.9608889324338759,
+   "downMin": 11.228316234511983,
+   "X": 1.0481932697600003,
+   "deckX": 0.6454663819048423,
+   "downX": 1.3479907504128001,
+   "served": 4043.9722512384005,
+   "demand": 4088,
+   "perVehMin": 12.027205166945858
+  },
+  "longNoBuild": {
+   "junctionMin": 11.66698333900504,
+   "queueMin": 11.66698333900504,
+   "downMin": 1.6792853089020914,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 3060,
+   "perVehMin": 13.34626864790713
+  },
+  "extraDuringVehHoursADay": 4032,
+  "savedAtOpeningVehHoursADay": 532,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 1.64
+ },
+ {
+  "id": "rrnagar",
+  "name": "RR Nagar Arch flyover",
+  "at": [
+   12.9364,
+   77.51867
+  ],
+  "yearsUnderWork": 3.9,
+  "lostVehicleHoursSoFar": 5524607,
+  "lostValueCroreSoFar": 134.8,
+  "before": {
+   "junctionMin": 4.428297101099827,
+   "queueMin": 4.428297101099827,
+   "downMin": 1.6435366157919111,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 3570,
+   "perVehMin": 6.071833716891738
+  },
+  "during": {
+   "junctionMin": 17.474776786518593,
+   "queueMin": 17.474776786518593,
+   "downMin": 0.5970569303632014,
+   "X": 1.5560852209767773,
+   "downX": 0.5780000000000001,
+   "served": 2023.0000000000002,
+   "perVehMin": 18.07183371688391,
+   "divertedPerHour": 834
+  },
+  "opened": {
+   "junctionMin": 0.0926993272467487,
+   "queueMin": 0.2546993272467487,
+   "downMin": 4.428297101099827,
+   "X": 0.8615384615384617,
+   "deckX": 0.6189473684210526,
+   "downX": 1.12,
+   "served": 3920,
+   "perVehMin": 4.520996428346575
+  },
+  "longRun": {
+   "junctionMin": 0.788285406896767,
+   "queueMin": 0.9502854068967669,
+   "downMin": 11.222820205856243,
+   "X": 1.0481932697600003,
+   "deckX": 0.7530441122223159,
+   "downX": 1.3479907504128001,
+   "served": 4717.967626444801,
+   "demand": 4769,
+   "perVehMin": 12.01110561275301
+  },
+  "longNoBuild": {
+   "junctionMin": 11.661649625401463,
+   "queueMin": 11.661649625401463,
+   "downMin": 1.6435366157919111,
+   "X": 1.3626512506880002,
+   "downX": 1.02,
+   "served": 3570,
+   "perVehMin": 13.305186241193374
+  },
+  "extraDuringVehHoursADay": 4704,
+  "savedAtOpeningVehHoursADay": 608,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 1.69
+ },
+ {
+  "id": "varthur",
+  "name": "Varthur elevated corridor",
+  "at": [
+   12.9572,
+   77.74558
+  ],
+  "yearsUnderWork": 0,
+  "lostVehicleHoursSoFar": 0,
+  "lostValueCroreSoFar": 0,
+  "before": {
+   "junctionMin": 8.969883719183311,
+   "queueMin": 8.969883719183311,
+   "downMin": 1.7909453421137087,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 2040,
+   "perVehMin": 10.76082906129702
+  },
+  "during": {
+   "junctionMin": 22.20495968540298,
+   "queueMin": 22.20495968540298,
+   "downMin": 0.5558693758178972,
+   "X": 1.3405125287001924,
+   "downX": 0.4335,
+   "served": 867,
+   "perVehMin": 22.76082906125829,
+   "divertedPerHour": 1101
+  },
+  "opened": {
+   "junctionMin": -0.3591477226126302,
+   "queueMin": 0.5588522773873701,
+   "downMin": 4.484941859591656,
+   "X": 0.8615384615384616,
+   "deckX": 0.35368421052631577,
+   "downX": 1.12,
+   "served": 2240,
+   "perVehMin": 4.125794136979025
+  },
+  "longRun": {
+   "junctionMin": 1.1047396968519165,
+   "queueMin": 2.022739696851917,
+   "downMin": 11.247507262848762,
+   "X": 1.04819326976,
+   "deckX": 0.4303109212698948,
+   "downX": 1.3479907504128,
+   "served": 2695.9815008256,
+   "demand": 2725,
+   "perVehMin": 12.352246959700679
+  },
+  "longNoBuild": {
+   "junctionMin": 23.371221145738215,
+   "queueMin": 23.371221145738215,
+   "downMin": 1.7909453421137087,
+   "X": 1.3626512506880002,
+   "downX": 1.02,
+   "served": 2040,
+   "perVehMin": 25.162166487851923
+  },
+  "extraDuringVehHoursADay": 2688,
+  "savedAtOpeningVehHoursADay": 1486,
+  "junctionReliefAtOpening": 0.54,
+  "downstreamChangeAtOpening": 1.5
+ },
+ {
+  "id": "mehkri",
+  "name": "Mehkri Circle rotary flyover (Ballari Road, BDA)",
+  "at": [
+   13.02036,
+   77.58397
+  ],
+  "yearsUnderWork": 0,
+  "lostVehicleHoursSoFar": 0,
+  "lostValueCroreSoFar": 0,
+  "before": {
+   "junctionMin": 8.810309960097678,
+   "queueMin": 8.810309960097678,
+   "downMin": 1.5730678732248815,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 5100,
+   "perVehMin": 10.383377833322559
+  },
+  "during": {
+   "junctionMin": 21.76404426091535,
+   "queueMin": 21.76404426091535,
+   "downMin": 0.6193335723635066,
+   "X": 1.336492585990003,
+   "downX": 0.65025,
+   "served": 3251.25,
+   "perVehMin": 22.383377833289313,
+   "divertedPerHour": 1340
+  },
+  "opened": {
+   "junctionMin": -0.3038494968724669,
+   "queueMin": 0.6141505031275333,
+   "downMin": 4.405154980048839,
+   "X": 0.8615384615384617,
+   "deckX": 0.8842105263157896,
+   "downX": 1.12,
+   "served": 5600.000000000001,
+   "perVehMin": 4.101305483176372
+  },
+  "longRun": {
+   "junctionMin": 1.2004705394771678,
+   "queueMin": 2.1184705394771677,
+   "downMin": 9.488580062018261,
+   "X": 1.0481932697600005,
+   "deckX": 1.075777303174737,
+   "downX": 1.2904,
+   "served": 6452,
+   "demand": 6813,
+   "perVehMin": 10.68905060149543
+  },
+  "longNoBuild": {
+   "junctionMin": 23.304071632606032,
+   "queueMin": 23.304071632606032,
+   "downMin": 1.5730678732248815,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 5100,
+   "perVehMin": 24.877139505830915
+  },
+  "extraDuringVehHoursADay": 6720,
+  "savedAtOpeningVehHoursADay": 3518,
+  "junctionReliefAtOpening": 0.54,
+  "downstreamChangeAtOpening": 1.8
+ },
+ {
+  "id": "ioc",
+  "name": "IOC junction rotary flyover and Baiyappanahalli rail bridge",
+  "at": [
+   13.00414,
+   77.6368
+  ],
+  "yearsUnderWork": 0.2,
+  "lostVehicleHoursSoFar": 200895,
+  "lostValueCroreSoFar": 4.9,
+  "before": {
+   "junctionMin": 4.484941859591656,
+   "queueMin": 4.484941859591656,
+   "downMin": 1.7909453421137087,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 2040,
+   "perVehMin": 6.275887201705364
+  },
+  "during": {
+   "junctionMin": 17.720017825817845,
+   "queueMin": 17.720017825817845,
+   "downMin": 0.5558693758178972,
+   "X": 1.5624177559597336,
+   "downX": 0.4335,
+   "served": 867,
+   "perVehMin": 18.275887201664084,
+   "divertedPerHour": 912
+  },
+  "opened": {
+   "junctionMin": -0.2602569864965464,
+   "queueMin": 0.27974301350345354,
+   "downMin": 4.484941859591656,
+   "X": 0.8615384615384616,
+   "deckX": 0.35368421052631577,
+   "downX": 1.12,
+   "served": 2240,
+   "perVehMin": 4.224684873095109
+  },
+  "longRun": {
+   "junctionMin": 0.47206416015508657,
+   "queueMin": 1.0120641601550864,
+   "downMin": 11.247507262848762,
+   "X": 1.04819326976,
+   "deckX": 0.4303109212698948,
+   "downX": 1.3479907504128,
+   "served": 2695.9815008256,
+   "demand": 2725,
+   "perVehMin": 11.719571423003849
+  },
+  "longNoBuild": {
+   "junctionMin": 11.685610572869107,
+   "queueMin": 11.685610572869107,
+   "downMin": 1.7909453421137087,
+   "X": 1.3626512506880002,
+   "downX": 1.02,
+   "served": 2040,
+   "perVehMin": 13.476555914982816
+  },
+  "extraDuringVehHoursADay": 2688,
+  "savedAtOpeningVehHoursADay": 459,
+  "junctionReliefAtOpening": 0.54,
+  "downstreamChangeAtOpening": 1.5
+ },
+ {
+  "id": "sadahalli",
+  "name": "Sadahalli underpass (airport road, NHAI)",
+  "at": [
+   13.169,
+   77.637
+  ],
+  "yearsUnderWork": 0.2,
+  "lostVehicleHoursSoFar": 0,
+  "lostValueCroreSoFar": 0,
+  "before": {
+   "junctionMin": 4.430550607730434,
+   "queueMin": 4.430550607730434,
+   "downMin": 1.6500000000000006,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 3468,
+   "perVehMin": 6.0805506077304345
+  },
+  "during": {
+   "junctionMin": 4.430550607730434,
+   "queueMin": 4.430550607730434,
+   "downMin": 1.6500000000000006,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 3468,
+   "perVehMin": 6.0805506077304345,
+   "divertedPerHour": 0
+  },
+  "opened": {
+   "junctionMin": -0.3802788969220661,
+   "queueMin": 0.19347110307793355,
+   "downMin": 4.430550607730434,
+   "X": 0.8615384615384616,
+   "deckX": 0.8517894736842105,
+   "downX": 1.12,
+   "served": 3808.0000000000005,
+   "perVehMin": 4.050271710808368
+  },
+  "longRun": {
+   "junctionMin": -0.0006481184364986363,
+   "queueMin": 0.5731018815635012,
+   "downMin": 10.282968870430425,
+   "X": 1.0481932697600005,
+   "deckX": 1.0363321353916635,
+   "downX": 1.3165470588235295,
+   "served": 4476.26,
+   "demand": 4633,
+   "perVehMin": 10.282320751993927
+  },
+  "longNoBuild": {
+   "junctionMin": 11.662591246698144,
+   "queueMin": 11.662591246698144,
+   "downMin": 1.6500000000000006,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 3468,
+   "perVehMin": 13.312591246698144
+  },
+  "extraDuringVehHoursADay": 0,
+  "savedAtOpeningVehHoursADay": 773,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 1.69
+ },
+ {
+  "id": "kanteerava",
+  "name": "Kanteerava Studio underpass (BDA)",
+  "at": [
+   13.0204,
+   77.5323
+  ],
+  "yearsUnderWork": 10.9,
+  "lostVehicleHoursSoFar": 13202761,
+  "lostValueCroreSoFar": 322.1,
+  "before": {
+   "junctionMin": 4.441031464571654,
+   "queueMin": 4.441031464571654,
+   "downMin": 1.6792853089020914,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 3060,
+   "perVehMin": 6.120316773473745
+  },
+  "during": {
+   "junctionMin": 17.521307093690137,
+   "queueMin": 17.521307093690137,
+   "downMin": 0.5990096797449506,
+   "X": 1.557404841532116,
+   "downX": 0.578,
+   "served": 1734,
+   "perVehMin": 18.12031677344328,
+   "divertedPerHour": 712
+  },
+  "opened": {
+   "junctionMin": -0.009398474372274142,
+   "queueMin": 0.26060152562772587,
+   "downMin": 4.441031464571654,
+   "X": 0.8615384615384617,
+   "deckX": 0.5305263157894737,
+   "downX": 1.12,
+   "served": 3360.0000000000005,
+   "perVehMin": 4.43163299019938
+  },
+  "longRun": {
+   "junctionMin": 0.6955755366054903,
+   "queueMin": 0.9655755366054903,
+   "downMin": 11.228316234511983,
+   "X": 1.0481932697600003,
+   "deckX": 0.6454663819048423,
+   "downX": 1.3479907504128001,
+   "served": 4043.9722512384005,
+   "demand": 4088,
+   "perVehMin": 11.923891771117473
+  },
+  "longNoBuild": {
+   "junctionMin": 11.66698333900504,
+   "queueMin": 11.66698333900504,
+   "downMin": 1.6792853089020914,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 3060,
+   "perVehMin": 13.34626864790713
+  },
+  "extraDuringVehHoursADay": 4032,
+  "savedAtOpeningVehHoursADay": 567,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 1.64
+ },
+ {
+  "id": "okalipuram",
+  "name": "Okalipuram rail underpass (8-lane corridor)",
+  "at": [
+   12.982,
+   77.5645
+  ],
+  "yearsUnderWork": 11.9,
+  "lostVehicleHoursSoFar": 12009534,
+  "lostValueCroreSoFar": 293,
+  "before": {
+   "junctionMin": 4.458716846470427,
+   "queueMin": 4.458716846470427,
+   "downMin": 1.7261656601750792,
+   "X": 1.12,
+   "downX": 1.02,
+   "served": 2550,
+   "perVehMin": 6.184882506645506
+  },
+  "during": {
+   "junctionMin": 17.583139987170053,
+   "queueMin": 17.583139987170053,
+   "downMin": 0.6017425194549587,
+   "X": 1.5591432288153826,
+   "downX": 0.578,
+   "served": 1445,
+   "perVehMin": 18.18488250662934,
+   "divertedPerHour": 591
+  },
+  "opened": {
+   "junctionMin": -0.0031487118079022427,
+   "queueMin": 0.2668512881920978,
+   "downMin": 4.458716846470427,
+   "X": 0.8615384615384617,
+   "deckX": 0.4421052631578948,
+   "downX": 1.12,
+   "served": 2800.0000000000005,
+   "perVehMin": 4.455568134662525
+  },
+  "longRun": {
+   "junctionMin": 0.7117113260705347,
+   "queueMin": 0.9817113260705346,
+   "downMin": 11.23600103823757,
+   "X": 1.0481932697600005,
+   "deckX": 0.5378886515873685,
+   "downX": 1.3479907504128001,
+   "served": 3369.9768760320003,
+   "demand": 3407,
+   "perVehMin": 11.947712364308105
+  },
+  "longNoBuild": {
+   "junctionMin": 11.674441824049616,
+   "queueMin": 11.674441824049616,
+   "downMin": 1.7261656601750792,
+   "X": 1.3626512506880004,
+   "downX": 1.02,
+   "served": 2550,
+   "perVehMin": 13.400607484224695
+  },
+  "extraDuringVehHoursADay": 3360,
+  "savedAtOpeningVehHoursADay": 484,
+  "junctionReliefAtOpening": 0.55,
+  "downstreamChangeAtOpening": 1.58
+ }
+]
