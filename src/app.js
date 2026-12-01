@@ -287,6 +287,16 @@ export function setView(ch) { Object.assign(V, ch); applyView(); try { localStor
 if (innerHeight < 900 || innerWidth <= 1180) S.legendOpen = false;   // the map key starts folded where room is short
 new ResizeObserver(() => document.body.style.setProperty('--chipH', $('#layers').offsetHeight + 'px')).observe($('#layers'));   // the map key sits above the layer buttons, which can wrap onto two rows
 applyView(); new ResizeObserver(() => { applyView(); if (map) map.setPadding(mapPad()); }).observe($('#top'));
+const themeButton = $('#btn-theme');
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = theme === 'light' ? 'Dark mode' : 'Light mode';
+  themeButton.title = `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`;
+  themeButton.setAttribute('aria-pressed', String(theme === 'light'));
+  try { localStorage.setItem('metroluru.theme', theme); } catch (e) { /* theme still works for this page */ }
+}
+setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+themeButton.onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 $('#btn-top').onclick = () => setView({ top: !V.top });
 $('#open-left').onclick = () => setView({ left: true }); $('#open-right').onclick = () => setView({ right: true }); $('#btn-panels').onclick = () => setView({ zen: false });
 document.querySelectorAll('.tabs .fold').forEach(b => { b.onclick = () => setView({ [b.dataset.fold]: false }); });

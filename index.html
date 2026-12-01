@@ -19,6 +19,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('metroluru.theme') === 'light' ? 'light' : 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }</script>
 </head>
 <body>
 <div id="map"></div>
@@ -32,6 +33,7 @@
   <div class="topbtns">
     <button id="btn-play" class="btn primary" title="Open your lines one by one (P)">▶ Run<span class="lg-only"> the years</span></button>
     <button id="btn-about" class="btn" title="Data and model (D)"><span class="lg-only">Data and model</span><span class="sm-only">Data</span></button>
+    <button id="btn-theme" class="btn" type="button" aria-pressed="false" title="Switch to light mode">Light mode</button>
     <button id="btn-keys" class="btn icon lg-only" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
     <button id="btn-top" class="btn icon" title="Hide the numbers (T)" aria-label="Hide the numbers" aria-expanded="true">▴</button>
   </div>
