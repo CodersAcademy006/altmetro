@@ -9,6 +9,7 @@ import { marginalOf } from './marginal.js';
 import { registerWebMcp } from './webmcp.js';
 import { addPortals } from './blackhole.js';
 import { addWorksLayers, drawWorks } from './roadworks.js';
+import { maybeStartTour, startTour } from './tour.js';
 export { fmt, S, M, D, OPEN, CAND, PAR, WORLD0, CITY, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short };
 
 // ------------------------------------------------------------------ what the city pack says about the screen
@@ -370,7 +371,7 @@ const KEYS = [['Panels'], ['H', 'Hide or show all panels (map only)'], ['T', 'Hi
   ['Go to'], ['L', 'Lines'], ['W', 'World'], ['C', 'City'], ['S', 'Selected'], ['M', 'Missions'], ['D', 'Data and model'],
   ['Map'], ['1 to 6', 'Riders, road traffic, trains, people, jobs, crowding'], ['7', '3D tilt'], ['8', 'Road works (flyovers and underpasses being built)'], ['R', 'Back to the whole city'], ['+ −', 'Zoom (click the map first)'],
   ['Plan'], ['P', 'Run the years'], ['Esc', 'Close a window'], ['?', 'This list']];
-function openKeys() { put($('#dlg-body'), h`<h2>Keyboard shortcuts</h2><div class="keys">${KEYS.map(k => k.length === 1 ? h`<h4>${k[0]}</h4>` : h`<span><kbd>${k[0]}</kbd></span><span>${k[1]}</span>`)}</div>`); $('#dlg').hidden = false; $('#dlg-x').focus({ preventScroll: true }); }
+function openKeys() { put($('#dlg-body'), h`<h2>Keyboard shortcuts</h2><div class="keys">${KEYS.map(k => k.length === 1 ? h`<h4>${k[0]}</h4>` : h`<span><kbd>${k[0]}</kbd></span><span>${k[1]}</span>`)}</div><div class="acts"><button class="btn" id="keys-tour">Take the tour</button></div>`); $('#dlg').hidden = false; $('#dlg-x').focus({ preventScroll: true }); $('#keys-tour').onclick = () => { $('#dlg').hidden = true; startTour(); }; }
 $('#btn-keys').onclick = openKeys;
 const LAYER_KEYS = ['riders', 'traffic', 'trains', 'people', 'jobs', 'crowd'];
 addEventListener('keydown', e => {
@@ -401,6 +402,6 @@ renderCards(); renderBudget(); renderKpis(); renderCity(); renderDetail(); rende
 initMap().then(async () => { fx = await createFx(map, M.lines, { mix: MIX }); if (DEBUG) window._fx = fx; addBuildings(); map.on('move', () => fx.draw(performance.now()));
   const shared = readHash(); if (shared && (shared.ids.length || Object.keys(shared.world).length)) { const today = isToday(); setPlan(shared.ids, shared.world); if (today && isToday()) computeMarginals(); toast('This link holds a plan. Change it as you like.', 4000); } else { recompute(); computeMarginals(); }
   // a plan link pasted into the address bar of the open page
-  addEventListener('hashchange', () => { if (S.playing || location.hash === planHash()) return; const sh = readHash() || { ids: [], world: {} }; setPlan(sh.ids, sh.world); toast('Plan loaded from the link.'); }); requestAnimationFrame(frame); $('#loading').classList.add('gone'); registerWebMcp(); addPortals(map, ids => { setPlan(ids, null); tab('city', false); toast('The same money, spent on rail.', 3500); }); })
+  addEventListener('hashchange', () => { if (S.playing || location.hash === planHash()) return; const sh = readHash() || { ids: [], world: {} }; setPlan(sh.ids, sh.world); toast('Plan loaded from the link.'); }); requestAnimationFrame(frame); $('#loading').classList.add('gone'); registerWebMcp(); maybeStartTour(); addPortals(map, ids => { setPlan(ids, null); tab('city', false); toast('The same money, spent on rail.', 3500); }); })
   .catch(e => { $('#loading-msg').textContent = 'The map did not load: ' + e.message; console.error(e); });
 if (DEBUG) { window._S = S; window._M = M; }
