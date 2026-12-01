@@ -17,6 +17,9 @@ const M = createModel(D, skim, null), PAR = M.PAR, WNOW = M.WORLD0, CC = city.ca
 // The counts are from a known time: fit in the world of that time (fares, train gaps), not in the world of today.
 const WORLD0 = { ...WNOW, ...(CC.world || {}) }, CALNET = (CC.lines || [...M.counted]).filter(id => M.lineById[id]), HW = CC.headway || {};
 const obs = D.ridership?.stations || {}, OD = D.ridership?.od ? D.ridership : null, FH = CC.fareHike || null, PS = CC.privateShare ?? null, RAD = CC.tripKmRadius ?? Infinity;
+// bus trips a day (linked trips: a change of bus is one trip), when the city has a real bus count. The model's trips cover the whole map
+// area, so the target is scaled by the share of the map's people that the bus company serves (calibration.busServedShare, default 1).
+const BT = CC.busTripsADay || null, WG = 1;
 // start values of the search (the result does not depend on the defaults of the engine)
 Object.assign(PAR, { phi: 0.035, mu: 0.07, ascPriv: 0 }); if (FH) PAR.vot = 150; if (OD) PAR.congWeight = 0;
 const START = { phi: 0.045, mu: 0.0675, vot: PAR.vot, congWeight: PAR.congWeight };
@@ -41,7 +44,8 @@ function fitStations(iters) {
   let err = 1;
   for (let it = 0; it < iters; it++) {
     let R = runCal(); const share = R.totals.priv / (R.totals.bus + R.totals.priv);
-    if (PS != null) PAR.ascPriv += Math.log(PS / (1 - PS)) - Math.log(share / (1 - share));
+    if (BT) { const nb = R.totals.bus + R.totals.priv, want = Math.min(0.95 * nb, BT * WG); PAR.ascPriv += Math.log(R.totals.bus / R.totals.priv) - Math.log(want / (nb - want)); }   // bus trips = the real bus count
+    else if (PS != null) PAR.ascPriv += Math.log(PS / (1 - PS)) - Math.log(share / (1 - share));
     R = runCal(); calCrowd = M.crowdOf(R); const b = boardings(R); err = 0;
     // neighbouring stations share riders, so move each constant only part of the way each round
     hubsCal.forEach((h, n) => { const r = target[n] / Math.max(1, b[hubN[n]]); err = Math.max(err, Math.abs(r - 1)); k.set(h, k.get(h) * Math.pow(r, 0.55)); });
@@ -84,6 +88,7 @@ M.setCal(CAL);
 const cal = M.scenario(CALNET, WORLD0, null, { headway: HW }), OPEN = M.lines.filter(l => l.cat === 'open').map(l => l.id), today = M.scenario(OPEN, WNOW), checks = {};
 checks.obsTotal = Math.round(totalObs); checks.calTotal = Math.round(cal.journeys); if (OD) { checks.odR2 = +fit.r2.toFixed(3); checks.metroKm = [+fit.modelKm.toFixed(1), +fit.obsKm.toFixed(1)]; } checks.tripKm = +cityKm(cal.R.Dm).toFixed(2); checks.tripsAll = Math.round(cal.totals.all);
 if (FH) { const a = M.scenario(CALNET, WORLD0, null, { headway: HW }).journeys, b = M.scenario(CALNET, { ...WORLD0, fare: WORLD0.fare / FH.factor }, null, { headway: HW }).journeys; checks.fareHike = +((a / b - 1) * 100).toFixed(1); }
+if (BT) checks.bus = { model: Math.round(today.totals.bus), target: BT, boardings: city.buses?.boardings ?? null };
 checks.share = { metro: +today.share.metro.toFixed(3), bus: +today.share.bus.toFixed(3), priv: +today.share.priv.toFixed(3) };
 // morning direction: compare the model's "home end" share at each station with real morning boardings / (boardings + exits), where the counts are by hour
 { const x = [], y = []; for (const h of cal.hubs) { if (!h.obs?.hb || !h.obs?.he) continue; const b = h.obs.hb.slice(7, 11).reduce((s, v) => s + v, 0), e = h.obs.he.slice(7, 11).reduce((s, v) => s + v, 0); if (b + e > 0) { x.push(h.prod / (h.prod + h.attr)); y.push(b / (b + e)); } } if (x.length > 2) checks.directionR2 = +r2of(x, y).toFixed(3); }

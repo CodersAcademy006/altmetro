@@ -24,6 +24,7 @@ export function grade() {
 }
 
 // ------------------------------------------------------------------ city tab
+const BUSC = CITY.buses || {};
 export function renderCity() {
   const sc = S.sc, im = S.imp, any = S.chosen.size > 0, gr = grade(), sh = sc.share;
   const ls = Object.values(sc.lineStats).sort((a, b) => b.board - a.board), maxL = Math.max(...ls.map(l => Math.max(l.board, M.lineById[l.id].official || 0)));
@@ -33,6 +34,8 @@ export function renderCity() {
     ${gr ? h`<div class="sec"><h3>Your plan</h3><div class="grade"><div class="g" style="color:${gr.color}">${gr.g}</div><div><b>${gr.text}</b><div class="sub">${fmt.n(im.ridersPerKm)} new journeys per km of new track. The network without your lines has ${fmt.n(S.refRpk)}.</div></div></div></div>`
       : h`<div class="sec"><h3>${isToday() ? 'Today' : 'This world, no new lines'}</h3><div class="big">${fmt.lakh(sc.journeys)}</div><div class="sub">${N.rail} journeys a day on ${sc.km.toFixed(0)} km. Switch on lines at the left. Change the world in the World tab.</div></div>`}
     ${sc.subUsers > 0 ? h`<div class="sec"><h3>${N.Sub}</h3><div class="kv"><span>Journeys that use ${an(N.subTrain)}</span><b>${fmt.lakh(sc.subUsers)} a day</b><span>Their average ride on it</span><b>${(sc.subPkm / sc.subUsers).toFixed(1)} km</b><span>Share of all rail journeys</span><b>${pc(sc.subUsers / sc.journeys)}</b></div><p class="note">A journey that uses both ${an(N.subTrain)} and the ${N.rail} is one journey. The rider pays two fares.</p></div>` : ''}
+    <div class="sec"><h3>Buses</h3><div class="kv"><span>Bus trips a day (model)</span><b>${fmt.lakh(sc.totals.bus)}</b>${S.ref !== sc ? h`<span>Change from no new lines</span><b>${fmt.sign(sc.totals.bus - S.ref.totals.bus)}${fmt.lakh(Math.abs(sc.totals.bus - S.ref.totals.bus))}</b>` : ''}${BUSC.boardings ? h`<span>Real count${BUSC.period ? ', ' + BUSC.period : ''}</span><b>${fmt.lakh(BUSC.boardings)} boardings</b>` : ''}</div>
+      ${BUSC.boardings ? h`<p class="note">A trip with a change of bus is one trip but two boardings. Change the fleet, bus lanes and fares in the World tab.</p>` : ''}</div>
     <div class="sec"><h3>How people travel (motorised trips)</h3><div class="stack"><i style="width:${sh.metro * 100}%;background:#b04ad8"></i><i style="width:${sh.bus * 100}%;background:#4f8fe8"></i><i style="width:${sh.priv * 100}%;background:#8a93a3"></i></div>
       <div class="keys"><span><i style="background:#b04ad8"></i>${sc.subUsers > 0 ? `${N.Rail} and ${N.sub}` : N.Rail} ${pc(sh.metro, 1)}</span><span><i style="background:#4f8fe8"></i>Bus ${pc(sh.bus, 1)}</span><span><i style="background:#8a93a3"></i>${cap(PAR.vehicles.map(v => v.label || v.key).join(', '))} ${pc(sh.priv, 1)}</span></div>
       ${any && im.dJ > 0 ? h`<p class="note">Of the riders your lines add, ${pc(im.fromBus)} come from buses and ${pc(1 - im.fromBus)} from private vehicles.</p>` : h`<p class="note">All trips in the map area, about ${fmt.lakh(sc.totals.all)} a day.</p>`}</div>
@@ -167,7 +170,7 @@ export function renderMissions() {
 // ------------------------------------------------------------------ the World pane
 const pct = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%';
 // money and names of the city: the range of the parking charge, the fare label, the second rail system and its own fare table
-const PK = { max: 300, step: 10, ...((CITY.world && CITY.world.parking) || {}) }, FARE_LABEL = CITY.fares && CITY.fares.metro && CITY.fares.metro.label, SUB_FARE = HAS_SUB && !!(CITY.fares && CITY.fares.sub);
+const BUS = CITY.buses || {}, PK = { max: 300, step: 10, ...((CITY.world && CITY.world.parking) || {}) }, FARE_LABEL = CITY.fares && CITY.fares.metro && CITY.fares.metro.label, SUB_FARE = HAS_SUB && !!(CITY.fares && CITY.fares.sub);
 const SLIDERS = [
   ['The city'],
   ...(YEAR1 > YEAR0 ? [['year', 'Year', YEAR0, YEAR1, 1, v => { const g = growthOf(v, S.world.path); return `${v}: ${fmt.lakh(peopleIn(g))} people` + (g ? ` (${pct(g)})` : ''); }, TEXT.year || 'New homes go where the city grew in the last years, until an area is full. Roads get slower as the city grows.']] : []),
@@ -179,6 +182,10 @@ const SLIDERS = [
   ['freq', `${N.Rail} trains per hour`, 0.5, 2, 0.05, v => v === 1 ? 'today' : '×' + v.toFixed(2), 'More trains: shorter waits and more room.'],
   ...(HAS_SUB ? [['subFreq', `${N.SubTrain}s per hour`, 0.2, 2, 0.05, v => v === 1 ? 'as planned' : '×' + v.toFixed(2), TEXT.subFreq || '']] : []),
   ['feeder', 'Last mile (feeder buses, footpaths)', 0.7, 1.6, 0.05, v => v === 1 ? 'today' : v < 1 ? 'worse' : 'better ×' + v.toFixed(2), 'How fast and easy it is to reach a station.'],
+  ['Buses'],
+  ['busFleet', TEXT.busFleetLabel || 'Bus fleet', 0.5, 3, 0.05, v => v === 1 ? 'today' + (BUS.fleet ? ` (${fmt.n(BUS.fleet)} buses)` : '') : '×' + v.toFixed(2) + (BUS.fleet ? ` (${fmt.n(BUS.fleet * v)} buses)` : ''), TEXT.busFleet || 'More buses: shorter waits at the stop.'],
+  ['busLanes', 'Bus lanes on main roads', 0, 1, 0.05, v => v ? Math.round(v * 100) + '% of main roads' : 'none', TEXT.busLanes || 'Buses move faster; other vehicles lose a lane.'],
+  ['busFare', 'Bus fares', 0, 2, 0.05, v => v === 0 ? 'free for everyone' : v === 1 ? 'today' : pct(v - 1), TEXT.busFare || ''],
   ['Roads'],
   ['carCost', 'Cost of driving (fuel, tax)', 0.7, 2, 0.05, v => v === 1 ? 'today' : pct(v - 1), ''],
   ['parking', 'Parking or congestion charge in the centre', 0, PK.max, PK.step, v => v ? fmt.cur + v + ' per trip' : 'none', `For trips that end within ${PAR.parkingRadiusKm} km of the centre.`],
@@ -188,7 +195,7 @@ const SLIDERS = [
 ];
 // ready-made worlds: the years of the growth paths, and some "what if" settings
 const WPRESETS = [['Today', {}], ...YEARS.slice(1).map(y => [String(y), { year: y, ...(y - YEAR0 >= 10 ? { longRun: true } : {}) }]), ['Half fares', { fare: 0.5 }], ['Double trains', { freq: 2 }],
-  ['Transit first', { freq: 1.5, feeder: 1.4, parking: Math.round(PK.max / 3 / PK.step) * PK.step, tod: 0.2, longRun: true }], ['Car first', { roadCap: 0.2, longRun: true }], ['Fuel shock', { carCost: 1.6 }], ['Clean grid', { grid: Math.min(0.3, +(PAR.gridCo2 / 2).toFixed(2)) }]];
+  ['Transit first', { freq: 1.5, feeder: 1.4, parking: Math.round(PK.max / 3 / PK.step) * PK.step, tod: 0.2, longRun: true }], ['Car first', { roadCap: 0.2, longRun: true }], ['Fuel shock', { carCost: 1.6 }], ...(BUS.plannedFleet && BUS.fleet ? [[`${fmt.n(BUS.plannedFleet)} buses`, { busFleet: +(BUS.plannedFleet / BUS.fleet).toFixed(2), ...(BUS.plannedYear ? { year: BUS.plannedYear } : {}) }]] : []), ['Bus first', { busFleet: 2, busLanes: 0.6, longRun: true }], ['Clean grid', { grid: Math.min(0.3, +(PAR.gridCo2 / 2).toFixed(2)) }]];
 let worldBuilt = false;
 export function renderWorld() {
   const el = $('#world'), W = S.world;

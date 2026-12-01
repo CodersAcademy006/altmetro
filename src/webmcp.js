@@ -8,7 +8,7 @@ import { planLink } from './submit.js';
 const mc = (typeof document !== 'undefined' && document.modelContext) || (typeof navigator !== 'undefined' && navigator.modelContext);
 const RO = { readOnlyHint: true };
 const ids = list => { const out = [], unknown = []; for (const q of list || []) { const k = String(q).toLowerCase(), L = M.lineById[k] || CAND.find(l => l.name.toLowerCase() === k); if (L && L.cat !== 'open') out.push(L.id); else unknown.push(q); } return { out: [...new Set(out)], unknown }; };
-const NUM = { fare: [0.5, 2], freq: [0.5, 2], subFreq: [0.2, 2], feeder: [0.7, 1.6], carCost: [0.7, 2], roadCap: [0, 0.3], wfh: [0, 0.3], tod: [0, 0.4], grid: [0, 1.5] };
+const NUM = { fare: [0.5, 2], freq: [0.5, 2], subFreq: [0.2, 2], feeder: [0.7, 1.6], carCost: [0.7, 2], roadCap: [0, 0.3], wfh: [0, 0.3], tod: [0, 0.4], grid: [0, 1.5], busFleet: [0.5, 3], busLanes: [0, 1], busFare: [0, 2] };
 function worldOf(w = {}) { const W = { ...WORLD0 };
   for (const [k, [lo, hi]] of Object.entries(NUM)) if (typeof w[k] === 'number') W[k] = Math.min(hi, Math.max(lo, w[k]));
   if (typeof w.parking === 'number') W.parking = Math.max(0, w.parking); for (const k of ['longRun', 'cutBuses', 'subDprFare']) if (typeof w[k] === 'boolean') W[k] = w[k];

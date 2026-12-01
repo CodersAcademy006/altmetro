@@ -5,7 +5,7 @@
 export const MODES = ['metro', 'bus', 'two-wheeler', 'car', 'auto-cab', 'walk-cycle', 'other'];
 export const AREAS = ['central', 'north', 'south', 'east', 'west', 'outside', 'not-here'];
 // World settings that may come with a plan, with their allowed range
-export const WORLD_KEYS = { year: [2000, 2100], growth: [0, 2], fare: [0.5, 2], freq: [0.5, 2], subFreq: [0.2, 2], feeder: [0.7, 1.6], carCost: [0.7, 2], parking: [0, 100000], roadCap: [0, 0.3], wfh: [0, 0.3], tod: [0, 0.4], grid: [0, 1.5] };
+export const WORLD_KEYS = { year: [2000, 2100], growth: [0, 2], fare: [0.5, 2], freq: [0.5, 2], subFreq: [0.2, 2], feeder: [0.7, 1.6], carCost: [0.7, 2], parking: [0, 100000], roadCap: [0, 0.3], wfh: [0, 0.3], tod: [0, 0.4], grid: [0, 1.5], busFleet: [0.5, 3], busLanes: [0, 1], busFare: [0, 2] };
 const BOOL = ['longRun', 'cutBuses', 'subDprFare'], PATHS = ['low', 'central', 'high'], STATS = ['journeys', 'added', 'cost', 'costPerRider', 'km', 'share', 'missions', 'suburban'];
 export const CITY_ID = /^[a-z][a-z0-9-]{1,31}$/, LINE_ID = /^[a-z][a-z0-9_]{1,23}$/;
 export const MAX_BODY = 4096, MAX_LINES = 60, PER_CLIENT_DAY = 20, PER_ADDRESS_DAY = 60;

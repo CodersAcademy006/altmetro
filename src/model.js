@@ -32,6 +32,10 @@ export const DEFAULTS = {
   walkKmh: 4.3, detour: 1.3, maxWalkKm: 1.4,   // Delhi station surveys: 4.3 km/h; 85th percentile walk 1.2 to 1.4 km (WRI India 2023)
   feederKmh: 14, feederFixA: 7, feederFixE: 10, feederCostKm: 6, maxFeederKm: 9,   // bus, taxi or own two-wheeler to the station; cost in money per km
   privFixMin: 6, privCostKm: 3.2,      // parking and walking at both ends; running cost in money per person-km (Bengaluru: two-wheeler and car mix)
+  busMoneyWeight: 2.5,     // bus riders weigh money more (a lower value of time: about Rs 100 an hour against Rs 250); gives a bus fare elasticity near -0.25 with half the riders free (Shakti)
+  busWaitMin: 6,           // the waiting part of busFixMin at today's frequency (replaced from city.json par)
+  busLaneGain: 0.2,        // with bus lanes on all main roads, bus time falls this share (replaced from city.json par)
+  busLaneCarLoss: 0.08,    // ... and other vehicles lose this share of speed on those roads (a lane less) (assumption)
   busTimeFactor: 1.35, busFixMin: 14, busCostKm: 0.9,   // slower than traffic; fare in money per km (Bengaluru: about Rs 1.8, and about half of riders ride free)
   congWeight: 5,           // fitted in Bengaluru: generalised minutes per minute of today's traffic delay on a trip (time beyond 60 km/h). It makes long trips
                            // through congestion favour the metro, as the real trip lengths show. It is a fixed trait of each trip, not a reaction to speed changes
@@ -64,7 +68,7 @@ export const DEFAULTS = {
 };
 // The world the lines are tested in. Defaults mean "today". The model adds year (the pack's base year) and grid (gridCo2).
 // (year and path are what the screen shows; the model itself reads growth, the growth of people and jobs against the base year.)
-export const WORLD_DEFAULTS = { path: 'central', growth: 0, fare: 1, freq: 1, subFreq: 1, subDprFare: false, feeder: 1, carCost: 1, parking: 0, roadCap: 0, wfh: 0, tod: 0, longRun: false, cutBuses: false };
+export const WORLD_DEFAULTS = { path: 'central', growth: 0, fare: 1, freq: 1, subFreq: 1, subDprFare: false, feeder: 1, carCost: 1, parking: 0, roadCap: 0, wfh: 0, tod: 0, longRun: false, cutBuses: false, busFleet: 1, busLanes: 0, busFare: 1 };
 // Average wait is half the gap. With long gaps people time their arrival, but they cannot travel when they want:
 // each extra minute of gap beyond 24 still costs 0.2 minutes ("schedule delay", Small 1982).
 export const waitMin = h => h <= 24 ? h / 2 : 12 + 0.2 * (h - 24);
@@ -296,8 +300,11 @@ export function createModel(D, skimBuf, CAL = null) {
     // utilities of the three modes for every zone pair. Metro's is the logsum over station pairs.
     const Um = new Float32Array(Z * Z), Up = new Float32Array(Z * Z), Ub = new Float32Array(Z * Z), Ev = new Float32Array(Z * Z), ratio = A.phi / A.mu;
     const park = Float64Array.from(centreKm, d => d < A.parkingRadiusKm ? W.parking : 0);
+    // buses: a bigger fleet runs more often (shorter waits; waiting counts more than riding, as for trains); bus lanes speed buses up and take road space from other vehicles;
+    // the fare can change (0 = free for everyone)
+    const busTF = A.busTimeFactor * (1 - A.busLaneGain * W.busLanes), busFix = A.busFixMin - A.busWaitMin + A.waitWeight * A.busWaitMin / Math.max(0.2, W.busFleet), laneLoss = 1 + A.busLaneCarLoss * W.busLanes;
     for (let z = 0; z < Z; z++) { const row = z * nH; for (let w = 0; w < Z; w++) { const i = z * Z + w, t = T[i], km = DK[i], d0 = Math.max(0, T0[i] - km), pen = A.congWeight * d0 + A.congDelta * (Math.max(0, t - km) - d0);
-      Up[i] = Math.exp(-A.phi * (t + pen + A.privFixMin + (km * A.privCostKm * W.carCost + park[w]) * mpr) + A.ascPriv); Ub[i] = Math.exp(-A.phi * (t * A.busTimeFactor + pen + A.busFixMin + km * A.busCostKm * mpr));
+      Up[i] = Math.exp(-A.phi * (t * laneLoss + pen + A.privFixMin + (km * A.privCostKm * W.carCost + park[w]) * mpr) + A.ascPriv); Ub[i] = Math.exp(-A.phi * (t * busTF + pen + busFix + km * A.busCostKm * W.busFare * mpr * A.busMoneyWeight));
       if (z === w) continue; let E = 0; const { idx, val } = SE[w]; for (let q = 0; q < idx.length; q++) E += Q[row + idx[q]] * val[q];
       if (E > 0) { Ev[i] = E; Um[i] = Math.pow(E, ratio); } } }
     // trip distribution on the composite cost of all modes (the logsum), so a fast metro link also changes where people go

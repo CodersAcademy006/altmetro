@@ -76,7 +76,7 @@ export function agentData(cityId, site) {
     today: { journeysADay: rnd(today.journeys), networkKm: +today.km.toFixed(1), stations: today.hubs.length, railShareOfMotorisedTrips: +today.share.metro.toFixed(4), motorisedTripsADay: rnd(today.totals.all) },
     ridershipPeriod: R.period || null, stationPairPeriod: R.odPeriod || null,
     fit: { realJourneysADay: k.obsTotal ?? null, modelJourneysADay: k.calTotal ?? null, stationPairPatternR2: k.odR2 ?? null, fareHikeResponse: k.fareHike ?? null, corridorR2: k.corridorR2 ?? null, fitted: CAL?.built || null },
-    worldSettings: { year: [M.WORLD0.year, D.pop.proj?.central?.at(-1)?.[0] ?? M.WORLD0.year], path: ['low', 'central', 'high'], fare: [0.5, 2], freq: [0.5, 2], subFreq: [0.2, 2], feeder: [0.7, 1.6], carCost: [0.7, 2], parking: [0, city.world?.parking?.max ?? 300], roadCap: [0, 0.3], wfh: [0, 0.3], tod: [0, 0.4], grid: [0.1, 0.9], longRun: 'boolean', cutBuses: 'boolean', subDprFare: 'boolean' },
+    worldSettings: { year: [M.WORLD0.year, D.pop.proj?.central?.at(-1)?.[0] ?? M.WORLD0.year], path: ['low', 'central', 'high'], fare: [0.5, 2], freq: [0.5, 2], subFreq: [0.2, 2], feeder: [0.7, 1.6], carCost: [0.7, 2], parking: [0, city.world?.parking?.max ?? 300], roadCap: [0, 0.3], wfh: [0, 0.3], tod: [0, 0.4], grid: [0.1, 0.9], busFleet: [0.5, 3], busLanes: [0, 1], busFare: [0, 2], longRun: 'boolean', cutBuses: 'boolean', subDprFare: 'boolean' },
     lines, stations, plans, about: city.about || {}, disclaimer: city.brand?.disclaimer || null };
 }
 

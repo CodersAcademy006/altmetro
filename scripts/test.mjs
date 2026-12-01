@@ -44,6 +44,11 @@ const eFare = dir({ fare: 1.2 }, false, 'fares +20%'); dir({ fare: 0.8 }, true, 
 dir({ feeder: 1.3 }, true, 'better last mile'); dir({ carCost: 1.5 }, true, 'driving cost +50%'); dir({ parking: PARK }, true, 'parking charge'); dir({ roadCap: 0.2 }, false, 'more road space'); dir({ wfh: 0.2 }, false, 'work from home'); dir({ growth: 0.2 }, true, 'city growth');
 ok(eFare / 0.2 > -0.8 && eFare / 0.2 < -0.1, `fare elasticity is plausible (${(eFare / 0.2).toFixed(2)}; literature -0.2 to -0.6)`);
 ok(eFreq / 0.25 > 0.1 && eFreq / 0.25 < 1.0, `frequency elasticity is plausible (${(eFreq / 0.25).toFixed(2)}; literature about 0.5)`);
+{ const b0 = today.totals.bus, bt = w => M.scenario(OPEN, W(w)).totals.bus, e = bt({ busFleet: 1.1 }) / b0 - 1, f = bt({ busFare: 0.9 }) / b0 - 1;
+  ok(bt({ busFleet: 1.5 }) > b0 && bt({ busFleet: 0.7 }) < b0, 'more buses, more bus riders; fewer buses, fewer');
+  ok(e / 0.1 > 0.25 && e / 0.1 < 0.9, `bus frequency elasticity is plausible (${(e / 0.1).toFixed(2)}; studies 0.4 to 0.75)`);
+  ok(f / -0.1 < -0.05 && f / -0.1 > -0.6, `bus fare elasticity is plausible (${(f / -0.1).toFixed(2)}; studies -0.2 to -0.4)`);
+  const L = M.scenario(OPEN, W({ busLanes: 0.5 })); ok(L.totals.bus > b0 && L.totals.priv < today.totals.priv, 'bus lanes: more bus riders, fewer private trips'); }
 { const a = M.scenario(OPEN, W({ tod: 0.3, longRun: true })), b = M.scenario(OPEN, W({ longRun: true })); const s = x => x.R.zP.reduce((p, v) => p + v, 0);
   ok(Math.abs(s(a) / s(b) - 1) < 1e-6, 'moving homes to stations keeps the city total'); ok(a.journeys > b.journeys, 'homes and jobs near stations raise ridership'); ok(Math.abs(a.totals.all / b.totals.all - 1) < 0.02, 'and total trips stay about the same (people who move in from rural zones travel a little more)'); }
 { const g = M.scenario(OPEN, W({ growth: 0.2 })), r = g.totals.all / today.totals.all; ok(r > 1.15 && r < 1.25, `growth of 20% gives about 20% more trips (${((r - 1) * 100).toFixed(1)}%; new suburbs start with a lower trip rate)`); ok(g.R.slow > 1.08 && g.R.slow < 1.3, `and slower roads (times x ${g.R.slow.toFixed(2)})`); }

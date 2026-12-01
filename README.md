@@ -38,6 +38,8 @@ node scripts/serve.mjs          # the site with the plan box
 - **Send my plan / What people chose**: the plan box. See `server/README.md`.
 - **Share**: the page address always holds the plan (`#p=irr.oar&w=year:2041`). A copied link opens the same plan.
 - **Data and model**: what is real, what is estimated, how well the model fits, limits, settings and references.
+- **Road works**: 15 flyovers and underpasses being built or stalled, and 5 past ones, on the map (key `8`). A click shows the facts and the modelled delay before, during works, at opening and 5 years on. The World year moves them through their phases. Research: `research/flyovers/`.
+- **Buses**: fitted to BMTC's real count (about 37 lakh trips a day from 44 lakh boardings). World levers: BMTC fleet, bus lanes, bus fares. Research: `research/bmtc.md`.
 - **Hide panels**: each panel folds away (‹ › buttons), the numbers at the top fold away (▴), and "Hide panels" shows the map only. The choice is kept in the browser.
 - **Keyboard**: `?` lists the shortcuts. `H` map only, `T` numbers, `[` `]` side panels, `L` `W` `C` `S` `M` panes, `1` to `7` layers, `P` run the years, `R` whole city, `D` data and model.
 - **Phone**: one sheet at the bottom with five panes (Lines, World, City, Selected, Missions). Tap the open pane's button to fold the sheet away.

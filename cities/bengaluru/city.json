@@ -60,8 +60,8 @@
   "privFixMin": 6,
   "privCostKm": 3.2,
   "busTimeFactor": 1.35,
-  "busFixMin": 14,
-  "busCostKm": 0.9,
+  "busFixMin": 18,
+  "busCostKm": 1.15,
   "freeFlowKmh": 40,
   "peakKmh": 18.2,
   "outerKmh": 30,
@@ -107,7 +107,9 @@
   "cityPmKgPerDay": 34400,
   "cityNoxKgPerDay": 66000,
   "gridCo2": 0.727,
-  "parkingRadiusKm": 7
+  "parkingRadiusKm": 7,
+  "busWaitMin": 10,
+  "busLaneGain": 0.13
  },
  "fares": {
   "metro": {
@@ -196,7 +198,6 @@
   },
   "worldNote": "The real counts are from 2025: fares before the 5% rise of 2026, Yellow Line every 19 minutes.",
   "tripKmRadius": 20,
-  "privateShare": 0.55,
   "fareHike": {
    "factor": 1.464,
    "response": -0.098,
@@ -204,7 +205,8 @@
    "real": "−9.8%"
   },
   "periodLabel": "Sep 2025",
-  "tripSource": "mobility plan"
+  "tripSource": "mobility plan",
+  "busTripsADay": 3700000
  },
  "groups": [
   [
@@ -543,7 +545,11 @@
   "climateNote": "Many new riders come from buses and two-wheelers, which burn little fuel per person.",
   "modes": {
    "auto-cab": "Auto or cab"
-  }
+  },
+  "busFleetLabel": "BMTC fleet",
+  "busFleet": "BMTC runs 6,955 buses (Aug 2026) and plans about 10,000 by 2028. More buses: shorter waits at the stop.",
+  "busLanes": "The Outer Ring Road bus lane (2019 to 2022) cut bus travel time by about 11% and added 4 to 5% riders. Other vehicles lose a lane.",
+  "busFare": "Fares rose about a third on 5 Nov 2026. Women ride free (Shakti scheme), so the average fare is about half the ticket price."
  },
  "about": {
   "real": [
@@ -596,6 +602,10 @@
    [
     "Suburban rail service.",
     "The gap between trains is the all-day average of the opening-year plan in the project report (15 to 30 minutes). No final timetable exists. Fares: the 2020 sanction says they will be \"comparable to the metro\", so the model charges metro fares. The cheaper fare table of the project report is a switch in the World tab."
+   ],
+   [
+    "Buses.",
+    "BMTC counts about 44 lakh boardings a day (2026). With about 1.2 boardings for each trip (estimate), that is about 37 lakh bus trips a day; the model is fitted to that. Average wait about 10 minutes at today's fleet (estimate). The bus lane effect (13% faster) comes from the Outer Ring Road bus lane of 2019 to 2022. Details and sources: research/bmtc.md."
    ]
   ],
   "limits": [
@@ -616,7 +626,8 @@
    "tripRate": "city mobility plan",
    "subTrainNote": " (6 coaches)",
    "trainNote": " (6 coaches)",
-   "energy": "Delhi Metro annual energy use"
+   "energy": "Delhi Metro annual energy use",
+   "busWait": "BMTC fleet and trips, Aug 2026 (estimate of the average wait)"
   },
   "references": [
    "Forecast accuracy in India: CAG Report 7 of 2026 on Namma Metro.",
@@ -677,11 +688,23 @@
     "Base map",
     "OpenFreeMap, OpenMapTiles, OpenStreetMap",
     "https://openfreemap.org/"
+   ],
+   [
+    "BMTC riders, fleet, fares, bus lane",
+    "Deccan Herald reports 2023 to 2026; BMTC; Azim Premji University (2025)",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/bmtc.md"
    ]
   ],
   "footer": "Every source is in the research notes.",
   "countsNote": "and the counts are junction counts",
   "fitRows": [
+   [
+    "Bus trips a day (BMTC)",
+    "{big:checks.bus.model}",
+    "{big:checks.bus.target}",
+    "Fitted: 44 lakh boardings, about 1.2 boardings a trip (estimate)",
+    "checks.bus"
+   ],
    [
     "Yellow Line, trains every 19 → 11 min",
     "+{pct:checks.yellow.modelRise}",
@@ -786,5 +809,12 @@
    ]
   ],
   "note": "Portal positions are approximate."
+ },
+ "buses": {
+  "fleet": 6955,
+  "boardings": 4400000,
+  "period": "2026",
+  "plannedFleet": 10000,
+  "plannedYear": 2028
  }
 }
