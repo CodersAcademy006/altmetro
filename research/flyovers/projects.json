@@ -324,13 +324,13 @@
   },
   {
    "id": "mehkri",
-   "name": "Mehkri Circle rotary flyover (Ballari Road, BDA)",
+   "name": "Ballari Road elevated corridor, Hebbal to Mehkri Circle (BDA)",
    "kind": "flyover",
    "road": "Ballari Road, Mehkri Circle",
-   "status": "tendered, no award found",
+   "status": "being built since 6 Nov 2026: 1 of 3 lanes taken; no goods vehicles or buses",
    "peakVehPerHour": 5000,
-   "lanes": 4,
-   "lanesDuring": 3,
+   "lanes": 3,
+   "lanesDuring": 2,
    "junctions": 2,
    "flyKm": 1.7,
    "through": 0.6,
@@ -360,10 +360,14 @@
     1576066168,
     1576066169
    ],
-   "sources": [],
+   "sources": [
+    "https://swarajyamag.com/news-brief/elevated-corridor-project-bda-assures-minimal-disruption-with-two-lane-access-on-kia-road"
+   ],
    "note": "Hebbal carries about 5 lakh vehicles a day.",
    "corridor": "bellary",
-   "phase": "planned"
+   "phase": "building",
+   "start": "2026-11",
+   "target": "2028-05"
   },
   {
    "id": "ioc",
@@ -563,5 +567,43 @@
     "https://www.deccanherald.com/india/karnataka/bengaluru/electronics-city-tollway-causing-rs-2288624"
    ]
   }
- ]
+ ],
+ "metroWorks": {
+  "default": {
+   "lanes": 3,
+   "kmPerSignal": 1.5,
+   "years": 5,
+   "boxKm": 0.25
+  },
+  "elevated": {
+   "lanesLost": 1
+  },
+  "underground": {
+   "lanesLost": 1,
+   "years": 5.5
+  },
+  "lines": {
+   "pinkug": {
+    "skip": true
+   },
+   "blue2a": {
+    "lanesLost": 1.2,
+    "start": "2021-08",
+    "status": "being built: 1 lane each way (more at stations) since Aug 2021; opening about mid-2027",
+    "sources": [
+     "https://swarajyamag.com/news-brief/bengaluru-namma-metro-blue-line-opening-delayed-to-2027-as-civil-works-remain-pending-along-orr-report",
+     "https://www.deccanherald.com/india/karnataka/bengaluru/metro-work-on-orr-traffic-cops-use-barricades-to-simulate-potential-congestion-3217402"
+    ]
+   },
+   "blue2b": {
+    "lanesLost": 1,
+    "start": "2021-01",
+    "status": "being built: Hebbal side of ORR down from 3 to 2 lanes since Oct 2024; work KR Puram to Hebbal mostly at night; target 2027 to 2028",
+    "sources": [
+     "https://telanganatoday.com/bengaluru-metro-blue-line-begins-trial-runs-airport-connectivity-a-step-closer"
+    ]
+   }
+  },
+  "note": "Rules from research/metro-works.md: elevated about 1 lane each way (1.5 at stations) for 4 to 6 years; underground station about 250 m of one carriageway for 4 to 6.5 years. Pink Line underground: its road closures were lifted in Oct 2025 (Bannerghatta Road) and Jan 2026 (Kamaraj Road), so it has no works left on the roads."
+ }
 }

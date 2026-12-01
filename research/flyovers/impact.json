@@ -641,14 +641,14 @@
  },
  {
   "id": "mehkri",
-  "name": "Mehkri Circle rotary flyover (Ballari Road, BDA)",
+  "name": "Ballari Road elevated corridor, Hebbal to Mehkri Circle (BDA)",
   "at": [
    13.02036,
    77.58397
   ],
-  "yearsUnderWork": 0,
-  "lostVehicleHoursSoFar": 0,
-  "lostValueCroreSoFar": 0,
+  "yearsUnderWork": 0.1,
+  "lostVehicleHoursSoFar": 165573,
+  "lostValueCroreSoFar": 4,
   "before": {
    "junctionMin": 8.810309960097678,
    "queueMin": 8.810309960097678,
@@ -659,14 +659,14 @@
    "perVehMin": 10.383377833322559
   },
   "during": {
-   "junctionMin": 21.76404426091535,
-   "queueMin": 21.76404426091535,
-   "downMin": 0.6193335723635066,
-   "X": 1.336492585990003,
-   "downX": 0.65025,
-   "served": 3251.25,
-   "perVehMin": 22.383377833289313,
-   "divertedPerHour": 1340
+   "junctionMin": 21.789837367860635,
+   "queueMin": 21.789837367860635,
+   "downMin": 0.5935404653800648,
+   "X": 1.336768772715518,
+   "downX": 0.578,
+   "served": 2890,
+   "perVehMin": 22.383377833267193,
+   "divertedPerHour": 1812
   },
   "opened": {
    "junctionMin": -0.3038494968724669,

@@ -39,6 +39,7 @@ node scripts/serve.mjs          # the site with the plan box
 - **Share**: the page address always holds the plan (`#p=irr.oar&w=year:2041`). A copied link opens the same plan.
 - **Data and model**: what is real, what is estimated, how well the model fits, limits, settings and references.
 - **Road works**: 15 flyovers and underpasses being built or stalled, and 5 past ones, on the map (key `8`). A click shows the facts and the modelled delay before, during works, at opening and 5 years on. The World year moves them through their phases. Research: `research/flyovers/`.
+- **Metro building works**: lines being built (Blue Line 2A and 2B) take road lanes today; put one in your plan and its roads get their lanes back. A future line's panel shows what its building years cost in road delay. Research: `research/metro-works.md`.
 - **Buses**: fitted to BMTC's real count (about 37 lakh trips a day from 44 lakh boardings). World levers: BMTC fleet, bus lanes, bus fares. Research: `research/bmtc.md`.
 - **First visit**: a 9-step guided tour (once per browser). "Take the tour" in the `?` shortcuts list starts it again.
 - **Hide panels**: each panel folds away (‹ › buttons), the numbers at the top fold away (▴), and "Hide panels" shows the map only. The choice is kept in the browser.

@@ -195,8 +195,12 @@ export function createModel(D, skimBuf, CAL = null) {
   // (km on the corridor / corridor length). Minutes per vehicle come from scripts/flyover-impact.mjs (roadworks.json).
   const WORKS = (D.roadworks?.works || []).filter(w => w.impact && C.some(c => c.id === w.corridor));
   const openYear = w => { const t = +(String(w.target || '').slice(0, 4)) || 0; return w.phase === 'building' ? Math.max(t, WORLD0.year + 1) : w.phase === 'stalled' ? Math.max(t, WORLD0.year + 3) : w.phase === 'night' ? Math.max(t, WORLD0.year + 1) : null; };
-  function workState(w, year, longRun) {
-    const o = openYear(w), I = w.impact; if (!o) return { state: w.phase, extra: 0 };
+  function workState(w, year, longRun, on) {
+    const I = w.impact;
+    // metro works: they belong to a line. A line being built keeps its barricades until you put it in your plan; then the road gets its
+    // lanes back. The works of a future line cost time only while it is built, before the year you look at, so they do not change road times here.
+    if (w.kind === 'metro') { if (w.phase !== 'building') return { state: 'future', extra: 0 }; return on && on.has(w.line) ? { state: 'cleared', extra: -PAR.worksDayShare * (I.building - I.before) } : { state: 'building', extra: 0 }; }
+    const o = openYear(w); if (!o) return { state: w.phase, extra: 0 };
     const S = PAR.worksDayShare;   // the minutes are for the peak hours only
     if (year < o) return { state: w.phase === 'stalled' ? 'stalled' : 'building', extra: w.phase === 'night' ? 0 : S * (I.building - I.before), open: o };
     // after opening the gain fades as traffic grows into the new space: to a quarter of it after 5 years (Hymel 2019: speeds back near the old level in about 5 years)
@@ -204,10 +208,11 @@ export function createModel(D, skimBuf, CAL = null) {
     return { state: 'open', extra: S * (I.opened - I.before) * (1 - 0.75 * k), open: o };
   }
   const wkCache = new Map();
-  function workMinutes(year, longRun) {
-    if (!WORKS.length) return null; const key = year + (longRun ? 'L' : ''); if (wkCache.has(key)) return wkCache.get(key);
+  const UCW = WORKS.filter(w => w.kind === 'metro' && w.phase === 'building');
+  function workMinutes(year, longRun, on) {
+    if (!WORKS.length) return null; const key = year + (longRun ? 'L' : '') + UCW.filter(w => on.has(w.line)).map(w => w.id).join(','); if (wkCache.has(key)) return wkCache.get(key);
     const per = new Float64Array(C.length); let any = false;
-    for (const w of WORKS) { const c = C.findIndex(x => x.id === w.corridor), now = workState(w, WORLD0.year, false).extra, then = workState(w, year, longRun).extra;
+    for (const w of WORKS) { const c = C.findIndex(x => x.id === w.corridor), now = w.kind === 'metro' ? 0 : workState(w, WORLD0.year, false).extra, then = workState(w, year, longRun, on).extra;
       if (then !== now) { per[c] += (then - now) / C[c].km; any = true; } }   // minutes per km of the corridor
     const out = any ? per : null; wkCache.set(key, out); return out;
   }
@@ -264,7 +269,7 @@ export function createModel(D, skimBuf, CAL = null) {
     // --- road times in this world: growth slows roads, working from home and new road space speed them up
     const capGain = W.roadCap * (W.longRun ? 1 - A.inducedLong : 1);   // in the long run most new road space fills up again
     const loadF = grow * (1 - W.wfh * 0.6) / (1 + capGain), slow = Math.max(A.slowMin, Math.min(A.slowMax, Math.pow(loadF, A.loadPower)));
-    const T = new Float32Array(Z * Z), sav = opt.saving, wk = W.roadworks === false ? null : workMinutes(W.year, W.longRun);
+    const T = new Float32Array(Z * Z), sav = opt.saving, wk = W.roadworks === false ? null : workMinutes(W.year, W.longRun, on);
     for (let i = 0; i < Z * Z; i++) { let t = T0[i] * slow; if (wk) { const a = C1[i]; if (a !== 0xFFFF) { t += (a & 2047) / 20 * wk[a >> 11]; const b = C2[i]; if (b !== 0xFFFF) t += (b & 2047) / 20 * wk[b >> 11]; } if (t < 0.5) t = 0.5; } T[i] = sav ? Math.max(t * 0.5, t - sav[i]) : t; }
     // --- metro: shortest generalised-time paths between hubs (waits and transfers weighted)
     // Each step of a path carries: weighted minutes (what people feel), the track link (or -1 for a change of train), real minutes.

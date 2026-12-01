@@ -8,7 +8,7 @@ import { initSubmit, drawSendState, syncHash, readHash, planHash } from './submi
 import { marginalOf } from './marginal.js';
 import { registerWebMcp } from './webmcp.js';
 import { addPortals } from './blackhole.js';
-import { addWorksLayers, drawWorks } from './roadworks.js';
+import { addWorksLayers, drawWorks, workIcon } from './roadworks.js';
 import { maybeStartTour, startTour } from './tour.js';
 export { fmt, S, M, D, OPEN, CAND, PAR, WORLD0, CITY, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short };
 
@@ -90,8 +90,8 @@ async function initMap() {
   hover('corr-hit', p => h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
   hover('lines-hit', p => h`${p.name}<small>${p.hint}</small>`);
   let handled = false; const pick = (layer, fn) => map.on('click', layer, e => { if (handled) return; handled = true; setTimeout(() => handled = false, 0); fn((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties); });
-  hover('works-dot', p => h`${p.name}<small>${{ building: 'Being built', stalled: 'Stalled', open: 'Open', planned: 'Planned', night: 'Being built (night work)', past: 'Opened earlier', unknown: 'Status unclear' }[p.state] || ''} · ${S.world.year}</small>`);
-  pick('works-dot', p => select({ type: p.type, id: p.id }, false, true)); pick('works-hit', p => select({ type: p.type, id: p.id }, false, true));
+  hover('works-icon', p => h`${p.name}<small>${{ building: 'Being built', stalled: 'Stalled', open: 'Open', planned: 'Planned', night: 'Being built (night work)', past: 'Opened earlier', unknown: 'Status unclear' }[p.state] || ''} · ${S.world.year}</small>`);
+  pick('works-icon', p => select({ type: p.type, id: p.id }, false, true)); pick('works-hit', p => select({ type: p.type, id: p.id }, false, true));
   pick('stations', p => select(p.ghost ? { type: 'line', id: p.line } : { type: 'station', id: p.h }, false, true));
   pick('lines-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('ghost-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('corr-hit', p => select({ type: 'corridor', id: p.id }, false, true));
 }
@@ -154,7 +154,7 @@ function drawLegend() {
     ${L.crowd && row(h`<span class="ramp" style="background:linear-gradient(90deg,#3b82f6,#39d98a,#ffc857,#ff5a4d)"></span>`, 'Peak load: blue = empty, red = over capacity.')}
     ${L.people && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, `People per cell (${VIEW.cellLabel}) in ${S.world.year}.`)}${row(h`${ico(ART.house(), 12)}${ico(ART.block(), 11)}${ico(ART.tower(), 10)}`, 'Low, medium, high density.')}`}
     ${L.jobs && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, 'Jobs per cell. An estimate, not a count.')}${row(h`${ico(ART.shop(), 14)}${ico(ART.office(), 10)}`, 'Some jobs, many jobs.')}`}
-    ${L.works && h`${row(h`<svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#ff9f1c" stroke-width="4" stroke-dasharray="6 3"/></svg>`, `Being built in ${S.world.year}. Grey: stalled. Blue: open by then.`)}${row(h`<svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#e8edf5" stroke-width="2.5" opacity=".6"/></svg>`, 'Past flyovers: click one to see what it did.')}`}
+    ${L.works && h`${row(h`${['w-flyover-building', 'w-underpass-building', 'w-metro'].map(n => h`<img alt="" src="${workIcon(n)}" width="16" height="16">`)}`, `Being built in ${S.world.year}: flyover, underpass, metro or rail works.`)}${row(h`<img alt="" src="${workIcon('w-stalled')}" width="16" height="16"><img alt="" src="${workIcon('w-open')}" width="16" height="16"><img alt="" src="${workIcon('w-planned')}" width="16" height="16">`, 'Stalled, open by then, only planned.')}${row(h`<svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#ff9f1c" stroke-width="5"/><line x1="0" y1="4" x2="40" y2="4" stroke="#14171d" stroke-width="5" stroke-dasharray="3 4.5"/></svg>`, 'Striped: the stretch under works.')}${row(h`<img alt="" src="${workIcon('w-past')}" width="16" height="16">`, 'Past flyovers: click one to see what it did.')}`}
     ${row(h`<svg width="40" height="6"><line x1="0" y1="3" x2="40" y2="3" stroke="#aab" stroke-width="2" stroke-dasharray="3 5"/></svg>`, 'Not built yet. Click a line to inspect it.')}
     <div class="lg tl">Time runs 60 times faster: 1 second = 1 minute. Models are not to scale.</div></details>`);
   $('#legend details').addEventListener('toggle', e => { S.legendOpen = e.target.open; });

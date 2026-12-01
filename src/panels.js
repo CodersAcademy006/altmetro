@@ -34,6 +34,8 @@ export function renderCity() {
     ${gr ? h`<div class="sec"><h3>Your plan</h3><div class="grade"><div class="g" style="color:${gr.color}">${gr.g}</div><div><b>${gr.text}</b><div class="sub">${fmt.n(im.ridersPerKm)} new journeys per km of new track. The network without your lines has ${fmt.n(S.refRpk)}.</div></div></div></div>`
       : h`<div class="sec"><h3>${isToday() ? 'Today' : 'This world, no new lines'}</h3><div class="big">${fmt.lakh(sc.journeys)}</div><div class="sub">${N.rail} journeys a day on ${sc.km.toFixed(0)} km. Switch on lines at the left. Change the world in the World tab.</div></div>`}
     ${sc.subUsers > 0 ? h`<div class="sec"><h3>${N.Sub}</h3><div class="kv"><span>Journeys that use ${an(N.subTrain)}</span><b>${fmt.lakh(sc.subUsers)} a day</b><span>Their average ride on it</span><b>${(sc.subPkm / sc.subUsers).toFixed(1)} km</b><span>Share of all rail journeys</span><b>${pc(sc.subUsers / sc.journeys)}</b></div><p class="note">A journey that uses both ${an(N.subTrain)} and the ${N.rail} is one journey. The rider pays two fares.</p></div>` : ''}
+    ${(() => { const ws = [...S.chosen].flatMap(worksOf).filter(w => w.phase === 'future'); if (!ws.length) return ''; const vh = ws.reduce((s, w) => s + w.impact.vehicleHoursADay, 0), cr = ws.reduce((s, w) => s + w.impact.lostValueCrore, 0);
+      return h`<div class="sec"><h3>Building your plan</h3><div class="kv"><span>Roads with works</span><b>${new Set(ws.map(w => w.corridor)).size}</b><span>Extra delay while built</span><b>${fmt.lakh(vh)} vehicle-hours a day</b><span>People's time, over the works</span><b>${fmt.cur}${fmt.n(cr)} crore</b></div><p class="note">If all lines were built at once, for about 4 to 5 years each. Rough: lanes lost are estimates. Lines being built today are not counted here: their works are already on the roads.</p></div>`; })()}
     <div class="sec"><h3>Buses</h3><div class="kv"><span>Bus trips a day (model)</span><b>${fmt.lakh(sc.totals.bus)}</b>${S.ref !== sc ? h`<span>Change from no new lines</span><b>${fmt.sign(sc.totals.bus - S.ref.totals.bus)}${fmt.lakh(Math.abs(sc.totals.bus - S.ref.totals.bus))}</b>` : ''}${BUSC.boardings ? h`<span>Real count${BUSC.period ? ', ' + BUSC.period : ''}</span><b>${fmt.lakh(BUSC.boardings)} boardings</b>` : ''}</div>
       ${BUSC.boardings ? h`<p class="note">A trip with a change of bus is one trip but two boardings. Change the fleet, bus lanes and fares in the World tab.</p>` : ''}</div>
     <div class="sec"><h3>How people travel (motorised trips)</h3><div class="stack"><i style="width:${sh.metro * 100}%;background:#b04ad8"></i><i style="width:${sh.bus * 100}%;background:#4f8fe8"></i><i style="width:${sh.priv * 100}%;background:#8a93a3"></i></div>
@@ -90,7 +92,7 @@ export function renderDetail() {
         ${o && TEXT.countNote && isToday() && !S.chosen.size ? h`<p class="note">${TEXT.countNote}</p>` : ''}</div>`);
     return;
   }
-  if (sel.type === 'work') { renderWork(el, M.works.find(w => w.id === sel.id)); return; }
+  if (sel.type === 'work') { const w = M.works.find(x => x.id === sel.id); if (w && w.kind === 'metro') { select({ type: 'line', id: w.line }, false, true); return; } renderWork(el, w); return; }
   if (sel.type === 'pastwork') { const p = PAST.find(x => x.id === sel.id); if (!p) return;
     put(el, h`<div class="sec"><div class="big" style="font-size:22px">${p.name}</div><div class="sub">Opened ${p.opened}${p.cost ? ' · ' + p.cost : ''}</div></div>
       <div class="sec"><h3>What it did</h3>${p.evidence.map(e => h`<p class="note" style="color:var(--ink)">${e}</p>`)}</div>
@@ -116,10 +118,23 @@ export function renderDetail() {
       ${L.official ? h`<span>Official forecast</span><b>${fmt.lakh(L.official)} (${L.officialNote})</b>` : ''}</div>
       ${st && st.load > 1 ? h`<p class="note">Full at the peak. Crowding already puts some riders off in this number. The rest must spread over about ${(st.load * 1).toFixed(1)} hours of full trains in each peak. More trains per hour would carry them.</p>` : ''}
       ${L.official && m ? h`<p class="note">The model gives ${fmt.lakh(st ? st.board : m.board)} against the official ${fmt.lakh(L.official)}.${TEXT.forecastNote ? ' ' + TEXT.forecastNote : ''}</p>` : ''}</div>
+    ${buildWorks(L)}
     ${L.forText ? h`<div class="sec"><h3>The debate</h3><div class="fa"><b>For</b>${L.forText}</div><div class="fa ag"><b>Against</b>${L.againstText}</div></div>` : ''}
     ${st && hubs.length ? h`<div class="sec"><h3>Its busiest stations</h3>${bars(hubs.map(s => ({ name: short(s.name), v: s.board, color: L.color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), hubs[0].board)}</div>` : ''}
     <div class="sec">${sources(L)}</div>`);
   const b = $('#d-toggle'); if (b) b.onclick = () => toggle(L.id); wire(el);
+}
+
+// ------------------------------------------------------------------ the cost of building a line: road space lost while it is built
+const worksOf = id => M.works.filter(w => w.kind === 'metro' && w.line === id);
+function buildWorks(L) {
+  const ws = worksOf(L.id); if (!ws.length) return '';
+  const vh = ws.reduce((s, w) => s + (w.impact.vehicleHoursADay || 0), 0), cr = ws.reduce((s, w) => s + (w.impact.lostValueCrore || 0), 0), yrs = Math.max(...ws.map(w => w.impact.years || 0));
+  const uc = L.cat === 'uc', on = S.chosen.has(L.id);
+  return h`<div class="sec"><h3>${uc ? 'Road works now' : 'While it is built'}</h3>
+    ${bars(ws.map(w => ({ name: w.road.replace(/ \(.*\)/, ''), v: w.impact.building, color: '#ff9f1c', label: `+${w.impact.building} min` })), Math.max(...ws.map(w => w.impact.building), 1))}
+    <p class="note">${uc ? (on ? 'In your plan this line is finished, so these roads get their lanes back.' : 'Barricades take a lane each way today. Put the line in your plan and the roads get their lanes back.') : `About ${yrs} years of works, with a lane lost each way along the line.`}
+      Extra time for each vehicle at the peak, on that road. About <b>${fmt.lakh(vh)} vehicle-hours a day</b>${uc ? '' : h`, worth about <b>${fmt.cur}${fmt.n(cr)} crore</b> of people's time over the works`} (rough: an estimate of lanes lost and years).</p></div>`;
 }
 
 // ------------------------------------------------------------------ road works (flyovers and underpasses being built)
