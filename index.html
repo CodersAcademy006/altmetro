@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetroLuru: build Bengaluru's next metro and rail lines</title>
+<meta name="description" content="An interactive map of Namma Metro with real station ridership. Switch future metro and suburban rail lines on, see what happens to ridership, traffic and air, and send your plan.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MetroLuru: build Bengaluru's next metro and rail lines">
+<meta property="og:description" content="Switch future metro and suburban rail lines on. See what happens to ridership, traffic and air. Then send your plan.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map"></div>
+
+<header id="top">
+  <div class="brand">
+    <div class="logo" id="brand-logo"><i style="background:#b04ad8"></i><i style="background:#2fa84f"></i><i style="background:#f2c029"></i><i style="background:#ff5fb0"></i></div>
+    <div><h1 id="brand-title">MetroLuru</h1><p id="brand-tag">Namma Metro simulator</p></div>
+  </div>
+  <div id="kpis"></div>
+  <div class="topbtns">
+    <button id="btn-play" class="btn primary" title="Open your lines one by one">▶ Run<span class="lg-only"> the years</span></button>
+    <button id="btn-about" class="btn"><span class="lg-only">Data and model</span><span class="sm-only">Data</span></button>
+  </div>
+</header>
+
+<aside id="left" class="panel">
+  <div class="tabs" id="ltabs">
+    <button data-pane="lines" class="on">Lines</button>
+    <button data-pane="world">World</button>
+  </div>
+  <div id="pane-lines" class="pane">
+    <div class="panel-head">
+      <h2>Build the network</h2>
+      <div id="budget"></div>
+      <div class="plan-acts"><button id="btn-submit" class="btn primary" disabled>Send my plan</button><button id="btn-crowd" class="btn">What people chose</button></div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div id="cards" class="scroll"></div>
+  </div>
+  <div id="pane-world" class="pane" hidden>
+    <div class="panel-head">
+      <h2>Set the world</h2>
+      <p class="sub">Your lines are tested in the city you describe here.</p>
+    </div>
+    <div class="presets" id="world-presets"></div>
+    <div id="world" class="scroll"></div>
+  </div>
+</aside>
+
+<aside id="right" class="panel">
+  <div class="tabs" id="tabs">
+    <button data-tab="city" class="on">City</button>
+    <button data-tab="detail">Selected</button>
+    <button data-tab="missions">Missions</button>
+  </div>
+  <div id="tab-city" class="scroll tab"></div>
+  <div id="tab-detail" class="scroll tab" hidden></div>
+  <div id="tab-missions" class="scroll tab" hidden></div>
+</aside>
+
+<nav id="mtabs" aria-label="Panels"><button data-sheet="lines" class="on">Lines</button><button data-sheet="world">World</button><button data-sheet="city">City</button><button data-sheet="detail">Selected</button><button data-sheet="missions">Missions</button></nav>
+<div id="layers" class="chipbar">
+  <span class="lbl">Show</span>
+  <button data-layer="riders" class="on">Riders</button>
+  <button data-layer="traffic" class="on">Road traffic</button>
+  <button data-layer="trains" class="on">Trains</button>
+  <button data-layer="people">People</button>
+  <button data-layer="jobs">Jobs</button>
+  <button data-layer="crowd">Crowding</button>
+  <button id="btn-tilt" title="Tilt the map">3D</button>
+</div>
+<div id="legend"></div>
+<div id="toast"></div>
+<div id="year" hidden></div>
+
+<div id="about" class="modal" hidden>
+  <div class="modal-box">
+    <button class="x" id="about-x" aria-label="Close">×</button>
+    <div id="about-body"></div>
+  </div>
+</div>
+
+<div id="dlg" class="modal" hidden>
+  <div class="modal-box narrow">
+    <button class="x" id="dlg-x" aria-label="Close">×</button>
+    <div id="dlg-body"></div>
+  </div>
+</div>
+
+<div id="loading"><div><b>MetroLuru</b><span id="loading-msg">Loading the city…</span></div></div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

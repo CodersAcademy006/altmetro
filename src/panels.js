@@ -1,0 +1,285 @@
+// Panels: city summary, selected item, missions, the World controls, and the data + model page.
+// Words and numbers that belong to one city come from its pack (core.js: CITY, TEXT, NAMES). The rest is the same for every city.
+import { h, put, $ } from './dom.js';
+import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB, PATHS, YEARS, YEAR0, YEAR1, growthOf, peopleIn, cap } from './core.js';
+import { tagFor, ratingOf, toggle, select, setWorld, isToday } from './app.js';
+import { fill } from './city.js';
+
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+const bars = (rows, max, color) => h`<div class="rows">${rows.map(r => h`<div class="row" data-sel="${r.sel || ''}"><span class="nm" title="${r.name}">${r.name}</span><span class="bx"><i style="width:${Math.max(1, r.v / max * 100)}%;background:${r.color || color}"></i>${r.mark ? h`<u style="left:${Math.min(100, r.mark / max * 100)}%" title="${r.markTitle}"></u>` : ''}</span><span class="vl">${r.label}</span></div>`)}</div>`;
+function wire(el) { el.querySelectorAll('[data-sel]').forEach(r => { const v = r.dataset.sel; if (!v) return; r.onclick = () => { const [type, id] = v.split(':'); select({ type, id: type === 'station' ? +id : id }); }; }); }
+const pc = (v, d = 0) => (v * 100).toFixed(d) + '%', an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+// short road names for the charts: the pack can give its own pairs, for example ["Outer Ring Road", "ORR"]
+const roadName = n => { for (const [a, b] of CITY.roadShort || []) n = n.replace(a, b); return n.replace(' (city part)', ', city').replace(' (outer part)', ', outer').replace(/ \(.*\)/, ''); };
+
+// ------------------------------------------------------------------ grade
+export function grade() {
+  const im = S.imp; if (!S.chosen.size || im.dJ <= 0 || !im.costPerRider) return null;
+  const GR = { densityShare: 0.45, valueCost: 0, ...(CITY.grade || {}) };   // a full score needs this share of today's riders per km, and at most this cost for each new rider
+  const density = Math.min(1, im.ridersPerKm / (GR.densityShare * S.refRpk)), value = GR.valueCost ? Math.min(1, GR.valueCost / im.costPerRider) : density, score = Math.round(50 * density + 50 * value);
+  const g = score >= 80 ? 'A' : score >= 65 ? 'B' : score >= 50 ? 'C' : score >= 35 ? 'D' : 'E';
+  const text = { A: 'Strong plan. Busy lines at a fair price.', B: 'Good plan. Most of the money goes where the riders are.', C: 'Mixed plan. Some lines carry too few people for their cost.', D: 'Weak plan. Long lines through thin suburbs pull it down.', E: 'White elephant. Much track, few riders.' }[g];
+  return { g, score, text, color: { A: '#39d98a', B: '#9bd94a', C: '#ffc857', D: '#ff9a4a', E: '#ff6b6b' }[g] };
+}
+
+// ------------------------------------------------------------------ city tab
+export function renderCity() {
+  const sc = S.sc, im = S.imp, any = S.chosen.size > 0, gr = grade(), sh = sc.share;
+  const ls = Object.values(sc.lineStats).sort((a, b) => b.board - a.board), maxL = Math.max(...ls.map(l => Math.max(l.board, M.lineById[l.id].official || 0)));
+  const top = [...sc.hubs].sort((a, b) => b.board - a.board).slice(0, 8);
+  const roads = [...im.corridors].sort((a, b) => b.rel - a.rel).filter(c => c.rel > 0.002).slice(0, 7);
+  put($('#tab-city'), h`
+    ${gr ? h`<div class="sec"><h3>Your plan</h3><div class="grade"><div class="g" style="color:${gr.color}">${gr.g}</div><div><b>${gr.text}</b><div class="sub">${fmt.n(im.ridersPerKm)} new journeys per km of new track. The network without your lines has ${fmt.n(S.refRpk)}.</div></div></div></div>`
+      : h`<div class="sec"><h3>${isToday() ? 'Today' : 'This world, no new lines'}</h3><div class="big">${fmt.lakh(sc.journeys)}</div><div class="sub">${N.rail} journeys a day on ${sc.km.toFixed(0)} km. Switch on lines at the left. Change the world in the World tab.</div></div>`}
+    ${sc.subUsers > 0 ? h`<div class="sec"><h3>${N.Sub}</h3><div class="kv"><span>Journeys that use ${an(N.subTrain)}</span><b>${fmt.lakh(sc.subUsers)} a day</b><span>Their average ride on it</span><b>${(sc.subPkm / sc.subUsers).toFixed(1)} km</b><span>Share of all rail journeys</span><b>${pc(sc.subUsers / sc.journeys)}</b></div><p class="note">A journey that uses both ${an(N.subTrain)} and the ${N.rail} is one journey. The rider pays two fares.</p></div>` : ''}
+    <div class="sec"><h3>How people travel (motorised trips)</h3><div class="stack"><i style="width:${sh.metro * 100}%;background:#b04ad8"></i><i style="width:${sh.bus * 100}%;background:#4f8fe8"></i><i style="width:${sh.priv * 100}%;background:#8a93a3"></i></div>
+      <div class="keys"><span><i style="background:#b04ad8"></i>${sc.subUsers > 0 ? `${N.Rail} and ${N.sub}` : N.Rail} ${pc(sh.metro, 1)}</span><span><i style="background:#4f8fe8"></i>Bus ${pc(sh.bus, 1)}</span><span><i style="background:#8a93a3"></i>${cap(PAR.vehicles.map(v => v.label || v.key).join(', '))} ${pc(sh.priv, 1)}</span></div>
+      ${any && im.dJ > 0 ? h`<p class="note">Of the riders your lines add, ${pc(im.fromBus)} come from buses and ${pc(1 - im.fromBus)} from private vehicles.</p>` : h`<p class="note">All trips in the map area, about ${fmt.lakh(sc.totals.all)} a day.</p>`}</div>
+    <div class="sec"><h3>Riders a day, by line</h3>${bars(ls.map(l => { const L = M.lineById[l.id]; return { name: L.name.replace(/ \(.*/, ''), v: l.board, color: L.color, label: fmt.lakh(l.board), sel: 'line:' + l.id, mark: L.official, markTitle: 'Official forecast: ' + fmt.lakh(L.official || 0) }; }), maxL)}
+      <p class="note">A rider who changes lines is counted on both. White tick = the official forecast, where one exists.</p></div>
+    <div class="sec"><h3>Busiest stations in this plan</h3>${bars(top.map(s => ({ name: short(s.name), v: s.board, color: s.lines.length > 1 ? '#dfe6f1' : M.lineById[s.lines[0]].color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), top[0].board)}</div>
+    <div class="sec"><h3>Roads: fewer vehicles</h3>${roads.length ? h`${bars(roads.map(c => ({ name: roadName(c.name), v: c.rel, color: '#39d98a', label: '−' + (c.rel * 100).toFixed(1) + '%', sel: 'corridor:' + c.id })), Math.max(0.1, roads[0].rel))}<p class="note">${S.world.longRun ? `Long run: ${pc(PAR.inducedLong)} of the freed road space fills up again, and people change where they go.` : 'First years: people keep their homes and jobs. Switch to the long run in the World tab.'}</p>`
+      : h`<p class="note">No change yet. Roads are drawn in red on the map. Width shows vehicles a day.</p>`}</div>
+    <div class="sec"><h3>Air and climate, per day</h3><div class="kv">
+      <span>Exhaust PM2.5 avoided</span><b>${im.pmKg.toFixed(0)} kg (${fmt.pct(im.pmKg / PAR.cityPmKgPerDay, 2)} of vehicle exhaust)</b>
+      <span>NOx avoided</span><b>${fmt.n(im.noxKg)} kg (${fmt.pct(im.noxKg / PAR.cityNoxKgPerDay, 2)})</b>
+      <span>CO₂ avoided on roads</span><b>${(im.roadCo2 + im.fuelCo2 + im.busCo2).toFixed(0)} t</b>
+      <span>CO₂ added by ${N.rail} electricity</span><b>${im.metroCo2.toFixed(0)} t</b>
+      <span>Net CO₂</span><b style="color:${im.netCo2 > 0.5 ? 'var(--bad)' : im.netCo2 < -0.5 ? 'var(--good)' : 'inherit'}">${im.netCo2 > 0.5 ? '+' : im.netCo2 < -0.5 ? '−' : ''}${Math.abs(im.netCo2).toFixed(0)} t</b></div>
+      ${any ? h`<p class="note">The air near roads gets cleaner. The climate result depends on the power grid (now set to ${S.world.grid} kg CO₂ per kWh; ${TEXT.gridNote || `the grid of today is ${PAR.gridCo2}`}). ${TEXT.climateNote || 'Many new riders come from buses, which burn little fuel for each person.'} Change the grid in the World tab.</p>` : ''}</div>
+    <div class="sec"><h3>Money</h3><div class="kv"><span>Cost of your lines</span><b>${fmt.cr(im.cost)}</b><span>New track</span><b>${im.newKm.toFixed(0)} km</b><span>Cost per new daily journey</span><b>${im.costPerRider ? fmt.rider(im.costPerRider, 1) : '–'}</b>
+      <span>Fare income</span><b>${fmt.cur}${(sc.fareRev / M.costUnit).toFixed(2)}${fmt.unit ? ' ' + fmt.unit : ''} a day${any ? ` (${im.dFare >= 0 ? '+' : '−'}${Math.abs(im.dFare / M.costUnit).toFixed(2)})` : ''}</b><span>Average ${N.rail} trip</span><b>${sc.avgKm.toFixed(1)} km, ${sc.avgMin.toFixed(0)} min</b>${any ? h`<span>Time saved, all travellers</span><b>${fmt.lakh(im.hoursSaved)} hours a day</b>` : ''}</div>
+      <p class="note">Fare income is before discounts. Time saved is weighted: a minute in traffic or waiting counts more than a minute riding. It includes road users who get faster roads.</p></div>
+    <p class="note" style="margin:14px 4px 0">${TEXT.cityFooter || (M.counted.size ? 'Open stations are fitted to real counts. ' : '') + 'New lines come from a transport model. Read them as rough sizes, not forecasts. See "Data and model".'}</p>`);
+  wire($('#tab-city'));
+}
+
+// ------------------------------------------------------------------ selected item
+function hourChart(o) {
+  const W = 316, H = 104, x0 = 6, x1 = W - 6, y0 = 84, hrs = [...Array(19)].map((_, i) => i + 5), mx = Math.max(...hrs.map(i => Math.max(o.hb[i], o.he[i])), 1);
+  const X = i => x0 + (i - 5) / 18 * (x1 - x0), Y = v => y0 - v / mx * 68, line = a => hrs.map(i => `${X(i).toFixed(1)},${Y(a[i]).toFixed(1)}`).join(' ');
+  const pk = a => hrs.reduce((m, i) => a[i] > a[m] ? i : m, 5), pb = pk(o.hb), pe = pk(o.he);
+  const lab = (i, v, txt, col) => h`<text x="${Math.max(30, Math.min(W - 34, X(i)))}" y="${Math.max(10, Y(v) - 5)}" fill="${col}" font-size="10.5" text-anchor="middle">${txt}</text>`;
+  return h`<svg width="${W}" height="${H}" role="img" aria-label="Riders by hour on a weekday"><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="rgba(255,255,255,.18)"/>
+    <polyline points="${line(o.he)}" fill="none" stroke="#7cc4ff" stroke-width="1.8"/><polyline points="${line(o.hb)}" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+    ${lab(pb, o.hb[pb], 'in ' + fmt.n(o.hb[pb]), '#ffffff')}${Math.abs(pe - pb) > 2 || Math.abs(o.he[pe] - o.hb[pb]) / mx > 0.2 ? lab(pe, o.he[pe], 'out ' + fmt.n(o.he[pe]), '#7cc4ff') : ''}
+    ${[6, 9, 12, 15, 18, 21].map(i => h`<text x="${X(i)}" y="${H - 5}" fill="#6b7689" font-size="10" text-anchor="middle">${i > 12 ? i - 12 + ' pm' : i === 12 ? 'noon' : i + ' am'}</text>`)}</svg>`;
+}
+const pills = ids => h`${ids.map(id => h`<span class="pill"><i style="background:${M.lineById[id].color}"></i>${M.lineById[id].name}</span>`)}`;
+const sources = L => h`<div class="src">Sources: ${(L.sources || []).map((u, i) => h`${i ? ' · ' : ''}<a href="${u}" target="_blank" rel="noopener">${host(u)}</a>`)}</div>`;
+const sumH = (a, i, j) => a.slice(i, j).reduce((x, y) => x + y, 0);
+
+export function renderDetail() {
+  const el = $('#tab-detail'), sel = S.sel;
+  if (!sel) { put(el, h`<div class="empty">Click a station, a ${N.rail} line or a road on the map.</div>`); return; }
+  if (sel.type === 'station') {
+    const s = S.sc.hubs.find(x => x.h === sel.id); if (!s) { put(el, h`<div class="empty">This station is not in your plan now.</div>`); return; }
+    const was = S.ref.hubs.find(x => x.h === sel.id), o = s.obs, RD = D.ridership || {}, top = o && RD.top ? RD.top[M.H[s.h].obsName] : null, hours = !!(o && o.hb && o.he), mb = hours ? sumH(o.hb, 5, 12) : 0, me = hours ? sumH(o.he, 5, 12) : 0;
+    put(el, h`<div class="sec"><div class="big" style="font-size:22px">${s.name}</div><div style="margin-top:8px">${pills(s.lines)}</div></div>
+      ${o ? h`<div class="sec"><h3>Real count${RD.period ? ', ' + RD.period : ''}</h3><div class="big">${fmt.n(o.board)}</div><div class="sub">people board here on an average day. ${fmt.n(o.exit)} get off.</div>
+        ${o.boardWk != null && o.boardWe != null ? h`<div class="kv" style="margin-top:8px"><span>Weekday</span><b>${fmt.n(o.boardWk)}</b><span>Weekend</span><b>${fmt.n(o.boardWe)}</b></div>` : ''}</div>
+        ${hours ? h`<div class="sec"><h3>A weekday, hour by hour</h3>${hourChart(o)}<p class="note">${mb > me * 1.25 ? 'More people enter in the morning: mostly homes around here.' : me > mb * 1.25 ? 'More people arrive in the morning: mostly jobs around here.' : 'Morning flow is balanced: a mix of homes and jobs.'}</p></div>` : ''}
+        ${top && top.length ? h`<div class="sec"><h3>Where its riders go (real${RD.odPeriod ? ', ' + RD.odPeriod : ''})</h3>${bars(top.map(([n, v]) => ({ name: short(n), v, color: '#8fa3c0', label: fmt.n(v) })), top[0][1])}<p class="note">Trips a day in both directions.</p></div>` : ''}`
+        : h`<div class="sec"><p class="note">${s.approx ? 'No station list is published for this line. This position is indicative.' : 'No real count exists for this station yet.'} The numbers below come from the model.</p></div>`}
+      <div class="sec"><h3>In your plan and world</h3><div class="kv"><span>Boardings a day (model)</span><b>${fmt.n(s.board)}</b>${was && was.board > 1 ? h`<span>Change from no new lines</span><b>${fmt.sign(s.board - was.board)}${fmt.n(Math.abs(s.board - was.board))} (${fmt.sign(s.board - was.board)}${Math.abs((s.board / was.board - 1) * 100).toFixed(0)}%)</b>` : ''}
+        ${s.xfer > 50 ? h`<span>Change trains here</span><b>${fmt.n(s.xfer)}</b>` : ''}<span>Riders who start from home here</span><b>${pc(s.prod / Math.max(1, s.prod + s.attr))}</b><span>People within about 1 km</span><b>${fmt.lakh(s.pop)}</b><span>Jobs and other trip ends (estimate)</span><b>${fmt.lakh(s.jobs)}</b></div>
+        ${o && TEXT.countNote && isToday() && !S.chosen.size ? h`<p class="note">${TEXT.countNote}</p>` : ''}</div>`);
+    return;
+  }
+  if (sel.type === 'corridor') {
+    const c = S.imp.corridors.find(x => x.id === sel.id), d = M.C.find(x => x.id === sel.id);
+    put(el, h`<div class="sec"><div class="big" style="font-size:22px">${c.name}</div><div class="sub">Road corridor, ${d.km} km</div></div>
+      <div class="sec"><h3>Traffic count</h3><div class="big">${fmt.lakh(c.vol)}</div><div class="sub">vehicles a day (data quality: ${{ A: 'good', B: 'fair, about 10 years old', C: 'rough', D: 'my estimate, no count found' }[d.q]})</div><p class="note">${d.note}</p></div>
+      <div class="sec"><h3>In your plan and world</h3><div class="kv"><span>Fewer vehicles</span><b>${(c.rel * 100).toFixed(1)}%</b><span>That is about</span><b>${fmt.n(c.removed)} a day</b><span>Peak speed</span><b>${c.speed0.toFixed(0)} → ${c.speed.toFixed(1)} km/h</b></div>
+      <p class="note">The model routes every private trip on the OpenStreetMap main-road network and counts those that use this road. The percentage change is applied to the real count. Speed uses the standard BPR road formula. No public speed data exists per road, so each road starts from the city average.</p></div>`);
+    return;
+  }
+  const L = M.lineById[sel.id], on = L.cat === 'open' || S.chosen.has(L.id), st = S.sc.lineStats[L.id], m = S.marg[L.id];
+  const hubs = S.sc.hubs.filter(x => x.lines.includes(L.id)).sort((a, b) => b.board - a.board).slice(0, 6);
+  put(el, h`<div class="sec"><div class="big" style="font-size:22px;color:${L.color}">${L.name}</div><div class="sub">${L.route}</div>
+      ${L.cat !== 'open' ? h`<div style="margin-top:10px"><button class="btn${on ? '' : ' primary'}" id="d-toggle">${on ? 'Remove from my plan' : 'Add to my plan'}</button></div>` : ''}</div>
+    <div class="sec"><h3>Facts</h3><div class="kv"><span>Status</span><b>${L.status}</b>${L.target ? h`<span>Target</span><b>${L.target}</b>` : ''}${L.opened ? h`<span>Opened</span><b>${L.opened}</b>` : ''}<span>Length</span><b>${L.km} km, ${L.stations.length - (L.loop ? 1 : 0)} stations</b>${L.build ? h`<span>Build</span><b>${L.build}</b>` : ''}
+      ${L.cost ? h`<span>Cost</span><b>${fmt.cr(L.cost)}${L.costEst ? ' (estimate)' : ''}</b><span>Cost per km</span><b>${fmt.cr(L.cost / L.km)}</b>` : ''}${L.proposedBy ? h`<span>Asked for by</span><b>${L.proposedBy}</b>` : ''}</div>
+      ${L.costNote ? h`<p class="note">${L.costNote}</p>` : ''}${L.note ? h`<p class="note">${L.note}</p>` : ''}${L.stationsNote ? h`<p class="note">${L.stationsNote}</p>` : ''}</div>
+    <div class="sec"><h3>What the model says ${m ? tagFor(m) : ''}</h3><div class="kv">
+      ${st ? h`<span>Riders a day on this line</span><b>${fmt.lakh(st.board)}</b><span>Busiest section, peak hour</span><b>${fmt.n(st.phpdt)} one way</b><span>That is</span><b style="color:${st.load > 1 ? 'var(--bad)' : 'inherit'}">${Math.round(st.load * 100)}% of train capacity</b><span>A train every (all-day average)</span><b>${st.headway.toFixed(1)} min</b><span>Speed with stops</span><b>${st.kmh} km/h</b>` : ''}
+      ${m ? h`<span>New journeys if built alone</span><b>+${fmt.lakh(m.dJ)}</b><span>New journeys per km</span><b>${fmt.n(m.rpk)} (network now ${fmt.n(S.refRpk)})</b><span>Cost per new daily journey</span><b>${fmt.rider(m.cpr, 1)}</b>` : ''}
+      ${L.official ? h`<span>Official forecast</span><b>${fmt.lakh(L.official)} (${L.officialNote})</b>` : ''}</div>
+      ${st && st.load > 1 ? h`<p class="note">Full at the peak. Crowding already puts some riders off in this number. The rest must spread over about ${(st.load * 1).toFixed(1)} hours of full trains in each peak. More trains per hour would carry them.</p>` : ''}
+      ${L.official && m ? h`<p class="note">The model gives ${fmt.lakh(st ? st.board : m.board)} against the official ${fmt.lakh(L.official)}.${TEXT.forecastNote ? ' ' + TEXT.forecastNote : ''}</p>` : ''}</div>
+    ${L.forText ? h`<div class="sec"><h3>The debate</h3><div class="fa"><b>For</b>${L.forText}</div><div class="fa ag"><b>Against</b>${L.againstText}</div></div>` : ''}
+    ${st && hubs.length ? h`<div class="sec"><h3>Its busiest stations</h3>${bars(hubs.map(s => ({ name: short(s.name), v: s.board, color: L.color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), hubs[0].board)}</div>` : ''}
+    <div class="sec">${sources(L)}</div>`);
+  const b = $('#d-toggle'); if (b) b.onclick = () => toggle(L.id); wire(el);
+}
+
+// ------------------------------------------------------------------ missions
+// The missions come from the city pack. A mission names what the plan needs: "need" maps a measure to a limit
+// ({ min, max, below, above }), and "lines" lists lines that must all be in the plan. "show" names the measures of the status line.
+const relOf = id => S.imp.corridors.find(c => c.id === id)?.rel || 0, weakOf = i => ratingOf(S.marg[i]) === 'Weak';
+const fullest = () => Object.values(S.sc.lineStats).sort((a, b) => b.load - a.load)[0];
+const MEASURE = { added: () => S.imp.dJ, cost: () => S.imp.cost, costPerRider: () => S.imp.costPerRider || null, count: () => S.chosen.size, pm: () => S.imp.pmKg, co2: () => S.imp.netCo2,
+  share: () => S.sc.share.metro, suburban: () => S.sc.subUsers || 0, year: () => S.world.year, maxLoad: () => { const w = fullest(); return w ? w.load : 0; }, weak: () => [...S.chosen].filter(weakOf).length };
+const measure = k => k.startsWith('relief:') ? relOf(k.slice(7)) : Object.prototype.hasOwnProperty.call(MEASURE, k) ? MEASURE[k]() : null;
+const SHOW = { added: () => '+' + fmt.lakh(Math.max(0, S.imp.dJ)), cost: () => fmt.cr(S.imp.cost), count: () => `${S.chosen.size} lines`, costPerRider: () => S.imp.costPerRider ? fmt.rider(S.imp.costPerRider, 1) : 'no cost yet',
+  pm: () => `${S.imp.pmKg.toFixed(0)} kg now`, suburban: () => `${fmt.lakh(S.sc.subUsers || 0)} now`, share: () => `${pc(S.sc.share.metro, 1)} now`,
+  co2: () => `Net CO₂ ${S.imp.netCo2 > 0 ? '+' : '−'}${Math.abs(S.imp.netCo2).toFixed(0)} t a day`,
+  weak: () => { const w = [...S.chosen].filter(weakOf); return w.length ? 'Weak: ' + w.map(i => M.lineById[i].name).join(', ') : `${S.chosen.size} lines, none weak`; },
+  maxLoad: () => { const w = fullest(); return w ? `${S.world.year} · fullest: ${M.lineById[w.id].name.replace(/ \(.*/, '')} ${Math.round(w.load * 100)}%` : ''; } };
+const showOf = k => k.startsWith('relief:') ? `${(relOf(k.slice(7)) * 100).toFixed(1)}% now` : Object.prototype.hasOwnProperty.call(SHOW, k) ? SHOW[k]() : '';
+function missionOf(ms) {
+  const need = ms.need || {}, lines = Array.isArray(need.lines) ? need.lines : null;
+  const ok = () => Object.entries(need).every(([k, lim]) => { if (k === 'lines') return lim.every(i => S.chosen.has(i)); const v = measure(k); if (v == null || Number.isNaN(v) || !lim) return false;
+    return (lim.min == null || v >= lim.min) && (lim.max == null || v <= lim.max) && (lim.below == null || v < lim.below) && (lim.above == null || v > lim.above); });
+  const st = () => { const parts = (ms.show || []).map(showOf).filter(Boolean); if (lines) parts.unshift(`${lines.filter(i => S.chosen.has(i)).length} of ${lines.length} ${ms.unit || 'lines'} built`); return parts.join(' · '); };
+  return { t: ms.t, d: ms.d || '', ok, st };
+}
+export const MISSIONS = (CITY.missions || []).map(missionOf);
+export function renderMissions() {
+  const done = MISSIONS.filter(m => m.ok()).length, b = document.querySelector('#tabs [data-tab="missions"]');
+  if (!MISSIONS.length) { put($('#tab-missions'), h`<div class="empty">This city has no missions yet.</div>`); return; }
+  put($('#tab-missions'), h`<div class="sec"><h3>Missions</h3><div class="sub">${done} of ${MISSIONS.length} done. Each one needs a different network or a different world.</div></div>
+    ${MISSIONS.map(m => { const ok = m.ok(); return h`<div class="mission${ok ? ' done' : ''}"><h4>${ok ? '✓ ' : ''}${m.t}</h4><p>${m.d}</p><div class="st">${m.st()}</div></div>`; })}`);
+  if (b) b.textContent = `Missions ${done}/${MISSIONS.length}`;
+}
+
+// ------------------------------------------------------------------ the World pane
+const pct = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%';
+// money and names of the city: the range of the parking charge, the fare label, the second rail system and its own fare table
+const PK = { max: 300, step: 10, ...((CITY.world && CITY.world.parking) || {}) }, FARE_LABEL = CITY.fares && CITY.fares.metro && CITY.fares.metro.label, SUB_FARE = HAS_SUB && !!(CITY.fares && CITY.fares.sub);
+const SLIDERS = [
+  ['The city'],
+  ...(YEAR1 > YEAR0 ? [['year', 'Year', YEAR0, YEAR1, 1, v => { const g = growthOf(v, S.world.path); return `${v}: ${fmt.lakh(peopleIn(g))} people` + (g ? ` (${pct(g)})` : ''); }, TEXT.year || 'New homes go where the city grew in the last years, until an area is full. Roads get slower as the city grows.']] : []),
+  ...(YEAR1 > YEAR0 && PATHS.length > 1 ? [['@path']] : []),
+  ['wfh', 'Work from home', 0, 0.3, 0.01, v => Math.round(v * 100) + '% of trips', 'Fewer trips on every mode.'],
+  ['tod', 'Homes and jobs moved next to stations', 0, 0.4, 0.02, v => pct(v) + ' within 800 m', 'Transit-oriented development. The city total stays the same. It needs the long run.'],
+  ['Trains'],
+  ['fare', `${N.Rail} fares`, 0.5, 2, 0.05, v => v === 1 ? 'today' + (FARE_LABEL ? ` (${FARE_LABEL})` : '') : pct(v - 1), TEXT.fare || ''],
+  ['freq', `${N.Rail} trains per hour`, 0.5, 2, 0.05, v => v === 1 ? 'today' : '×' + v.toFixed(2), 'More trains: shorter waits and more room.'],
+  ...(HAS_SUB ? [['subFreq', `${N.SubTrain}s per hour`, 0.2, 2, 0.05, v => v === 1 ? 'as planned' : '×' + v.toFixed(2), TEXT.subFreq || '']] : []),
+  ['feeder', 'Last mile (feeder buses, footpaths)', 0.7, 1.6, 0.05, v => v === 1 ? 'today' : v < 1 ? 'worse' : 'better ×' + v.toFixed(2), 'How fast and easy it is to reach a station.'],
+  ['Roads'],
+  ['carCost', 'Cost of driving (fuel, tax)', 0.7, 2, 0.05, v => v === 1 ? 'today' : pct(v - 1), ''],
+  ['parking', 'Parking or congestion charge in the centre', 0, PK.max, PK.step, v => v ? fmt.cur + v + ' per trip' : 'none', `For trips that end within ${PAR.parkingRadiusKm} km of the centre.`],
+  ['roadCap', 'New road space (flyovers, tunnel roads)', 0, 0.3, 0.01, v => v ? pct(v) : 'none', 'Faster driving at first. In the long run traffic fills new roads.'],
+  ['Energy'],
+  ['grid', 'Power grid CO₂', Math.min(0.1, Math.floor(PAR.gridCo2 * 100) / 100), Math.max(0.9, Math.ceil(PAR.gridCo2 * 100) / 100), 0.01, v => v.toFixed(2) + ' kg per kWh' + (Math.abs(v - PAR.gridCo2) < 0.006 ? ` (${TEXT.gridToday || 'today'})` : ''), ''],
+];
+// ready-made worlds: the years of the growth paths, and some "what if" settings
+const WPRESETS = [['Today', {}], ...YEARS.slice(1).map(y => [String(y), { year: y, ...(y - YEAR0 >= 10 ? { longRun: true } : {}) }]), ['Half fares', { fare: 0.5 }], ['Double trains', { freq: 2 }],
+  ['Transit first', { freq: 1.5, feeder: 1.4, parking: Math.round(PK.max / 3 / PK.step) * PK.step, tod: 0.2, longRun: true }], ['Car first', { roadCap: 0.2, longRun: true }], ['Fuel shock', { carCost: 1.6 }], ['Clean grid', { grid: Math.min(0.3, +(PAR.gridCo2 / 2).toFixed(2)) }]];
+let worldBuilt = false;
+export function renderWorld() {
+  const el = $('#world'), W = S.world;
+  if (!worldBuilt) {
+    worldBuilt = true;
+    put($('#world-presets'), h`${WPRESETS.map((p, i) => h`<button class="chip" data-i="${i}">${p[0]}</button>`)}`);
+    put(el, h`<div class="wsum" id="wsum"></div>
+      ${SLIDERS.map(s => s[0] === '@path' ? h`<div class="wrow"><label><span>Growth path</span></label><div class="seg" id="w-path">${PATHS.map(k => h`<button data-path="${k}">${cap(k)}</button>`)}</div>${TEXT.path ? h`<small>${TEXT.path}</small>` : ''}</div>`
+        : s.length === 1 ? h`<div class="wgroup">${s[0]}</div>` : h`<div class="wrow"><label for="w-${s[0]}"><span>${s[1]}</span><b id="wv-${s[0]}"></b></label><input type="range" id="w-${s[0]}" data-k="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}">${s[6] ? h`<small>${s[6]}</small>` : ''}</div>`)}
+      <div class="wgroup">Time horizon</div>
+      <label class="wcheck"><input type="checkbox" id="w-longRun"><span>Long run (10 years and more)<small>People change jobs and homes to suit the network. ${Math.round(PAR.inducedLong * 100)}% of freed road space fills up again. Off = the first years after opening.</small></span></label>
+      <label class="wcheck"><input type="checkbox" id="w-cutBuses"><span>Take buses off where the ${N.rail} replaces them<small>Counts the diesel saved. Off = buses keep running.</small></span></label>
+      ${SUB_FARE ? h`<label class="wcheck"><input type="checkbox" id="w-subDprFare"><span>Cheaper fares on ${N.subTrain}s<small>${TEXT.subDprFare || `The own fare table of the ${N.sub}. Off = ${N.rail} fares.`}</small></span></label>` : ''}`);
+    el.addEventListener('input', e => { const k = e.target.dataset.k; if (k) $('#wv-' + k).textContent = SLIDERS.find(s => s[0] === k)[5](+e.target.value); });
+    if ($('#w-path')) $('#w-path').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !S.playing) setWorld({ path: b.dataset.path }); });
+    el.addEventListener('change', e => { const t = e.target, k = t.dataset.k;
+      if (k) { const w = { [k]: +t.value }; if (k === 'tod' && +t.value > 0) w.longRun = true; setWorld(w); }
+      else if (t.id === 'w-longRun') setWorld({ longRun: t.checked, ...(t.checked ? {} : { tod: 0 }) }); else if (t.id === 'w-cutBuses') setWorld({ cutBuses: t.checked }); else if (t.id === 'w-subDprFare') setWorld({ subDprFare: t.checked }); });
+    $('#world-presets').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b && !S.playing) setWorld({ ...WORLD0, ...WPRESETS[+b.dataset.i][1] }); });
+  }
+  for (const s of SLIDERS) if (s.length > 1) { const inp = $('#w-' + s[0]); if (document.activeElement !== inp) inp.value = W[s[0]]; $('#wv-' + s[0]).textContent = s[5](W[s[0]]); }
+  document.querySelectorAll('#w-path button').forEach(b => b.classList.toggle('on', b.dataset.path === W.path));
+  $('#w-longRun').checked = W.longRun; $('#w-cutBuses').checked = W.cutBuses; if ($('#w-subDprFare')) $('#w-subDprFare').checked = W.subDprFare;
+  // a ready-made world is "on" when every setting matches (growth follows from the year, so it is not compared)
+  document.querySelectorAll('#world-presets .chip').forEach((b, i) => { const p = { ...WORLD0, ...WPRESETS[i][1] }; b.classList.toggle('on', Object.keys(p).every(k => k === 'growth' || p[k] === W[k])); });
+  const r = S.ref, t = S.today, speed = PAR.peakKmh / r.R.slow;
+  put($('#wsum'), isToday() ? h`This is <b>today</b>: ${fmt.lakh(t.journeys)} ${N.rail} journeys a day, peak road speed about ${PAR.peakKmh} km/h, ${N.rail} share ${pc(t.share.metro, 1)}.`
+    : h`${W.growth > 0 ? h`<b>${W.year}</b>, ${fmt.lakh(peopleIn(W.growth))} people. ` : ''}With no new lines, this world has <b>${fmt.lakh(r.journeys)}</b> ${N.rail} journeys a day (today ${fmt.lakh(t.journeys)}). Peak road speed about <b>${speed.toFixed(1)} km/h</b> (today ${PAR.peakKmh}). ${N.Rail} share <b>${pc(r.share.metro, 1)}</b> (today ${pc(t.share.metro, 1)}).`);
+  const lt = document.querySelector('#ltabs [data-pane="world"]'); if (lt) lt.textContent = isToday() ? 'World' : 'World •';
+}
+
+// ------------------------------------------------------------------ data and model page
+// Two kinds of text: how the engine works (the same for every city, written here) and what is true of this city
+// (its data, sources and limits: city.json, "about"). A text of the pack can hold {values} from the data: see fill() in city.js.
+const LIMITS = ['Numbers for new lines are rough. The correction factors of real stations differ a lot, which shows how much the land-use data misses. Treat a new line as big, medium or small.',
+  'New lines take two to three years to reach full ridership. The model shows the settled level.',
+  'The model reacts less to train frequency than studies suggest (elasticity about 0.2 against 0.5), so "more trains" is probably understated.',
+  'A full train puts riders off in the model, but it does not turn them away. A line above 100% means that trains are full for more than one hour in each peak.',
+  'Not in the model: walking and cycling trips, goods traffic, bus network changes, fares by ticket type, and the time of day.'];
+export function renderAbout() {
+  const k = CAL.checks || {}, p = CAL.par || {}, A = CITY.about || {}, SS = A.settingSources || {}, CC = CITY.calibration || {}, BR = CITY.brand || {}, PR = Object.entries((D.pop && D.pop.proj) || {});
+  const ctx = { ...D, checks: k, par: PAR, model: { popTot: M.popTot }, projEndYear: YEAR1, projEnd: PR.map(([n, t]) => `${n} +${Math.round(t[t.length - 1][1] * 100)}%`).join(', ') };
+  const f = t => fill(t == null ? '' : t, ctx, fmt), known = path => String(path).split('.').reduce((o, key) => (o == null ? o : o[key]), ctx) != null;
+  const row = (a, b, c, d) => h`<tr><td>${a}</td><td class="n">${b}</td><td class="n">${c}</td><td>${d}</td></tr>`;
+  const items = list => h`${(list || []).map(it => Array.isArray(it) ? h`<li><b>${f(it[0])}</b> ${f(it[1])}</li>` : h`<li>${f(it)}</li>`)}`;
+  const counted = (k.corridors || []).filter(c => c.q !== 'D' && c.count > 0), cor = [...counted].sort((a, b) => b.count - a.count).slice(0, 8), nOD = D.ridership && D.ridership.odNames ? D.ridership.odNames.length : 0;
+  const fit = [];
+  if (k.obsTotal) fit.push(row(`${N.Rail} journeys a day${CC.periodLabel ? ', ' + CC.periodLabel : ''}`, fmt.lakh(k.calTotal || 0), fmt.lakh(k.obsTotal), 'Fitted, station by station'));
+  if (k.metroKm) fit.push(row(`Average ${N.rail} trip`, k.metroKm[0] + ' km', k.metroKm[1] + ' km', 'Fitted'));
+  if (k.tripKm != null) fit.push(row('Average motorised trip in the city', k.tripKm + ' km', PAR.targetTripKm + ' km', 'Fitted' + (CC.tripSource ? ` (${CC.tripSource})` : '')));
+  if (k.fareHike != null && CC.fareHike) fit.push(row(CC.fareHike.label || 'Riders after a known fare change', k.fareHike + '%', CC.fareHike.real || '', 'Fitted'));
+  if (k.odR2 != null) fit.push(row('Station-to-station pattern explained', Math.round(k.odR2 * 100) + '%', '', `Not fitted. ${fmt.n(Math.round(nOD * (nOD - 1) / 200) * 100)} station pairs`));
+  for (const r of A.fitRows || []) if (Array.isArray(r) && (!r[4] || known(r[4]))) fit.push(row(f(r[0]), f(r[1]), f(r[2]), f(r[3])));
+  if (k.corridorR2 != null) fit.push(row(`Road traffic on ${counted.length} corridors, model against counts`, 'R² ' + k.corridorR2, '', 'Not fitted. Log scale'));
+  const settings = [['Value of time behind fares and costs', fmt.cur + (p.vot ?? PAR.vot) + ' an hour', SS.vot || 'Fitted to a known fare change, where the city has one'],
+    ['Weight of walking and waiting time', PAR.waitWeight + '×', 'Suri and Cropper 2025; UK TAG'],
+    ['Extra weight of time lost in traffic', '+' + (p.congWeight ?? PAR.congWeight) + '×', `Fitted so ${N.rail} trips are as long as real ones`],
+    ['Change of train', PAR.transferMin + ' min plus the wait', 'UK TAG range 2 to 10 min'],
+    ['Walk to a station', 'up to ' + PAR.maxWalkKm + ' km at ' + PAR.walkKmh + ' km/h', 'WRI India 2023; Delhi surveys'],
+    [`${N.Rail} speed with stops`, PAR.metroKmh + ' km/h', SS.metroKmh || ''],
+    ...(HAS_SUB ? [[`${N.SubTrain} speed with stops`, PAR.subKmh + ' km/h' + (SS.subKmhNote || ''), SS.subKmh || ''],
+      [N.SubTrain, fmt.n(PAR.subTrainCapacity) + ' people' + (SS.subTrainNote || ''), SS.subTrainCapacity || ''],
+      [`Change between ${N.rail} and ${N.sub}`, (PAR.transferMin + PAR.systemChangeMin) + ' min plus the walk and the wait; two fares', 'UK TAG range']] : []),
+    ['Peak road speed', PAR.peakKmh + ' km/h', SS.peakKmh || ''],
+    ['People per vehicle', PAR.vehicles.map(v => `${v.label || v.key} ${v.occ}`).join(', '), SS.vehicles || ''],
+    ['Freed road space that refills, long run', Math.round(PAR.inducedLong * 100) + '%', 'Duranton and Turner 2011'],
+    ['Train capacity', fmt.n(PAR.trainCapacity) + ' people' + (SS.trainNote || ''), SS.trainCapacity || ''],
+    ['Weight of riding time in a full train', (1 + PAR.crowdQuad * (1 - PAR.crowdFree) ** 2).toFixed(2) + '×, for the ' + Math.round(PAR.crowdShare * 100) + '% of riders in the peak', 'Wardman and Whelan 2011'],
+    ['Road time when the city grows 10%', '+' + (PAR.loadPower * 10).toFixed(0) + '% (road space fixed)', 'Between city-wide studies (Akbar and others 2023) and the BPR curve'],
+    [`${N.Rail} electricity`, PAR.metroMwhPerKmDay + ' MWh per km of line per day', SS.energy || 'Delhi Metro annual energy use']];
+  put($('#about-body'), h`<h2>Data and model</h2>
+    <p>This site mixes real data with a transport model. This page tells you which is which, and how far to trust it.</p>
+    ${A.real && A.real.length ? h`<h3>What is real</h3><ul>${items(A.real)}</ul>` : ''}
+    ${A.estimated && A.estimated.length ? h`<h3>What is estimated</h3><ul>${items(A.estimated)}</ul>` : ''}
+    <h3>How the model works</h3>
+    <p>It is a small version of the "four-step model" that transport planners use.</p>
+    <ol><li><b>How many trips.</b> ${PAR.tripRate} motorised trips per person per day${SS.tripRate ? ` (${SS.tripRate})` : ''}. Rural areas make fewer.</li>
+      <li><b>Where to.</b> A gravity model: more trips go to places with more jobs, fewer to places that take long to reach by any mode.</li>
+      <li><b>Which mode.</b> For each pair of places, people split between ${N.rail}, bus and private vehicle by door-to-door time and cost (a logit model). ${N.Rail} time includes the walk or ride to the station, the wait, changes of train and the fare. Road time comes from shortest paths on the real road network at peak speeds. Time lost in traffic counts extra.</li>
+      <li><b>Which route.</b> ${N.Rail} riders take the quickest path. Road trips are counted on the corridors they use. Fewer vehicles make a road faster (BPR formula), and then a few people switch back to the road.</li>
+      <li><b>Crowding.</b> Riding time counts more as a train fills up, up to 1.5 times at full load. So riders and train loads are solved together, and more trains per hour bring more riders.</li></ol>
+    <p>Each open station has a correction factor so that the model matches its real count. A new station borrows the factor of its neighbours. Total travel is fixed, so a new line can only win trips that exist.</p>
+    <p><b>First years and long run.</b> In the first years people keep their homes and jobs, and only the mode changes. In the long run they also choose new places to work and live along the lines, and ${Math.round(PAR.inducedLong * 100)}% of freed road space fills up again.</p>
+    <h3>What moves on the map</h3>
+    <ul><li><b>Trains.</b> One model is one train in service. The number comes from the length of the line, its speed and the gap between trains. Trains stop at each station.</li>
+      <li><b>Road vehicles.</b> What you see on a road is flow divided by speed. So a slower road shows more vehicles that move more slowly.</li>
+      <li><b>People.</b> Walking figures near a station follow its boardings. Buildings follow people or jobs per cell in the year you set.</li>
+      <li>Time runs 60 times faster. Models are far larger than life, and you see only a sample of the vehicles and people.</li></ul>
+    ${fit.length ? h`<h3>How well it fits</h3>
+    <table class="t"><tr><th>Check</th><th class="n">Model</th><th class="n">Real</th><th>Note</th></tr>${fit}</table>` : ''}
+    ${cor.length ? h`<p class="note">Roads, model against counts: ${cor.map(c => `${roadName(c.name)} ${Math.round(c.model / 1000)}k against ${Math.round(c.count / 1000)}k`).join('; ')}. The model has no goods vehicles, taxis on the move or through traffic${A.countsNote ? ', ' + A.countsNote : ''}. So the site applies the model's percentage change to the real count.</p>` : ''}
+    <h3>The plan box</h3>
+    <p>You can send your plan with "Send my plan". The site then counts which lines people pick, and shows the count under "What people chose". The aim is to see where people and the official plan differ.</p>
+    <ul><li><b>What is sent:</b> your list of lines, your World settings, the model's numbers for your plan, and two answers if you give them (how you travel, which part of the city you live in).</li>
+      <li><b>What is not sent:</b> no name, no email, no phone number, no location.</li>
+      <li><b>One plan for each browser.</b> Your browser makes a random code and keeps it. The count uses the latest plan with that code. The code does not say who you are. If you clear the site data of your browser, the code is gone.</li>
+      <li><b>Against spam</b> the public server keeps a scrambled code of your network address for about one day, to stop one sender from flooding the count. The code is made with a secret key. Backups of the database can hold it for up to 30 days.</li>
+      <li><b>What is public:</b> only counts. No single plan is shown.</li>
+      <li><b>Other services.</b> The company that hosts the site and the map services (OpenFreeMap, and CARTO if that fails) see your network address when your browser loads from them, as every web server does. The site itself sets no cookies and has no visitor tracking.</li>
+      <li>The people who send plans are not a fair sample of the city. Read the count as the voice of the players, not as a survey.</li></ul>
+    <h3>Limits</h3><ul>${items(LIMITS)}${items(A.limits)}</ul>
+    <h3>Main settings</h3>
+    <table class="t"><tr><th>Setting</th><th class="n">Value</th><th>Source</th></tr>${settings.map(r => h`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`)}</table>
+    <h3>Methods and references</h3>
+    <ul><li>Four-step model and gravity distribution: Ortúzar and Willumsen, <i>Modelling Transport</i> (2011); Wilson (1967).</li>
+      <li>Small-area population projection by share of growth: Smith, Tayman and Swanson, <i>State and Local Population Projections</i> (2001).</li>
+      <li>Mode choice by logit: McFadden (1974); Ben-Akiva and Lerman, <i>Discrete Choice Analysis</i> (1985). Combined distribution and mode choice: Williams (1977).</li>
+      <li>Station demand from land use: Cervero (2006); Kuby, Barranda and Upchurch (2004); Gutiérrez, Cardozo and García-Palomares (2011).</li>
+      <li>Road speed and flow: Bureau of Public Roads (1964). Induced traffic: Downs (1962, 1992); Duranton and Turner (2011).</li>
+      <li>Time weights and elasticities: Wardman (2004); UK Transport Analysis Guidance M3.2; TRL Report 593 (2004); Litman, VTPI.</li>
+      <li>Forecast accuracy: Flyvbjerg, Holm and Buhl (2005).</li>${items(A.references)}</ul>
+    ${A.sources && A.sources.length ? h`<h3>Data sources</h3>
+    <table class="t"><tr><th>Data</th><th>Source</th></tr>${A.sources.map(r => h`<tr><td>${r[0]}</td><td><a href="${r[2]}" target="_blank" rel="noopener">${r[1]}</a></td></tr>`)}</table>` : ''}
+    <p class="note">Data built ${D.built || ''}. Model fitted ${CAL.built || 'not yet'}. ${BR.disclaimer || ''} ${f(A.footer)}${(A.links || []).map(l => h` <a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`)}</p>`);
+}

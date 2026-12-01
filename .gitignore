@@ -1,0 +1,22 @@
+# plans that people sent (they hold browser codes): never in the repository
+submissions/
+# the built public site and Wrangler's local state
+dist/
+.wrangler/
+server/.wrangler/
+server/.dev.vars
+.dev.vars
+.env
+.env.*
+# test output and editor files
+.playwright-mcp/
+output/
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc
+# large raw downloads: fetch them again with the commands in README.md ("Rebuild")
+research/osm/*.json
+research/bmrcl/*.zip
+research/routes.json
+research/ways.json

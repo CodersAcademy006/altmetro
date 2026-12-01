@@ -1,0 +1,15 @@
+[out:json][timeout:160];
+(
+  way["railway"~"construction|proposed"]["construction"~"subway|light_rail"](12.6,77.2,13.4,77.95);
+  way["railway"~"construction|proposed"]["proposed"~"subway|light_rail"](12.6,77.2,13.4,77.95);
+  way["railway"="subway"](12.6,77.2,13.4,77.95);
+  node["railway"~"station|stop|halt"]["station"="subway"](12.6,77.2,13.4,77.95);
+  node["railway"="station"]["subway"="yes"](12.6,77.2,13.4,77.95);
+  node["railway"~"construction|proposed"]["construction"~"station|subway"](12.6,77.2,13.4,77.95);
+  node["construction:railway"="station"](12.6,77.2,13.4,77.95);
+  node["proposed:railway"="station"](12.6,77.2,13.4,77.95);
+  node["railway"="construction"](12.6,77.2,13.4,77.95);
+  node["railway"="proposed"](12.6,77.2,13.4,77.95);
+  node["public_transport"="station"]["network"~"Namma Metro",i](12.6,77.2,13.4,77.95);
+);
+out geom;

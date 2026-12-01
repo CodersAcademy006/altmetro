@@ -1,0 +1,742 @@
+{
+ "format": 1,
+ "id": "bengaluru",
+ "name": "Bengaluru",
+ "brand": {
+  "title": "MetroLuru",
+  "tagline": "Namma Metro simulator",
+  "pageTitle": "MetroLuru: build Bengaluru's next metro and rail lines",
+  "description": "An interactive map of Namma Metro with real station ridership. Switch future metro and suburban rail lines on, see what happens to ridership, traffic and air, and send your plan.",
+  "logo": [
+   "#b04ad8",
+   "#2fa84f",
+   "#f2c029",
+   "#ff5fb0"
+  ],
+  "railName": "metro",
+  "subName": "suburban rail",
+  "disclaimer": "Not an official BMRCL or K-RIDE product.",
+  "attribution": "Ridership: BMRCL via RTI (Vonter, ODbL)",
+  "subTrain": "suburban train"
+ },
+ "map": {
+  "center": [
+   77.605,
+   12.972
+  ],
+  "zoom": 10.7,
+  "minZoom": 8.3,
+  "maxZoom": 16
+ },
+ "view": {
+  "stationMax": 40000,
+  "peopleCellMax": 14000,
+  "jobsCellMax": 16000,
+  "cellLabel": "540 m"
+ },
+ "centre": [
+  12.9716,
+  77.5946
+ ],
+ "units": {
+  "numbers": "indian",
+  "currency": "₹",
+  "costUnit": "cr",
+  "costUnitValue": 10000000.0
+ },
+ "baseYear": 2026,
+ "par": {
+  "tripRate": 0.91,
+  "targetTripKm": 9.7,
+  "maxDensity": 45000,
+  "metroKmh": 34,
+  "trainCapacity": 2000,
+  "newHeadway": 6,
+  "feederKmh": 14,
+  "feederFixA": 7,
+  "feederFixE": 10,
+  "feederCostKm": 6,
+  "maxFeederKm": 9,
+  "privFixMin": 6,
+  "privCostKm": 3.2,
+  "busTimeFactor": 1.35,
+  "busFixMin": 14,
+  "busCostKm": 0.9,
+  "freeFlowKmh": 40,
+  "peakKmh": 18.2,
+  "outerKmh": 30,
+  "outerFreeKmh": 60,
+  "peakHourShare": 0.105,
+  "peakDirShare": 0.8,
+  "subKmh": 33,
+  "subHeadway": 24,
+  "subTrainCapacity": 2256,
+  "subKwhPerTrainKm": 39,
+  "subServiceHours": 19,
+  "vehicles": [
+   {
+    "key": "tw",
+    "label": "two-wheeler",
+    "share": 0.55,
+    "occ": 1.5,
+    "co2": 36,
+    "pm": 0.01,
+    "nox": 0.25
+   },
+   {
+    "key": "car",
+    "label": "car",
+    "share": 0.3,
+    "occ": 2.3,
+    "co2": 140,
+    "pm": 0.03,
+    "nox": 0.25
+   },
+   {
+    "key": "auto",
+    "label": "auto",
+    "share": 0.15,
+    "occ": 1.8,
+    "co2": 108,
+    "pm": 0.05,
+    "nox": 0.5
+   }
+  ],
+  "busCo2Pkm": 15.2,
+  "cityCo2TPerDay": 34000,
+  "cityPmKgPerDay": 34400,
+  "cityNoxKgPerDay": 66000,
+  "gridCo2": 0.727,
+  "parkingRadiusKm": 7
+ },
+ "fares": {
+  "metro": {
+   "slabs": [
+    [
+     2,
+     10
+    ],
+    [
+     4,
+     20
+    ],
+    [
+     6,
+     30
+    ],
+    [
+     8,
+     40
+    ],
+    [
+     10,
+     50
+    ],
+    [
+     15,
+     60
+    ],
+    [
+     20,
+     70
+    ],
+    [
+     25,
+     80
+    ],
+    [
+     null,
+     90
+    ]
+   ],
+   "index": 1.05,
+   "label": "₹11 to ₹95",
+   "note": "BMRCL slabs of Feb 2025, plus the 5% rise of 9 Feb 2026 (the first automatic yearly rise)."
+  },
+  "sub": {
+   "stepKm": 3,
+   "steps": [
+    13,
+    20,
+    27,
+    29,
+    33,
+    37,
+    43,
+    47,
+    51,
+    53,
+    60,
+    63,
+    67,
+    71,
+    73,
+    80,
+    83,
+    87,
+    91,
+    93,
+    100
+   ],
+   "label": "₹13 to ₹100",
+   "note": "Project report 2019, Table 11.25, at 2025 prices. Used only when the World switch for cheaper suburban fares is on."
+  }
+ },
+ "calibration": {
+  "lines": [
+   "purple",
+   "green",
+   "yellow"
+  ],
+  "headway": {
+   "yellow": 19
+  },
+  "world": {
+   "fare": 0.9523809523809523
+  },
+  "worldNote": "The real counts are from 2025: fares before the 5% rise of 2026, Yellow Line every 19 minutes.",
+  "tripKmRadius": 20,
+  "privateShare": 0.55,
+  "fareHike": {
+   "factor": 1.464,
+   "response": -0.098,
+   "label": "Riders after the 2025 fare hike (+46%)",
+   "real": "−9.8%"
+  },
+  "periodLabel": "Sep 2025",
+  "tripSource": "mobility plan"
+ },
+ "groups": [
+  [
+   "uc",
+   "Metro: under construction"
+  ],
+  [
+   "approved",
+   "Metro: approved or waiting for approval"
+  ],
+  [
+   "citizen",
+   "Metro in the city: what citizens ask for"
+  ],
+  [
+   "outward",
+   "Metro outward: towns and far suburbs"
+  ],
+  [
+   "sub",
+   "Suburban rail: the K-RIDE project"
+  ],
+  [
+   "subx",
+   "Suburban rail: on to the towns"
+  ]
+ ],
+ "presets": [
+  [
+   "Today",
+   []
+  ],
+  [
+   "Under construction",
+   [
+    "pinkug",
+    "blue2a",
+    "blue2b",
+    "mallige",
+    "kanaka"
+   ]
+  ],
+  [
+   "Official plan",
+   [
+    "pinkug",
+    "blue2a",
+    "blue2b",
+    "orange",
+    "grey",
+    "red",
+    "mallige",
+    "kanaka",
+    "sampige",
+    "parijaata"
+   ]
+  ],
+  [
+   "Metro to the towns",
+   [
+    "pinkug",
+    "blue2a",
+    "blue2b",
+    "tumakuru",
+    "bidadi",
+    "harohalli",
+    "attibele",
+    "hosur",
+    "hoskote",
+    "devanahalli"
+   ]
+  ],
+  [
+   "Trains to the towns",
+   [
+    "pinkug",
+    "blue2a",
+    "blue2b",
+    "mallige",
+    "kanaka",
+    "sampige",
+    "parijaata",
+    "sub_tumakuru",
+    "sub_ramanagara",
+    "sub_hosur",
+    "sub_malur",
+    "sub_doddaballapur",
+    "sub_chikkaballapur"
+   ]
+  ],
+  [
+   "Citizen plan",
+   [
+    "pinkug",
+    "blue2a",
+    "blue2b",
+    "orange",
+    "irr",
+    "oar",
+    "hskmth",
+    "mallige",
+    "kanaka"
+   ]
+  ],
+  [
+   "Everything",
+   "*"
+  ]
+ ],
+ "budget": {
+  "options": [
+   [
+    50000,
+    "₹50,000 cr"
+   ],
+   [
+    100000,
+    "₹1 lakh cr"
+   ],
+   [
+    150000,
+    "₹1.5 lakh cr"
+   ],
+   [
+    0,
+    "No limit"
+   ]
+  ],
+  "start": 100000
+ },
+ "rating": {
+  "strongRpk": 0.4,
+  "strongCost": 1000000,
+  "weakRpk": 0.15,
+  "weakCost": 2500000
+ },
+ "grade": {
+  "densityShare": 0.45,
+  "valueCost": 1200000
+ },
+ "world": {
+  "parking": {
+   "max": 300,
+   "step": 10
+  }
+ },
+ "missions": [
+  {
+   "t": "Close the ring",
+   "d": "Build a full metro ring around the city.",
+   "need": {
+    "lines": [
+     "blue2a",
+     "blue2b",
+     "orange"
+    ]
+   },
+   "unit": "ring parts"
+  },
+  {
+   "t": "Beat the official plan",
+   "d": "Add 6.2 lakh journeys a day for less than ₹90,000 crore. The official plan adds about 6 lakh for ₹94,000 crore.",
+   "need": {
+    "added": {
+     "min": 620000
+    },
+    "cost": {
+     "max": 90000
+    }
+   },
+   "show": [
+    "added",
+    "cost"
+   ]
+  },
+  {
+   "t": "Value hunter",
+   "d": "Pick 6 or more lines. Keep the cost under ₹12 lakh per new daily journey.",
+   "need": {
+    "count": {
+     "min": 6
+    },
+    "costPerRider": {
+     "max": 1200000
+    }
+   },
+   "show": [
+    "count",
+    "costPerRider"
+   ]
+  },
+  {
+   "t": "Unclog the tech corridor",
+   "d": "Take 17% of vehicles off Outer Ring Road East.",
+   "need": {
+    "relief:orr_east": {
+     "min": 0.17
+    }
+   },
+   "show": [
+    "relief:orr_east"
+   ]
+  },
+  {
+   "t": "Cleaner air",
+   "d": "Cut 60 kg of exhaust PM2.5 a day.",
+   "need": {
+    "pm": {
+     "min": 60
+    }
+   },
+   "show": [
+    "pm"
+   ]
+  },
+  {
+   "t": "No white elephants",
+   "d": "Pick 6 or more lines. None of them may be rated \"Weak\".",
+   "need": {
+    "count": {
+     "min": 6
+    },
+    "weak": {
+     "max": 0
+    }
+   },
+   "show": [
+    "weak"
+   ]
+  },
+  {
+   "t": "Trains worth the wait",
+   "d": "Carry 3.5 lakh journeys a day on suburban rail. Hint: how often do the trains run, and what does a ticket cost?",
+   "need": {
+    "suburban": {
+     "min": 350000
+    }
+   },
+   "show": [
+    "suburban"
+   ]
+  },
+  {
+   "t": "Room to breathe in 2041",
+   "d": "Set the year to 2041 or later. Keep every line under 80% of its train capacity at the peak.",
+   "need": {
+    "year": {
+     "min": 2041
+    },
+    "count": {
+     "min": 1
+    },
+    "maxLoad": {
+     "below": 0.8
+    }
+   },
+   "show": [
+    "maxLoad"
+   ]
+  },
+  {
+   "t": "Climate positive",
+   "d": "Build 3 or more lines and still cut net CO₂. Hint: look at the World tab.",
+   "need": {
+    "count": {
+     "min": 3
+    },
+    "co2": {
+     "below": 0
+    }
+   },
+   "show": [
+    "co2"
+   ]
+  },
+  {
+   "t": "One in ten",
+   "d": "Make rail carry 10% of all motorised trips.",
+   "need": {
+    "share": {
+     "min": 0.1
+    }
+   },
+   "show": [
+    "share"
+   ]
+  }
+ ],
+ "shortNames": {
+  "Dr. B. R. Ambedkar Station, Vidhana Soudha": "Vidhana Soudha",
+  "Sir M. Visvesvaraya Stn., Central College": "Central College",
+  "Nadaprabhu Kempegowda Station, Majestic": "Majestic",
+  "Sri Balagangadharanatha Swamiji Station, Hosahalli": "Hosahalli",
+  "Krantivira Sangolli Rayanna Railway Station": "KSR Railway Station",
+  "Mahatma Gandhi Road": "MG Road",
+  "Rashtreeya Vidyalaya Road": "RV Road",
+  "Infosys Foundation Konappana Agrahara": "Konappana Agrahara",
+  "Delta Electronics Bommasandra": "Bommasandra",
+  "Kadubeesanahalli (Embassy TechVillage)": "Kadubeesanahalli"
+ },
+ "roadShort": [
+  [
+   "Outer Ring Road",
+   "ORR"
+  ]
+ ],
+ "traffic": {
+  "mix": {
+   "scooter": 0.6,
+   "car": 0.21,
+   "auto": 0.14,
+   "bus": 0.05
+  },
+  "busiest": 330000
+ },
+ "areas": {
+  "central": "Central Bengaluru",
+  "north": "North Bengaluru",
+  "south": "South Bengaluru",
+  "east": "East Bengaluru",
+  "west": "West Bengaluru",
+  "outside": "A town near Bengaluru",
+  "not-here": "I do not live in or near Bengaluru"
+ },
+ "text": {
+  "fare": "The 2025 fare hike was about +46%. Riders fell about 10%. Fares now rise 5% each year.",
+  "subFreq": "×1 is the opening-year plan: a train every 15 to 30 minutes on average. ×2 is close to the plan for 2041. Only half of the coaches for the plan are ordered so far (153 of 306).",
+  "subDprFare": "The fare table of the 2019 project report (₹13 to ₹100, about 40% less than the metro). Off = metro fares: the 2020 sanction says suburban fares will be \"comparable to the metro\". No final fares exist yet.",
+  "path": "Low: the UN outlook of 2025. Central: near the water board's medium path. High: the pace of the 2017 master plan. See \"Data and model\".",
+  "cityFooter": "Open stations are fitted to real BMRCL counts (Sep 2025). New lines come from a transport model. Read them as rough sizes, not forecasts. See \"Data and model\".",
+  "forecastNote": "India's auditor (CAG) found that Namma Metro carried far fewer riders than its project reports forecast.",
+  "countNote": "The model is fitted to the Sep 2025 count. It differs a little here because trains now run more often on the Yellow Line and the Pink Line has opened.",
+  "gridNote": "India's grid is 0.727 today",
+  "year": "New homes go where the city grew since 2011, until an area is full. Roads get slower as the city grows.",
+  "gridToday": "India today",
+  "climateNote": "Many new riders come from buses and two-wheelers, which burn little fuel per person.",
+  "modes": {
+   "auto-cab": "Auto or cab"
+  }
+ },
+ "about": {
+  "real": [
+   [
+    "Station ridership.",
+    "Hour-by-hour boardings and exits for all 83 stations of the Purple, Green and Yellow lines, and every station-to-station flow. BMRCL gave this in reply to a Right to Information request. Period: {ridership.period} (stations) and {ridership.odPeriod} (flows). Average: {big:checks.obsTotal} journeys a day. BMRCL's own headline number is higher (about 10 lakh) because it counts a rider once on each line used."
+   ],
+   [
+    "Lines and stations.",
+    "Track shapes and station positions for open, under-construction and approved metro lines come from OpenStreetMap."
+   ],
+   [
+    "Suburban rail.",
+    "The two lines under construction are mapped in OpenStreetMap from K-RIDE's own alignment files. The others follow the existing railway tracks. Station lists, train gaps, speed, train size and fares come from the project report (RITES, 2019) and K-RIDE papers of 2026."
+   ],
+   [
+    "Roads.",
+    "The main-road network (13,000 junctions) comes from OpenStreetMap. Road counts are mostly from the Comprehensive Mobility Plan draft (2019, counts from 2015-16). They are old. Click a road to see its source."
+   ],
+   [
+    "Line facts.",
+    "Length, cost, status and the debate come from news reports and Wikipedia. Each line panel lists its sources."
+   ]
+  ],
+  "estimated": [
+   [
+    "People in {pop.base.year}.",
+    "India has had no census since 2011. The next count is in 2027. The site starts from Census 2011 by ward. Each assembly constituency then grows as fast as its voter list grew from 2013 to 2023 (Election Commission), less 1.2 points a year, because voter lists grow faster than people. All wards are scaled to {big:pop.base.city} people for the city (the old BBMP area; {big:pop.base.city2011} in 2011). Published estimates for 2025 go from 1.13 crore to 1.44 crore: the state statistics office says 1.16 crore, the water board series 1.19 crore, and the 1.44 crore figure rests on voter lists that lost 43% of their names in the 2026 revision. Inside a ward, people are placed by a satellite settlement grid."
+   ],
+   [
+    "People outside the city.",
+    "The satellite grid, fitted district by district: {big:pop.base.districts.Bengaluru Urban} in the rest of Bengaluru Urban district, {big:pop.base.districts.Bengaluru North} in Bengaluru North (Rural) district. The whole map holds {big:model.popTot} people."
+   ],
+   [
+    "The city in later years.",
+    "Three growth paths for the region, from published projections: low (the UN outlook of 2025), central (near the water board's medium path and the regional plan), high (the pace of the 2017 master plan draft). By {projEndYear} they give {projEnd}. New people go where the city grew from 2011 to 2026 (the \"share of growth\" method), until a cell holds {n:par.maxDensity} people per km². Half of the growth falls outside the old city boundary. Half of the new jobs follow the new people; half grow where jobs are today."
+   ],
+   [
+    "Jobs and other trip ends.",
+    "No open jobs map exists. The site builds one from OpenStreetMap: offices, commercial land, tech parks, colleges and bus or rail terminals. The weight of each was fitted to real morning exits at the 83 stations. This explains {pct:checks.attraction.r2} of those exits. Half of all trip ends are assumed to follow where people live (shops, schools, local work)."
+   ],
+   [
+    "Stations of far-out lines.",
+    "Most have no published station list. Stations are spread along the road and named from the map."
+   ],
+   [
+    "Costs marked \"estimate\".",
+    "Metro: Rs 350 crore per km for elevated track and Rs 1,008 crore per km for underground. Suburban rail: no cost per line is published, so each line gets a share of the Rs 23,342 crore project cost. That is Rs 94 crore per km at ground level."
+   ],
+   [
+    "Suburban rail service.",
+    "The gap between trains is the all-day average of the opening-year plan in the project report (15 to 30 minutes). No final timetable exists. Fares: the 2020 sanction says they will be \"comparable to the metro\", so the model charges metro fares. The cheaper fare table of the project report is a switch in the World tab."
+   ]
+  ],
+  "limits": [
+   "Project reports forecast much more. CAG found actual ridership far below the forecasts. Flyvbjerg and others found the same for rail projects worldwide.",
+   "The climate number uses Delhi Metro's energy use per km of line, because BMRCL does not publish its own.",
+   "Indian Railways commuter trains that run today (about 2 lakh riders a day in 2020, with gaps of up to 3 hours) are not in the model.",
+   "Growth after {pop.base.year} follows the trend since 2011. Planned new towns, for example near the airport, are not added. Roads slow down by the same share everywhere."
+  ],
+  "settingSources": {
+   "vot": "Fitted to the 2025 fare hike. Studies give ₹48 (Mumbai) to ₹240 (Bengaluru)",
+   "metroKmh": "BMRCL timetables",
+   "subKmh": "Project report 2019; MEMU timetables",
+   "subKmhNote": " (45 on the long runs to the towns)",
+   "subTrainCapacity": "Project report 2019",
+   "peakKmh": "Bengaluru Traffic Police ASTraM 2025",
+   "vehicles": "Mobility plan draft 2019",
+   "trainCapacity": "BMRCL",
+   "tripRate": "city mobility plan",
+   "subTrainNote": " (6 coaches)",
+   "trainNote": " (6 coaches)",
+   "energy": "Delhi Metro annual energy use"
+  },
+  "references": [
+   "Forecast accuracy in India: CAG Report 7 of 2026 on Namma Metro.",
+   "Bengaluru: DULT Comprehensive Mobility Plan (2019 draft, 2020); WRI India station access study (2023); CSTEP metro and bus study (2020)."
+  ],
+  "sources": [
+   [
+    "Station and station-pair ridership",
+    "BMRCL via RTI, published by Vonter (ODbL)",
+    "https://github.com/Vonter/bmrcl-ridership-hourly"
+   ],
+   [
+    "Tracks, stations, roads, land use",
+    "© OpenStreetMap contributors (ODbL), via the Overpass API",
+    "https://www.openstreetmap.org/copyright"
+   ],
+   [
+    "Road-following shapes of future lines",
+    "OSRM demo server, OpenStreetMap data",
+    "https://project-osrm.org/"
+   ],
+   [
+    "Ward population 2011",
+    "Census of India, table on Wikipedia; ward shapes by DataMeet",
+    "https://en.wikipedia.org/wiki/List_of_wards_in_Bangalore_(2009%E2%80%932023)"
+   ],
+   [
+    "Settlement grid",
+    "Meta and CIESIN High Resolution Settlement Layer (CC BY 4.0)",
+    "https://dataforgood.facebook.com/dfg/tools/high-resolution-population-density-maps"
+   ],
+   [
+    "Road counts, trip rates, trip lengths, jobs per resident",
+    "DULT Comprehensive Mobility Plan draft, 2019",
+    "https://data.opencity.in/"
+   ],
+   [
+    "Voters by assembly constituency, 2013 and 2023",
+    "Election Commission of India, statistical reports",
+    "https://old.eci.gov.in/files/file/15163-karnataka-2023/"
+   ],
+   [
+    "Population estimates and projections",
+    "State statistics office (via Deccan Herald), JICA and water board study 2017, UN World Urbanization Prospects 2025",
+    "https://openjicareport.jica.go.jp/pdf/12300356_01.pdf"
+   ],
+   [
+    "Suburban rail plan",
+    "K-RIDE project report (RITES 2019) and K-RIDE newsletter, July 2026",
+    "https://kride.in/wp-content/uploads/2021/09/Detailed-Project-Report-BSRP.pdf"
+   ],
+   [
+    "Vehicle emissions",
+    "Guttikunda et al. 2019; India GHG Program 2015; ARAI via TERI",
+    "https://urbanemissions.info/wp-content/uploads/docs/2019-01-APR-AQ-Bengaluru.pdf"
+   ],
+   [
+    "Base map",
+    "OpenFreeMap, OpenMapTiles, OpenStreetMap",
+    "https://openfreemap.org/"
+   ]
+  ],
+  "footer": "Every source is in the research notes.",
+  "countsNote": "and the counts are junction counts",
+  "fitRows": [
+   [
+    "Yellow Line, trains every 19 → 11 min",
+    "+{pct:checks.yellow.modelRise}",
+    "+53%",
+    "Not fitted. The real figure includes first-year growth",
+    "checks.yellow"
+   ],
+   [
+    "Hosur Road after the Yellow Line",
+    "vehicles −{checks.hosur}%, delay −{checks.hosurDelay}%",
+    "about −10%",
+    "Not fitted. Police reported 10% less congestion in the first weeks",
+    "checks.hosur"
+   ],
+   [
+    "New riders who came from buses",
+    "{pct:checks.fromBus}",
+    "38%",
+    "Not fitted. CSTEP survey of early riders",
+    "checks.fromBus"
+   ],
+   [
+    "Peak load on the Purple Line",
+    "{n:checks.phpdt.purple}",
+    "",
+    "People per hour, one way. A full train every 4 minutes carries 30,000",
+    "checks.phpdt.purple"
+   ],
+   [
+    "Suburban rail, 4 lines, opening-year plan",
+    "{big:checks.sub.board} boardings",
+    "{big:checks.sub.dpr} (forecast)",
+    "Not fitted. The forecast is from the 2019 project report. Namma Metro reached about 30% of its own forecast",
+    "checks.sub"
+   ],
+   [
+    "Suburban rail with a train every 40 to 75 minutes",
+    "{n:checks.sub.slowPerKm} riders per km",
+    "500 to 670",
+    "Not fitted. Real figure: Hyderabad MMTS, which runs few trains at uncertain times",
+    "checks.sub"
+   ],
+   [
+    "Suburban rail with a train every 7 to 15 minutes",
+    "{n:checks.sub.fastPerKm} riders per km",
+    "2,300 to 4,900",
+    "Not fitted. Real figure: Chennai suburban, a much older and larger system",
+    "checks.sub"
+   ]
+  ],
+  "links": [
+   [
+    "Source code, data and research notes: github.com/sandeepkelvadi/altmetro",
+    "https://github.com/sandeepkelvadi/altmetro"
+   ]
+  ]
+ }
+}

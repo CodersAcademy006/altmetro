@@ -1,0 +1,163 @@
+# MetroLuru: Namma Metro and suburban rail simulator
+
+**Live: https://altmetro.com**
+
+An interactive map of Bengaluru's metro. It shows real ridership for every open station.
+You switch future metro and suburban rail lines on and off, set the world they are tested in (year, fares, trains, roads),
+and see what happens to ridership, road traffic, air and cost. You can send your plan, and see what other people chose.
+
+![MetroLuru with the official plan switched on](social.jpg)
+
+The simulator is a transport model that runs in the browser. The model holds no facts of one city: Bengaluru is a "city pack" of data files.
+Another city needs its own pack, not new code. See [docs/CITY-PACK.md](docs/CITY-PACK.md).
+
+Not an official BMRCL or K-RIDE product. Numbers for new lines are rough sizes, not forecasts. Read "Limits" below before you quote one.
+
+## Run
+
+You need Node.js 22.5 or later. There is nothing to install.
+
+```sh
+git clone https://github.com/sandeepkelvadi/altmetro.git
+cd altmetro
+node scripts/serve.mjs          # the site with the plan box
+# open http://127.0.0.1:8791/            (the made-up test city: http://127.0.0.1:8791/?city=demo)
+```
+
+`python3 -m http.server 8791` also shows the site, but then "Send my plan" is closed. The site needs the internet for the base map tiles only.
+
+## What you can do
+
+- **Lines**: 32 future lines in 6 groups. Metro: under construction, approved, citizen demand, outward to towns. Suburban rail: the 4 K-RIDE lines with the airport link, and 7 runs onward to the towns. Each card shows what the line adds on its own, and a Strong / Fair / Weak tag.
+- **World**: the city the lines are tested in. Year (2026 to 2051, with a low, central or high growth path), work from home, homes and jobs near stations, metro fares, metro trains per hour, suburban trains per hour, cheaper suburban fares, last mile, cost of driving, parking charge, new road space, power grid, first years or long run.
+- **Moving models**: small trains (one for each train in service, with stops at stations), scooters, cars, autos and buses on the main roads, people who walk to stations, and buildings for people and jobs. All of them follow the model: more trains per hour gives more train models, a slower road shows a denser jam, a later year adds buildings.
+- **Run the years**: opens your lines one by one with a year counter.
+- **Click** a station (real counts, hour chart, where riders go), a line (facts, debate, sources) or a road (traffic count and its source).
+- **Layers**: riders, road traffic, trains, people, jobs, crowding, 3D tilt.
+- **Missions**: 10 goals that each need a different network or world.
+- **Send my plan / What people chose**: the plan box. See `server/README.md`.
+- **Share**: the page address always holds the plan (`#p=irr.oar&w=year:2041`). A copied link opens the same plan.
+- **Data and model**: what is real, what is estimated, how well the model fits, limits, settings and references.
+- **Phone**: one sheet at the bottom with five panes (Lines, World, City, Selected, Missions). Tap the open pane's button to fold the sheet away.
+
+## The model (src/model.js)
+
+A small four-step transport model, run in the browser (about 0.3 s for a scenario):
+
+1. **Trips**: people x 0.91 motorised trips a day (mobility plan). 486 zones, about 2.7 km in the city. Villages make fewer trips; the rate rises with density.
+2. **Where to**: doubly-constrained gravity model on the combined cost of all modes (logsum).
+3. **Mode**: logit choice between rail, bus and private vehicle on door-to-door generalised time. Rail includes access, wait, transfers, fare and a long-ride penalty. Road times are shortest paths on the OpenStreetMap main-road network at peak speed.
+4. **Routes**: rail riders take the quickest path over metro and suburban lines. Private trips are counted on 28 road corridors; fewer vehicles raise speed (BPR), with one feedback step.
+5. **Crowding**: riding time counts more as a train fills up (1.5 times at full load), so riders and train loads are solved together (up to 4 rounds).
+
+**Suburban rail** is in the same network with its own values from the 2019 project report: 33 km/h with stops, a train every 15 to 30 minutes (all-day average of the opening-year plan), 2,256 people a train. Fares: metro fares, because the 2020 sanction says suburban fares will be "comparable to the metro"; the cheaper fare table of the report is a switch in the World tab. A change between metro and suburban rail costs more time and a second fare.
+
+**The city by year**: people in 2026 come from Census 2011 by ward, moved forward with voter-list growth by assembly constituency (2013 to 2023), and scaled to 1.22 crore for the city. Later years follow three published growth paths. New people go where the city grew since 2011, until a cell is full (share-of-growth method). Half of the new jobs follow the new people.
+
+Each open station has a fitted constant so the model matches its real count. New stations borrow from neighbours.
+`scripts/calibrate.mjs` fits the model and writes `cities/bengaluru/calibration.json`, including a table of checks:
+
+| Check | Model | Real | Fitted? |
+|---|---|---|---|
+| Journeys a day, Sep 2025 | 7.25 lakh | 7.23 lakh | yes |
+| Average metro trip | 12.2 km | 12.8 km | yes |
+| Fare hike 2025 (+46%) | -9.3% | -9.8% | yes |
+| Station-to-station pattern (R2) | 0.67 | | no |
+| New riders who came from buses | 42% | 38% (CSTEP) | no |
+| Hosur Road after Yellow Line | vehicles -3.7%, delay -14% | about -10% (police) | no |
+| Yellow Line, 19 to 11 min gaps | +38% | +53% incl. growth | no |
+| Suburban rail, 4 lines, opening plan | 2.32 lakh boardings | 12.6 lakh forecast (2019 report) | no |
+| Suburban rail, a train every 40 to 75 min | 832 riders per km | 500 to 670 (Hyderabad MMTS) | no |
+| Suburban rail, a train every 7 to 15 min | 2,145 riders per km | 2,300 to 4,900 (Chennai) | no |
+
+Tests: `node scripts/test.mjs` (235 logic checks: accounting, every line alone, every world lever, the city by year, suburban rail, extreme worlds),
+`node scripts/test.mjs demo` (the same checks on the made-up city) and `node scripts/test-plans.mjs` (66 checks of the plan box and both servers).
+
+## Files
+
+| Path | What |
+|---|---|
+| `index.html`, `style.css` | Page and styles |
+| `src/model.js` | The simulation engine. No city facts. Default settings are in `DEFAULTS` at the top |
+| `src/city.js`, `src/pack-check.js` | Load a city pack and check it (data only, links and colours made safe) |
+| `src/core.js` | The loaded city, the model and the state of the page |
+| `src/app.js` | Map (MapLibre GL), cards, top numbers, scene for the moving models |
+| `src/marginal.js`, `src/sim-worker.js` | "Each line on its own" for the cards, worked out in a background worker |
+| `src/fx.js`, `src/sprites.js` | The moving models: timetable, drawing layer, the small drawings |
+| `src/panels.js` | Panels, missions, World controls, data page |
+| `src/submit.js`, `src/plan-rules.js` | The plan box in the page; rules shared with the servers |
+| `src/dom.js` | Safe templating (all outside text is escaped) |
+| `cities/bengaluru/` | The Bengaluru city pack: `city.json` (written by hand), `data.json`, `skim.bin`, `calibration.json` (generated) |
+| `cities/demo/` | A small made-up city, made by `scripts/make-demo-city.mjs`. A template, and a test that the engine holds no city facts |
+| `vendor/` | MapLibre GL 5.24.1 (BSD 3-Clause, see `vendor/LICENSE-maplibre-gl.txt`) |
+| `scripts/` | Data pipeline (Python), `calibrate.mjs`, tests, `check-city.mjs`, local server (`serve.mjs`), public build (`build-site.mjs`, `deploy.sh`), owner's report (`plans.mjs`) |
+| `server/` | The public site and plan box on Cloudflare: Worker, database layout, guide (`server/README.md`) |
+| `docs/CITY-PACK.md` | How to add another city |
+| `research/` | Research notes with sources, pipeline inputs, `calibration.log` |
+
+## Other cities
+
+A city is a folder in `cities/` with four files. `node scripts/check-city.mjs <city>` checks a pack, `node scripts/calibrate.mjs <city>` fits it,
+`node scripts/test.mjs <city>` tests it, and `?city=<city>` shows it. The guide is [docs/CITY-PACK.md](docs/CITY-PACK.md).
+
+## Publish
+
+`sh scripts/deploy.sh` builds the public site and uploads it to Cloudflare (one Worker: site files and plan box). See [server/README.md](server/README.md).
+
+## Rebuild
+
+```sh
+cd scripts
+./overpass.sh ../research/q2.overpass ../research/routes.json    # OpenStreetMap metro routes
+./overpass.sh ../research/q3.overpass ../research/ways.json      # tracks and stations
+for q in roads landuse office shop edu health industry terminals rail districts; do ./overpass.sh ../research/osm/$q.overpass ../research/osm/$q.json; sleep 5; done
+python3 build_osm_lines.py      # ordered metro lines from OpenStreetMap
+python3 build_suburban.py       # suburban rail routes along the railway tracks -> research/suburban_lines.json
+python3 -I agg_ridership.py     # real ridership from the RTI files in research/bmrcl/
+python3 build_pop.py            # people in 2026, growth shares, growth paths (needs research/popgrid_hrsl.json, ac_electors.csv, osm/districts.json)
+python3 build_data.py           # lines, corridors, ridership -> cities/bengaluru/data.json
+python3 build_zones.py          # jobs surface, zones, road skim -> research/zones.json, cities/bengaluru/skim.bin
+python3 build_data.py           # again, to add the zones to the data file
+cd .. && node scripts/calibrate.mjs && node scripts/test.mjs && node scripts/test-plans.mjs
+```
+
+Run the Overpass downloads one at a time. Two at once overwrite each other's files.
+To add or change a future line, edit the `add(...)` calls in `scripts/build_data.py` (and `build_suburban.py` for a railway route), then run the last three steps.
+After any change to `src/model.js`, run `node scripts/calibrate.mjs` and `node scripts/test.mjs`.
+The large raw downloads are not in the repository (OpenStreetMap extracts in `research/osm/`, `routes.json`, `ways.json`, and the BMRCL files in `research/bmrcl/`, see `research/bmrcl/DATA.md`). The first lines above fetch the OpenStreetMap files again.
+
+## Data
+
+- **Ridership**: BMRCL hourly station and station-pair data from an RTI, published by Vonter (ODbL). Sep 2025 and 11 to 18 Aug 2025.
+- **Lines, stations, railway tracks, roads, land use, district borders**: OpenStreetMap (ODbL) through the Overpass API. Road-following shapes from OSRM.
+- **Future line facts**: `research/future-lines.md` and `research/suburban-rail.md`, every fact with a source link.
+- **People**: `research/population.md`. Census 2011 wards; voters by assembly constituency 2013 and 2023 (Election Commission, `research/ac_electors.csv`); Meta/CIESIN settlement grid, fitted district by district.
+- **Traffic and air**: `research/traffic-pollution.md`. Road counts are mostly from 2015-16.
+- **Model settings**: `research/model-parameters.md`.
+- **Jobs**: built from OpenStreetMap features, weights fitted to real morning exits (R2 0.71), blended 35% with a hand list of known work areas. Jobs per resident by region from the mobility plan.
+
+## Licences
+
+- **Code**: no licence is chosen yet. Until one is added, all rights are reserved.
+- **Data from OpenStreetMap** (lines, stations, roads, land use) and the **BMRCL ridership data** (published by Vonter): Open Database License (ODbL). The built files in `cities/bengaluru/` hold data from both, so they are under the ODbL too. © OpenStreetMap contributors.
+- **Settlement grid**: Meta and CIESIN High Resolution Settlement Layer, CC BY 4.0.
+- **Ward shapes**: DataMeet. **Ward population 2011**: Census of India (table from Wikipedia, CC BY-SA).
+- **MapLibre GL JS**: BSD 3-Clause.
+- Every source with its link is in the site under "Data and model", and in the notes in `research/`.
+
+## Limits (read before you quote a number)
+
+- Open stations match real counts. New lines come from the model. Treat them as big, medium or small.
+- Station constants differ a lot, which shows how much the land-use data misses.
+- Suburban rail has no real counts to fit. Its result depends most on the gap between trains.
+- Commuter trains that Indian Railways runs today (about 2 lakh riders a day) are not in the model.
+- The city's population is an estimate (1.13 to 1.44 crore are published for 2025). The next census is in 2027.
+- Growth after 2026 follows the trend since 2011. Planned new towns are not added.
+- Model road traffic is about a third of the counts on inner roads (no goods vehicles, taxis or through traffic). The site applies percentage changes to the real counts.
+- One fitted term (extra weight on today's traffic delay) is larger than studies suggest. It is needed to match real metro trip lengths.
+- The model reacts less to train frequency than studies suggest (about 0.2 against 0.5).
+- The model shows the settled level. New lines take two to three years to get there.
+- A full train puts riders off, but does not turn them away. A line above 100% has full trains for more than one hour in each peak.
+- Stations of most outward metro lines are indicative. No official list is published.
+- People who send plans are not a fair sample of the city.
+- Not an official BMRCL or K-RIDE product.

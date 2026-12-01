@@ -1,0 +1,69 @@
+beta 0.0757
+beta 0.0300 phi 0.045 mu 0.0675 pen 4.67  vot 242  station err 0.5%  OD r2 0.676  metro trip km model 12.8 real 12.8  fare response -9.8%  score 0.492
+lowest station constants: Manjunathanagara=0.0000062, Chikkabidarakallu=0.000014, Madavara=0.000018, Peenya Industry=0.000048, Nagasandra=0.000073 | highest: Kengeri=0.00637, Silk Institute=0.0111, Infosys Foundation Konappana Agrahara=0.0119, Challaghatta=0.0233, Delta Electronics Bommasandra=0.0363
+chosen {
+  beta: 0.028082275390625,
+  congWeight: 4.67,
+  phi: 0.045,
+  mu: 0.0675,
+  vot: 246,
+  ascPriv: -0.323
+} station error 0.39%
+{
+ "obsTotal": 723153,
+ "calTotal": 721355,
+ "odR2": 0.676,
+ "metroKm": [
+  12.8,
+  12.8
+ ],
+ "tripKm": 9.67,
+ "tripsAll": 15596272,
+ "fareHike": -9.8,
+ "yellow": {
+  "model19": 74519,
+  "model11": 103722,
+  "modelRise": 0.39,
+  "realRise": 0.53
+ },
+ "share": {
+  "metro": 0.048,
+  "bus": 0.428,
+  "priv": 0.523
+ },
+ "directionR2": 0.242,
+ "phpdt": {
+  "purple": 21673,
+  "green": 13693,
+  "yellow": 4983,
+  "pink": 870
+ },
+ "corridorR2": 0.325,
+ "fromBus": 0.421,
+ "hosur": 3,
+ "hosurDelay": 11.6,
+ "yellowFromBus": 0.437,
+ "kSpread": [
+  0.01,
+  48.75
+ ],
+ "attraction": {
+  "r2": 0.71,
+  "weights": {
+   "commercial": 2028.4457719478928,
+   "techpark": 3081.9370495220405,
+   "factory": 921.3225869818355,
+   "office": 28.53359667782721,
+   "shop": 0,
+   "edu": 242.7637544792816,
+   "health": 0,
+   "industry": 0,
+   "terminal": 500.5419167949592,
+   "hub": 0,
+   "pop": 0
+  },
+  "r2_people": 0.132
+ },
+ "todayJourneys": 750940
+}
+orr_east:31k/330k  orr_north:55k/168k  orr_west:36k/154k  hosur:89k/181k  hosur_out:33k/71k  tumkur:84k/145k  tumkur_out:21k/38k  mysore:55k/171k  mysore_out:39k/34k  oldmadras:48k/121k  oldmadras_out:15k/59k  bellary:13k/124k  bellary_out:8k/54k  bannerghatta:22k/81k  bannerghatta_out:28k/17k  sarjapur:32k/60k  sarjapur_out:9k/19k  oldairport:15k/77k  whitefield:22k/70k  magadi:30k/70k  magadi_out:7k/41k  kanakapura:39k/70k  kanakapura_out:16k/23k  thanisandra:5k/33k  irr:8k/90k  chord:28k/110k  doddaballapur:5k/29k  centre:14k/149k

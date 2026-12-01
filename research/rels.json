@@ -1,0 +1,294 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-30T18:14:21Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "relation",
+  "id": 1798771,
+  "tags": {
+    "colour": "#e542de",
+    "duration": "01:20",
+    "from": "Whitefield (Kadugodi)",
+    "interval": "10",
+    "interval:conditional": "8 @ (Mo-Sa 10:57-15:21; Su 10:33-20:01; PH 07:14-20:01); 15 @ (Mo-Sa 22:01-00:00; Su,PH 22:45-00:00); 20 @ (Mo-Sa 05:00-05:20); 14 @ (Su,PH 22:31-22:45)",
+    "name": "Purple Line (Whitefield (Kadugodi) → Challaghatta)",
+    "name:kn": "ನೇರಳೆ ಪಥ (ವೈಟ್‌ಫೀಲ್ಡ್ (ಕಾಡುಗೋಡಿ) -> ಚಲ್ಲಘಟ್ಟ)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo 04:15-00:00; Tu-Sa,PH 05:00-00:00; Su 07:00-00:00",
+    "operator": "BMRCL",
+    "public_transport:version": "2",
+    "ref": "Purple",
+    "route": "subway",
+    "to": "Challaghatta",
+    "type": "route",
+    "wikidata": "Q7261433",
+    "wikipedia": "en:Purple Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 1798772,
+  "tags": {
+    "colour": "#009933",
+    "duration": "01:01",
+    "from": "Silk Institute",
+    "interval": "10",
+    "name": "Green Line (Silk Institute -> Madavara)",
+    "name:kn": "ಹಸಿರು ಪಥ (ರೇಷ್ಮೆ ಸಂಸ್ಥೆ -> ಮದವರ)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo 04:15-00:00; Tu-Sa,PH 05:00-00:00; Su 07:00-00:00",
+    "operator": "BMRCL",
+    "public_transport:version": "2",
+    "ref": "Green",
+    "route": "subway",
+    "to": "Madavara",
+    "type": "route",
+    "wikidata": "Q17054000",
+    "wikipedia": "en:Green Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 7841331,
+  "tags": {
+    "colour": "#e542de",
+    "duration": "01:20",
+    "from": "Challaghatta",
+    "interval": "10",
+    "interval:conditional": "8 @ (Mo-Sa 12:20-16:36; Su 12:00-21:28; PH 08:56-21:28); 15 @ (Mo-Sa 05:20-06:00,23:05-00:00; Su 07:00-07:50,23:05-00:00; PH 23:05-00:00); 11 @ (Mo-Sa 06:00-06:54); 20 @ (Mo-Sa 05:00-05:20)",
+    "name": "Purple Line (Challaghatta → Whitefield (Kadugodi))",
+    "name:kn": "ನೇರಳೆ ಪಥ (ಚಲ್ಲಘಟ್ಟ -> ವೈಟ್‌ಫೀಲ್ಡ್ (ಕಾಡುಗೋಡಿ))",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo 04:15-00:00; Tu-Sa,PH 05:00-00:00; Su 07:00-00:00",
+    "operator": "BMRCL",
+    "public_transport:version": "2",
+    "ref": "Purple",
+    "route": "subway",
+    "to": "Whitefield (Kadugodi)",
+    "type": "route",
+    "wikidata": "Q7261433",
+    "wikipedia": "en:Purple Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 7842287,
+  "tags": {
+    "colour": "#009933",
+    "duration": "01:01",
+    "from": "Madavara",
+    "interval": "10",
+    "name": "Green Line (Madavara -> Silk Institute)",
+    "name:kn": "ಹಸಿರು ಪಥ (ಮದವರ -> ರೇಷ್ಮೆ ಸಂಸ್ಥೆ)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo 04:15-00:00; Tu-Sa,PH 05:00-00:00; Su 07:00-00:00",
+    "operator": "BMRCL",
+    "public_transport:version": "2",
+    "ref": "Green",
+    "route": "subway",
+    "to": "Silk Institute",
+    "type": "route",
+    "wikidata": "Q17054000",
+    "wikipedia": "en:Green Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 13986676,
+  "tags": {
+    "fixme": "Convert to superroute",
+    "name": "NH948A",
+    "network": "IN:NH",
+    "proposed": "road",
+    "ref": "NH948A",
+    "route": "proposed",
+    "source": "https://egazette.nic.in/WriteReadData/2018/181468.pdf",
+    "type": "route",
+    "wikidata": "Q106668782"
+  }
+},
+{
+  "type": "relation",
+  "id": 16176489,
+  "tags": {
+    "colour": "#009933",
+    "duration": "00:48",
+    "from": "Silk Institute",
+    "interval": "5",
+    "name": "Green Line (Silk Institute -> Peenya Industry)",
+    "name:kn": "ಹಸಿರು ಪಥ (ರೇಷ್ಮೆ ಸಂಸ್ಥೆ -> ಪೀಣ್ಯ ಕೈಗಾರಿಕ)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo-Sa 07:20-11:00,16:44-19:55",
+    "operator": "BMRCL",
+    "public_transport:version": "2",
+    "ref": "Green",
+    "route": "subway",
+    "to": "Peenya Industry",
+    "type": "route",
+    "wikidata": "Q17054000",
+    "wikipedia": "en:Green Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 16176490,
+  "tags": {
+    "colour": "#009933",
+    "duration": "00:48",
+    "from": "Peenya Industry",
+    "interval": "5",
+    "name": "Green Line (Peenya Industry -> Silk Institute)",
+    "name:kn": "ಹಸಿರು ಪಥ (ಪೀಣ್ಯ ಕೈಗಾರಿಕ -> ರೇಷ್ಮೆ ಸಂಸ್ಥೆ)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo-Sa 06:36-10:16,16:31-19:08",
+    "operator": "BMRCL",
+    "public_transport:version": "2",
+    "ref": "Green",
+    "route": "subway",
+    "to": "Silk Institute",
+    "type": "route",
+    "wikidata": "Q17054000",
+    "wikipedia": "en:Green Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 17038841,
+  "tags": {
+    "colour": "#e542de",
+    "duration": "00:57",
+    "from": "Mysuru Road",
+    "interval": "10",
+    "interval:conditional": "20 @ (Mo-Sa 05:00-05:20); 15 @ (Mo-Sa 05:20-06:17,23:22-24:00); 5 @ (Mo-Sa 07:22-11:34,17:27-21:27); 8 @ (Mo-Sa 12:37-17:22)",
+    "name": "Purple Line (Mysuru Road → Pattandur Agrahara)",
+    "name:kn": "ನೇರಳೆ ಪಥ (ಮೈಸೂರು ರಸ್ತೆ -> ಪಟ್ಟಂದೂರು ಅಗ್ರಹಾರ)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo-Sa 05:00-24:00",
+    "operator": "BMRCL",
+    "public_transport:version": "2",
+    "ref": "Purple",
+    "route": "subway",
+    "to": "Pattandur Agrahara",
+    "type": "route",
+    "wikidata": "Q7261433",
+    "wikipedia": "en:Purple Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 17038842,
+  "tags": {
+    "colour": "#e542de",
+    "duration": "00:57",
+    "from": "Pattandur Agrahara",
+    "interval": "10",
+    "interval:conditional": "12 @ (Mo-Sa 05:08-05:25); 5 @ (Mo-Sa 08:25-11:02,17:56-20:26); 8 @ (Mo-Sa 11:02-15:26); 15 @ (Mo-Sa 22:06-24:00)",
+    "name": "Purple Line (Pattandur Agrahara → Mysuru Road)",
+    "name:kn": "ನೇರಳೆ ಪಥ (ಪಟ್ಟಂದೂರು ಅಗ್ರಹಾರ -> ಮೈಸೂರು ರಸ್ತೆ)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo-Sa 05:00-24:00",
+    "operator": "BMRCL",
+    "public_transport:version": "2",
+    "ref": "Purple",
+    "route": "subway",
+    "to": "Mysuru Road",
+    "type": "route",
+    "wikidata": "Q7261433",
+    "wikipedia": "en:Purple Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 19421927,
+  "tags": {
+    "colour": "yellow",
+    "duration": "00:40",
+    "from": "Delta Electronics Bommasandra",
+    "name": "Yellow Line (Delta Electronics Bommasandra → Rashtreeya Vidyalaya Road)",
+    "name:kn": "ಹಳಡಿ ಮಾರ್ಗ (ಡೆಲ್ಟಾ ಎಲೆಕ್ಟ್ರಾನಿಕ್ಸ್ ಬೊಮ್ಮಸಂದ್ರ → ರಾಷ್ಟ್ರೀಯ ವಿದ್ಯಾಲಯ ರಸ್ತೆ )",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo-Sa,PH 06:30-00:00; Su 07:00-00:00",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport:version": "2",
+    "ref": "Yellow",
+    "roundtrip": "no",
+    "route": "subway",
+    "start_date": "2025-08-11",
+    "to": "Rashtreeya Vidyalaya Road",
+    "type": "route",
+    "wikidata": "Q39071595",
+    "wikipedia": "en:Yellow Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 19421944,
+  "tags": {
+    "colour": "yellow",
+    "duration": "00:40",
+    "from": "Rashtreeya Vidyalaya Road",
+    "name": "Yellow Line (Rashtreeya Vidyalaya Road → Delta Electronics Bommasandra)",
+    "name:kn": "ಹಳಡಿ ಮಾರ್ಗ (ರಾಷ್ಟ್ರೀಯ ವಿದ್ಯಾಲಯ ರಸ್ತೆ → ಡೆಲ್ಟಾ ಎಲೆಕ್ಟ್ರಾನಿಕ್ಸ್ ಬೊಮ್ಮಸಂದ್ರ)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "opening_hours": "Mo-Sa,PH 06:30-00:00; Su 07:00-00:00",
+    "public_transport:version": "2",
+    "ref": "Yellow",
+    "route": "subway",
+    "start_date": "2025-08-10",
+    "to": "Delta Electronics Bommasandra",
+    "type": "route",
+    "wikidata": "Q39071595",
+    "wikipedia": "en:Yellow Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 21817259,
+  "tags": {
+    "colour": "#FF49A7",
+    "name": "Pink Line (Suddaguntepalya → Kalena Agrahara)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "public_transport:version": "2",
+    "ref": "Pink",
+    "route": "subway",
+    "type": "route",
+    "wikidata": "Q39071562",
+    "wikipedia": "en:Pink Line (Namma Metro)"
+  }
+},
+{
+  "type": "relation",
+  "id": 21817260,
+  "tags": {
+    "colour": "#FF49A7",
+    "name": "Pink Line (Kalena Agrahara → Suddaguntepalya)",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "public_transport:version": "2",
+    "railway": "construction",
+    "ref": "Pink",
+    "route": "subway",
+    "type": "route",
+    "wikidata": "Q39071562",
+    "wikipedia": "en:Pink Line (Namma Metro)"
+  }
+}
+
+  ]
+}

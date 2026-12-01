@@ -1,0 +1,42 @@
+# The public site: one Cloudflare Worker that holds the site files (dist/, made by scripts/build-site.mjs) and the plan box (worker.js).
+# Publish with:  sh scripts/deploy.sh      See server/README.md.
+name = "altmetro"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false          # the site is served on its own domain only
+preview_urls = false
+send_metrics = false
+
+# The domain. Cloudflare makes the DNS records and the certificate for both names.
+# (A name that still has other DNS records, for example from a domain parking page, must lose those records first.)
+routes = [
+  { pattern = "altmetro.com", custom_domain = true },
+  { pattern = "www.altmetro.com", custom_domain = true }
+]
+
+# The site files. A request for a file never runs the Worker code (and does not count as a Worker request).
+[assets]
+directory = "../dist"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+run_worker_first = ["/api/*"]
+
+[vars]
+SITE_ORIGIN = "https://altmetro.com,https://www.altmetro.com"   # REQUIRED: the addresses of the site. Plans are taken from pages of these addresses only.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "altmetro-plans"
+database_id = "83e9282b-4dee-433b-a795-b8a5c4150ee1"   # made with: wrangler d1 create altmetro-plans --location apac
+
+# Once a day: delete the address codes of earlier days, also on a day with no visitor.
+# Cloudflare takes a schedule only when the account has a "workers.dev" name. To get one: open "Workers & Pages" in the
+# Cloudflare dashboard one time. Then remove the two "#" below and publish again.
+# (Without the schedule, the Worker deletes old codes on the first plan box request of each day.)
+# [triggers]
+# crons = ["17 0 * * *"]
+
+# Secrets (set with: wrangler secret put NAME --config server/wrangler.toml)
+#   ADDR_SALT          REQUIRED. Any long random text; scrambles network addresses. The Worker refuses to run without it.
+#   ADMIN_KEY          any long random text; needed to download the plans (scripts/plans.mjs --live)
+#   TURNSTILE_SECRET   optional: the secret key of a Cloudflare Turnstile widget. When set, each plan must carry a token.

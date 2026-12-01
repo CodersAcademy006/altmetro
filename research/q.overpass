@@ -1,0 +1,5 @@
+[out:json][timeout:120];
+(
+  relation["type"="route"]["route"~"subway|light_rail|monorail|construction|proposed"](12.6,77.2,13.4,77.95);
+);
+out tags;

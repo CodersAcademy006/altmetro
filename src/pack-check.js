@@ -1,0 +1,107 @@
+// Checks a city pack before the engine uses it. A pack may be written by other people, so nothing in it is trusted:
+// ids must match a strict pattern, colours must be hex colours, links must be http or https, numbers must be numbers,
+// texts are cut to a sane length (and the page escapes them when it shows them).
+// inspect() lists what is wrong and repairs what is safe to repair. cleanPack() refuses a pack with errors.
+// Used by the site (src/city.js) and by the checker for pack authors (scripts/check-city.mjs).
+
+export const FORMAT = 1;
+const ID = /^[a-z][a-z0-9_]{1,23}$/, HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+const LIMIT = { lines: 200, stations: 6000, pathPoints: 200000, corridors: 200, cells: 600000, zones: 1500, text: 4000, name: 160 };
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+export const safeUrl = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : null; } catch (e) { return null; } };
+export const safeColor = (c, fallback = '#8892a0') => typeof c === 'string' && HEX.test(c) ? c : fallback;
+const text = (v, max = LIMIT.text) => v == null ? v : String(v).slice(0, max);
+
+export function inspect(pack) {
+  const errors = [], warnings = [], err = m => { if (errors.length < 60) errors.push(m); }, warn = m => { if (warnings.length < 60) warnings.push(m); };
+  const { city, D, skim, CAL } = pack;
+  if (!city || typeof city !== 'object') { err('city.json is missing or is not an object'); return { errors, warnings }; }
+  if (!D || typeof D !== 'object') { err('data.json is missing or is not an object'); return { errors, warnings }; }
+  if (city.format !== FORMAT) err(`city.json: "format" must be ${FORMAT}`);
+  for (const k of ['name']) if (typeof city[k] !== 'string' || !city[k]) err(`city.json: "${k}" is missing`);
+  // ---- city.json
+  const m = city.map || {}; if (!Array.isArray(m.center) || m.center.length !== 2 || !m.center.every(isNum) || Math.abs(m.center[0]) > 180 || Math.abs(m.center[1]) > 90) err('city.json: map.center must be [longitude, latitude]');
+  if (!Array.isArray(city.centre) || city.centre.length !== 2 || !city.centre.every(isNum) || Math.abs(city.centre[0]) > 90) err('city.json: centre must be [latitude, longitude] of the city centre');
+  if (city.par != null && typeof city.par !== 'object') err('city.json: par must be an object');
+  for (const [k, v] of Object.entries(city.par || {})) {
+    if (k === 'vehicles') { if (!Array.isArray(v) || !v.length || !v.every(x => x && ID.test(x.key) && isNum(x.share) && x.share >= 0 && isNum(x.occ) && x.occ > 0)) err('city.json: par.vehicles needs key, share and occ (people per vehicle) for each kind'); else { const s = v.reduce((a, x) => a + x.share, 0); if (Math.abs(s - 1) > 0.01) err(`city.json: par.vehicles shares add up to ${s.toFixed(2)}, not 1`); for (const x of v) { x.label = text(x.label || x.key, 40); for (const f of ['co2', 'pm', 'nox']) if (!isNum(x[f])) x[f] = 0; } } }
+    else if (!isNum(v)) err(`city.json: par.${k} must be a number`);
+  }
+  const fm = city.fares && city.fares.metro;
+  if (!fm || !Array.isArray(fm.slabs) || !fm.slabs.length || !fm.slabs.every(s => Array.isArray(s) && (s[0] === null || isNum(s[0])) && isNum(s[1]) && s[1] >= 0)) err('city.json: fares.metro.slabs must be a list of [up to km, fare]; the last km may be null');
+  const fs = city.fares && city.fares.sub; if (fs && (!isNum(fs.stepKm) || fs.stepKm <= 0 || !Array.isArray(fs.steps) || !fs.steps.every(isNum))) err('city.json: fares.sub needs stepKm and a list of fares in steps');
+  const u = city.units || {}; if (u.numbers && !['indian', 'intl'].includes(u.numbers)) err('city.json: units.numbers must be "indian" or "intl"'); if (u.costUnitValue != null && !(isNum(u.costUnitValue) && u.costUnitValue > 0)) err('city.json: units.costUnitValue must be a positive number');
+  if (city.brand) { const b = city.brand; for (const k of Object.keys(b)) if (typeof b[k] === 'string') b[k] = text(b[k], 300); if (Array.isArray(b.logo)) b.logo = b.logo.slice(0, 4).map(c => safeColor(c)); }
+  // ---- lines
+  const lines = Array.isArray(D.lines) ? D.lines : []; if (!lines.length) err('data.json: no lines'); if (lines.length > LIMIT.lines) err(`data.json: more than ${LIMIT.lines} lines`);
+  const ids = new Set(), groups = new Set((city.groups || []).map(g => g[0])); let nSt = 0, nPts = 0;
+  const G = D.pop || {}, inMap = (la, lo) => !isNum(G.north) || (la <= G.north + 0.05 && la >= G.north - G.rows * G.dy - 0.05 && lo >= G.west - 0.05 && lo <= G.west + G.cols * G.dx + 0.05);
+  for (const L of lines) {
+    const tag = `line "${L && L.id}"`;
+    if (!L || typeof L !== 'object' || !ID.test(L.id)) { err(`data.json: a line id is missing or not valid (small letters, digits and _): ${JSON.stringify(L && L.id)}`); continue; }
+    if (ids.has(L.id)) err(`${tag}: the id is used twice`); ids.add(L.id);
+    L.name = text(L.name || L.id, LIMIT.name); if (!HEX.test(L.color || '')) warn(`${tag}: colour "${L.color}" is not a hex colour; grey is used`); L.color = safeColor(L.color);
+    if (L.cat !== 'open' && !ID.test(L.cat || '')) err(`${tag}: "cat" must be "open" or the key of a group`); else if (L.cat !== 'open' && groups.size && !groups.has(L.cat)) warn(`${tag}: group "${L.cat}" is not in city.json groups, so the line has no card`);
+    if (L.mode != null && L.mode !== 'metro' && L.mode !== 'sub') err(`${tag}: "mode" must be "metro" or "sub"`);
+    if (!(isNum(L.km) && L.km > 0)) err(`${tag}: "km" must be a positive number`);
+    for (const k of ['kmh', 'headway', 'trainCap', 'cost', 'official']) if (L[k] != null && !(isNum(L[k]) && L[k] >= 0)) err(`${tag}: "${k}" must be a number`);
+    for (const k of ['kmh', 'headway']) if (L[k] != null && !(L[k] > 0)) err(`${tag}: "${k}" must be more than 0`);
+    if (L.cat !== 'open' && !isNum(L.cost)) warn(`${tag}: no cost; it counts as 0`);
+    if (L.origin != null && !['open', 'official', 'gov', 'citizen'].includes(L.origin)) { warn(`${tag}: unknown "origin"; "gov" is used`); L.origin = 'gov'; }
+    for (const k of ['status', 'target', 'opened', 'route', 'build', 'note', 'costNote', 'stationsNote', 'forText', 'againstText', 'proposedBy', 'officialNote']) if (L[k] != null) L[k] = text(L[k]);
+    if (L.sources != null) { const ok = (Array.isArray(L.sources) ? L.sources : []).map(safeUrl).filter(Boolean); if (ok.length !== (L.sources.length || 0)) warn(`${tag}: a source link is not http or https and was dropped`); L.sources = ok.slice(0, 12); }
+    const st = Array.isArray(L.stations) ? L.stations : [], path = Array.isArray(L.path) ? L.path : [];
+    if (st.length < 2) err(`${tag}: needs 2 stations or more`); if (path.length < 2) err(`${tag}: needs a path of 2 points or more`);
+    nSt += st.length; nPts += path.length; let last = -1e-9;
+    for (const p of path) if (!Array.isArray(p) || !isNum(p[0]) || !isNum(p[1])) { err(`${tag}: a path point is not [latitude, longitude]`); break; }
+    for (const s of st) {
+      if (!s || !isNum(s.lat) || !isNum(s.lng) || !isNum(s.d)) { err(`${tag}: a station needs name, lat, lng and d (km along the path)`); break; }
+      s.name = text(s.name || 'Station', LIMIT.name); if (s.d < last) { err(`${tag}: station "${s.name}" is out of order along the path (d must rise)`); break; } last = s.d;
+      if (!inMap(s.lat, s.lng)) warn(`${tag}: station "${s.name}" is outside the people grid`);
+    }
+  }
+  for (const L of lines) { if (!L || !ids.has(L.id)) continue;
+    for (const k of ['through', 'requires']) if (L[k] != null && (!ids.has(L[k]) || L[k] === L.id)) err(`line "${L.id}": "${k}" names a line that does not exist: ${JSON.stringify(L[k])}`);
+    let r = L.requires, hops = 0; while (r && hops++ < lines.length) r = (lines.find(x => x.id === r) || {}).requires; if (hops > lines.length) err(`line "${L.id}": "requires" goes in a circle`); }
+  if (nSt > LIMIT.stations) err(`data.json: more than ${LIMIT.stations} stations`); if (nPts > LIMIT.pathPoints) err('data.json: the line paths have too many points');
+  if (!lines.some(L => L && L.cat === 'open')) warn('data.json: no line has cat "open"; the base network is empty');
+  // ---- road corridors
+  const cor = Array.isArray(D.corridors) ? D.corridors : []; if (cor.length > LIMIT.corridors) err('data.json: too many corridors'); const cids = new Set();
+  for (const c of cor) { if (!c || !ID.test(c.id) || cids.has(c.id)) { err(`data.json: corridor id missing, not valid or used twice: ${JSON.stringify(c && c.id)}`); continue; } cids.add(c.id); c.name = text(c.name || c.id, LIMIT.name); c.note = text(c.note || '');
+    if (!isNum(c.volIn) || !isNum(c.volOut) || !(isNum(c.km) && c.km > 0)) err(`corridor "${c.id}": needs volIn, volOut (vehicles a day) and km`); if (!Array.isArray(c.path) || c.path.length < 2) err(`corridor "${c.id}": needs a path`); }
+  // ---- people, jobs and zones
+  const nc = G.rows * G.cols;
+  if (![G.north, G.west, G.dy, G.dx, G.rows, G.cols].every(isNum) || !(nc > 0)) err('data.json: pop needs north, west, dy, dx, rows, cols');
+  else { if (nc > LIMIT.cells) err(`data.json: the grid has more than ${LIMIT.cells} cells`); if (!Array.isArray(G.cells) || G.cells.length !== nc) err(`data.json: pop.cells must hold rows x cols = ${nc} numbers`);
+    if (G.g != null && (!Array.isArray(G.g) || G.g.length !== nc)) err('data.json: pop.g (growth shares) must be as long as pop.cells');
+    const pr = G.proj; if (pr != null) { if (!pr.central) err('data.json: pop.proj needs a "central" path'); for (const [k, t] of Object.entries(pr)) if (!Array.isArray(t) || t.length < 2 || !t.every(x => Array.isArray(x) && isNum(x[0]) && isNum(x[1])) || t[0][1] !== 0 || t.some((x, i) => i && (x[0] <= t[i - 1][0] || x[1] < t[i - 1][1]))) err(`data.json: pop.proj.${k} must be [[base year, 0], [year, growth], ...] with rising years and growth`); } }
+  const Zs = D.zones || {};
+  if (!isNum(Zs.n) || Zs.n < 2 || Zs.n > LIMIT.zones) err(`data.json: zones.n must be between 2 and ${LIMIT.zones}`);
+  else { if (!Array.isArray(Zs.zones) || Zs.zones.length !== Zs.n) err('data.json: zones.zones must hold one [lat, lng, people, jobs] entry for each zone'); if (!Array.isArray(Zs.cellZone) || Zs.cellZone.length !== nc) err('data.json: zones.cellZone must hold one zone number (or -1) for each cell'); else if (Zs.cellZone.some(z => !Number.isInteger(z) || z < -1 || z >= Zs.n)) err('data.json: zones.cellZone holds a zone number that does not exist'); if (!Array.isArray(Zs.jobs) || Zs.jobs.length !== nc) err('data.json: zones.jobs must hold one number for each cell'); }
+  if (skim) { const dv = new DataView(skim); if (skim.byteLength < 8 || dv.getUint32(0, true) !== 0x4b534c4d) err('skim.bin: not a skim file (it must start with MLSK)'); else if (isNum(Zs.n) && (dv.getUint32(4, true) !== Zs.n || skim.byteLength !== 8 + 8 * Zs.n * Zs.n)) err(`skim.bin: made for ${dv.getUint32(4, true)} zones, but data.json has ${Zs.n}`); } else err('skim.bin is missing');
+  // ---- real counts (a city may have none)
+  const R = D.ridership;
+  if (R) { if (!R.stations || typeof R.stations !== 'object') err('data.json: ridership.stations is missing'); else { const names = new Set(lines.filter(L => L && L.counted).flatMap(L => (L.stations || []).map(s => s.name))); let miss = 0; for (const [nm, o] of Object.entries(R.stations)) { if (!o || !isNum(o.board) || !isNum(o.exit)) { err(`ridership: station "${nm}" needs board and exit`); break; } if (!names.has(nm)) miss++; } if (miss) warn(`ridership: ${miss} counted stations are not on a line marked "counted"`); if (!names.size) warn('ridership is given, but no line is marked "counted": true'); } }
+  else warn('no ridership data: station constants cannot be fitted, all stations use 1');
+  // ---- things in city.json that point at lines and roads
+  for (const p of city.presets || []) if (!Array.isArray(p) || typeof p[0] !== 'string' || !(p[1] === '*' || (Array.isArray(p[1]) && p[1].every(x => typeof x === 'string')))) err('city.json: a preset must be [name, [line ids]] or [name, "*"]'); else if (p[1] !== '*') { const bad = p[1].filter(x => !ids.has(x)); if (bad.length) warn(`city.json: preset "${p[0]}" names unknown lines: ${bad.join(', ')}`); }
+  const METRICS = ['added', 'cost', 'costPerRider', 'count', 'pm', 'co2', 'share', 'suburban', 'year', 'maxLoad', 'weak'];
+  for (const ms of city.missions || []) { if (!ms || typeof ms.t !== 'string' || !ms.need || typeof ms.need !== 'object') { err('city.json: a mission needs a title "t" and a "need" object'); continue; } ms.t = text(ms.t, 80); ms.d = text(ms.d || '', 300);
+    for (const [k, c] of Object.entries(ms.need)) { if (k === 'lines') { if (!Array.isArray(c) || c.some(x => !ids.has(x))) err(`mission "${ms.t}": "lines" names a line that does not exist`); } else if (k.startsWith('relief:')) { if (!cids.has(k.slice(7))) err(`mission "${ms.t}": road "${k.slice(7)}" does not exist`); } else if (!METRICS.includes(k)) err(`mission "${ms.t}": unknown measure "${k}"`);
+      if (k !== 'lines' && (!c || typeof c !== 'object' || !Object.keys(c).every(o => ['min', 'max', 'below', 'above'].includes(o) && isNum(c[o])))) err(`mission "${ms.t}": "${k}" needs min, max, below or above with a number`); } }
+  const cl = city.calibration; if (cl) { for (const id of cl.lines || []) if (!ids.has(id)) err(`city.json: calibration.lines names an unknown line: ${id}`); }
+  const ab = city.about; if (ab && Array.isArray(ab.sources)) ab.sources = ab.sources.filter(s => Array.isArray(s) && s.length >= 3).map(s => [text(s[0], 200), text(s[1], 300), safeUrl(s[2])]).filter(s => s[2]);
+  if (ab && ab.links != null) ab.links = (Array.isArray(ab.links) ? ab.links : []).filter(l => Array.isArray(l) && l.length >= 2).map(l => [text(l[0], 200), safeUrl(l[1])]).filter(l => l[1]).slice(0, 8);
+  if (ab && ab.fitRows != null && !Array.isArray(ab.fitRows)) { warn('city.json: about.fitRows must be a list'); ab.fitRows = []; }
+  // ---- fitted constants
+  if (CAL) { if (!isNum(CAL.beta) || !CAL.par || typeof CAL.par !== 'object' || !Object.values(CAL.par).every(isNum)) err('calibration.json: beta and par must be numbers'); if (CAL.k && !Object.values(CAL.k).every(v => isNum(v) && v > 0)) err('calibration.json: station constants must be positive numbers'); }
+  else warn('no calibration.json: run node scripts/calibrate.mjs <city>');
+  return { errors, warnings };
+}
+
+// For the site: stop with a clear message when a pack is broken. Repairs (colours, links, text length) are done in place.
+export function cleanPack(pack) {
+  const { errors } = inspect(pack);
+  if (errors.length) throw new Error(`The city pack "${pack.id}" has ${errors.length} problem${errors.length > 1 ? 's' : ''}: ${errors.slice(0, 3).join('; ')}`);
+  pack.D.city = pack.city; return pack;
+}

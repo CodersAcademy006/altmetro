@@ -1,0 +1,2 @@
+// Made by scripts/known-lines.mjs. Do not edit by hand.
+export default {"bengaluru":["pinkug","blue2a","blue2b","orange","grey","red","tumakuru","bidadi","harohalli","attibele","hosur","hoskote","devanahalli","tavarekere","southarc","doddaballapur","irr","oar","hskmth","thanisandra","mallige","kanaka","sampige","sampige_air","parijaata","sub_tumakuru","sub_kunigal","sub_ramanagara","sub_hosur","sub_malur","sub_doddaballapur","sub_chikkaballapur"]};

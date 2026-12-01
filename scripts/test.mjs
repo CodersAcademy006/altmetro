@@ -1,0 +1,89 @@
+// Checks that the model behaves logically, for any city pack.   Run:  node scripts/test.mjs [city]   (default: bengaluru)
+// Checks that only one city has are in scripts/city-checks/<city>.mjs.
+import { readCity } from './load.mjs';
+import { createModel } from '../src/model.js';
+import { makeFmt } from '../src/city.js';
+const cityArg = process.argv[2] || 'bengaluru', { D, CAL, skim, city } = readCity(cityArg), M = createModel(D, skim, CAL), PAR = M.PAR, WORLD0 = M.WORLD0, fmt = makeFmt(city.units);
+let extra = null; try { extra = await import(`./city-checks/${cityArg}.mjs`); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
+const OPEN = M.lines.filter(l => l.cat === 'open').map(l => l.id), CAND = M.lines.filter(l => l.cat !== 'open');
+let pass = 0, fail = 0; const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL:', msg); } };
+const finite = (o, path = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'number' && !Number.isFinite(v)) return path + k; if (v && typeof v === 'object' && !ArrayBuffer.isView(v) && !(v instanceof Set) && !(v instanceof Map) && k !== 'R') { const r = finite(v, path + k + '.'); if (r) return r; } } return null; };
+const t0 = Date.now(), today = M.scenario(OPEN), tToday = Date.now() - t0;
+const W = w => ({ ...WORLD0, ...w }), J = (lines, w, ref) => M.scenario(lines, W(w || {}), ref).journeys;
+
+// 1. the world of the counts reproduces the real counts (a city that is fitted)
+if (CAL && CAL.k && Object.keys(CAL.k).length) { const CC = city.calibration || {};
+  const cal = M.scenario((CC.lines || [...M.counted]).filter(id => M.lineById[id]), { ...WORLD0, ...(CC.world || {}) }, null, { headway: CC.headway || {} }); let worst = 0, worstName = '';
+  for (const h of cal.hubs) { const o = h.obs; if (!o) continue; const e = Math.abs(h.board / ((o.board + o.exit) / 2) - 1); if (e > worst) { worst = e; worstName = h.name; } }
+  ok(worst < 0.03, `stations match real counts within 3% (worst ${(worst * 100).toFixed(1)}% at ${worstName})`);
+  ok(Math.abs(cal.journeys / CAL.checks.obsTotal - 1) < 0.01, 'total journeys match the real total within 1%'); }
+else console.log('  (this city is not fitted yet: run  node scripts/calibrate.mjs ' + cityArg + ')');
+
+// 2. accounting
+const t = today.totals; ok(Math.abs(t.metro + t.bus + t.priv - t.all) / t.all < 1e-6, 'metro + bus + private = all trips');
+ok(Math.abs(today.hubs.reduce((s, h) => s + h.board, 0) - today.journeys) / today.journeys < 1e-6, 'station boardings add up to journeys');
+ok(Math.abs(today.hubs.reduce((s, h) => s + h.prod - h.attr, 0)) / today.journeys < 1e-6, 'home ends = activity ends');
+ok(Math.abs(t.metro / today.journeys - 1) < 0.02, `metro trips from mode choice (${Math.round(t.metro)}) equal assigned journeys (${Math.round(today.journeys)})`);
+ok(Object.values(today.lineStats).reduce((s, l) => s + l.board, 0) >= today.journeys - 1, 'line boardings are at least the journeys');
+ok(!finite(today), 'no NaN in today: ' + finite(today));
+const im0 = M.impact(today, today); ok(im0.dJ === 0 && im0.vehTrips === 0 && im0.pmKg === 0 && im0.cost === 0 && im0.corridors.every(c => c.rel === 0), 'no lines chosen -> no impact');
+
+// 3. every line alone: finite, adds riders, sane corridors
+for (const L of CAND) { const req = []; let r = L.requires; while (r) { req.push(r); r = M.lineById[r].requires; }
+  const base = req.length ? M.scenario([...OPEN, ...req], WORLD0, today) : today, sc = M.scenario([...OPEN, ...req, L.id], WORLD0, today), im = M.impact(sc, base);
+  ok(!finite(sc) && !finite(im), `${L.id}: finite numbers ${finite(sc) || finite(im) || ''}`);
+  ok(sc.journeys >= base.journeys * 0.999, `${L.id}: adding a line does not lose riders (${Math.round(sc.journeys - base.journeys)})`);
+  ok(sc.lineStats[L.id].board > 0, `${L.id}: the line carries riders`);
+  ok(sc.corridors.every(c => c.rel >= 0 && c.rel <= 0.5 && c.speed >= c.speed0 - 1e-9), `${L.id}: road relief between 0 and 50%, speeds do not fall`);
+  ok(sc.hubs.every(h => h.board >= 0), `${L.id}: no negative boardings`); }
+
+// 4. each world lever moves ridership the right way (no new lines)
+const base = today.journeys, PARK = ((city.world && city.world.parking && city.world.parking.max) || 300) / 3;   // a parking charge in the money of the city
+const dir = (w, up, name) => { const j = J(OPEN, w); ok(up ? j > base : j < base, `${name}: metro journeys ${up ? 'rise' : 'fall'} (${((j / base - 1) * 100).toFixed(1)}%)`); return j / base - 1; };
+const eFare = dir({ fare: 1.2 }, false, 'fares +20%'); dir({ fare: 0.8 }, true, 'fares -20%'); const eFreq = dir({ freq: 1.25 }, true, 'trains +25%'); dir({ freq: 0.7 }, false, 'trains -30%');
+dir({ feeder: 1.3 }, true, 'better last mile'); dir({ carCost: 1.5 }, true, 'driving cost +50%'); dir({ parking: PARK }, true, 'parking charge'); dir({ roadCap: 0.2 }, false, 'more road space'); dir({ wfh: 0.2 }, false, 'work from home'); dir({ growth: 0.2 }, true, 'city growth');
+ok(eFare / 0.2 > -0.8 && eFare / 0.2 < -0.1, `fare elasticity is plausible (${(eFare / 0.2).toFixed(2)}; literature -0.2 to -0.6)`);
+ok(eFreq / 0.25 > 0.1 && eFreq / 0.25 < 1.0, `frequency elasticity is plausible (${(eFreq / 0.25).toFixed(2)}; literature about 0.5)`);
+{ const a = M.scenario(OPEN, W({ tod: 0.3, longRun: true })), b = M.scenario(OPEN, W({ longRun: true })); const s = x => x.R.zP.reduce((p, v) => p + v, 0);
+  ok(Math.abs(s(a) / s(b) - 1) < 1e-6, 'moving homes to stations keeps the city total'); ok(a.journeys > b.journeys, 'homes and jobs near stations raise ridership'); ok(Math.abs(a.totals.all / b.totals.all - 1) < 0.02, 'and total trips stay about the same (people who move in from rural zones travel a little more)'); }
+{ const g = M.scenario(OPEN, W({ growth: 0.2 })), r = g.totals.all / today.totals.all; ok(r > 1.15 && r < 1.25, `growth of 20% gives about 20% more trips (${((r - 1) * 100).toFixed(1)}%; new suburbs start with a lower trip rate)`); ok(g.R.slow > 1.08 && g.R.slow < 1.3, `and slower roads (times x ${g.R.slow.toFixed(2)})`); }
+// 4a. the city by year: growth is placed cell by cell
+{ const full = PAR.maxDensity * M.cellKm2;
+  for (const g of [0.1, 0.3, 0.6, 0.9]) { const lu = M.landUse(g); let over = 0, shrink = 0; for (let k = 0; k < lu.p.length; k++) { if (M.cellZone[k] < 0 || (M.pop[k] < 1 && M.jobs[k] < 1)) continue; if (lu.p[k] > Math.max(full, M.pop[k]) + 1) over++; if (lu.p[k] < M.pop[k] - 1e-6 || lu.j[k] < M.jobs[k] - 1e-6) shrink++; }
+    ok(Math.abs(lu.popTot / M.popTot - 1 - g) < 0.002, `growth ${g}: people add up (${(lu.popTot / 1e6).toFixed(2)} million)`); ok(Math.abs(lu.jobTot / M.jobTot - 1 - g) < 0.002, `growth ${g}: jobs add up`); ok(over === 0, `growth ${g}: no cell goes over the density limit (${over})`); ok(shrink === 0, `growth ${g}: no cell loses people or jobs (${shrink})`); }
+  const a = M.landUse(0.3), b = M.landUse(0.6); let back = 0; for (let k = 0; k < a.p.length; k++) if (b.p[k] < a.p[k] - 1e-6) back++; ok(back === 0, 'more growth never means fewer people in a cell');
+  let prev = today.journeys; for (const g of [0.1, 0.2, 0.3, 0.45, 0.6]) { const j = J(OPEN, { growth: g }); ok(j > prev, `metro journeys rise with the year (growth ${g}: ${Math.round(j)})`); prev = j; } }
+// 4b. extreme worlds stay sane
+{ const g = M.scenario(OPEN, W({ growth: 0.45, longRun: true })); ok(g.share.metro < Math.max(0.2, 2 * today.share.metro) && g.journeys > today.journeys, `2041 world: metro share stays plausible (${(g.share.metro * 100).toFixed(1)}%)`); ok(PAR.peakKmh / g.R.slow > PAR.peakKmh * 0.49, `and roads do not stop (${(PAR.peakKmh / g.R.slow).toFixed(1)} km/h)`);
+  const c = M.scenario(OPEN, W({ roadCap: 0.2 })), cl = M.scenario(OPEN, W({ roadCap: 0.2, longRun: true })); ok(c.journeys > today.journeys * 0.4 && c.journeys < today.journeys, `new roads cut metro use, but do not wipe it out (${((c.journeys / today.journeys - 1) * 100).toFixed(0)}%)`); ok(cl.journeys > c.journeys, 'in the long run new roads refill and the metro recovers part of it');
+  const f = M.scenario(OPEN, W({ fare: 2 })), fr = M.scenario(OPEN, W({ freq: 2, feeder: 1.6, parking: 3 * PARK, carCost: 2 })); ok(f.journeys > today.journeys * 0.5, `double fares: riders fall ${((1 - f.journeys / today.journeys) * 100).toFixed(0)}%, not to zero`); ok(fr.share.metro < Math.max(0.35, 6 * today.share.metro) && !finite(fr), `every pro-metro lever at once: share ${(fr.share.metro * 100).toFixed(1)}%`); }
+
+// 4c. the second rail system ("sub" lines), where the city has one. core = its lines that do not start from another line
+{ const SUBL = M.lines.filter(l => l.mode === 'sub' && l.cat !== 'open'), core = SUBL.filter(l => !l.requires).map(l => l.id);
+  if (core.length) {
+    const s = M.scenario([...OPEN, ...core], WORLD0, today), slowT = M.scenario([...OPEN, ...core], W({ subFreq: 0.25 }), today), fastT = M.scenario([...OPEN, ...core], W({ subFreq: 2 }), today);
+    ok(s.subUsers > 0 && s.subUsers <= s.journeys, `suburban riders are part of all rail journeys (${Math.round(s.subUsers)} of ${Math.round(s.journeys)})`);
+    ok(s.subPkm / s.subUsers > 3 && s.subPkm / s.subUsers < 60, `average suburban ride is plausible (${(s.subPkm / s.subUsers).toFixed(1)} km)`);
+    ok(slowT.subUsers < s.subUsers && fastT.subUsers > s.subUsers, `fewer suburban trains, fewer riders; more trains, more riders (${Math.round(slowT.subUsers)} < ${Math.round(s.subUsers)} < ${Math.round(fastT.subUsers)})`);
+    ok(slowT.subUsers > 0.1 * s.subUsers, 'a train every 40 minutes still carries some riders');
+    ok(M.scenario([...OPEN, ...core], W({ freq: 2 }), today).lineStats[core[0]].headway === s.lineStats[core[0]].headway, 'the metro slider does not change suburban train gaps');
+    ok(fastT.mwh > s.mwh && slowT.mwh < s.mwh, 'more trains use more electricity');
+    ok(core.every(id => s.lineStats[id].kmh === (M.lineById[id].kmh || PAR.subKmh) && s.lineStats[id].sub), `suburban lines use their own speed (${PAR.subKmh} km/h with stops, if the line names no other)`);
+    if (extra && extra.subTests) extra.subTests({ M, ok, W, OPEN, WORLD0, today, core, s }); } }
+// 5. plans: first years against long run, and world consistency
+// the plan to test: the city's own test plan, or its first lines that stand on their own
+const PLAN = ((extra && extra.testPlan) || CAND.filter(l => !l.requires && l.mode !== 'sub').slice(0, 5).map(l => l.id)).filter(id => M.lineById[id]), plan = [...OPEN, ...PLAN];
+const s1 = M.scenario(plan, WORLD0, today), i1 = M.impact(s1, today), refL = M.scenario(OPEN, W({ longRun: true })), s2 = M.scenario(plan, W({ longRun: true }), refL), i2 = M.impact(s2, refL);
+ok(i1.dJ > 0 && i1.vehTrips > 0 && i1.pmKg > 0, 'official plan: more riders, fewer vehicle trips, less exhaust');
+ok(i1.fromBus > 0.05 && i1.fromBus < 0.8, `new riders come from both buses and private vehicles (${(i1.fromBus * 100).toFixed(0)}% bus)`);
+ok(s2.journeys >= s1.journeys * 0.999, `long run: roads refill, so the metro keeps at least as many riders (${Math.round(s1.journeys)} -> ${Math.round(s2.journeys)})`);
+ok(i1.hoursSaved > 0, `the plan saves travellers time (${Math.round(i1.hoursSaved)} hours a day)`);
+ok(Math.max(...s2.corridors.map(c => c.rel)) <= Math.max(...s1.corridors.map(c => c.rel)) + 1e-9, 'long run road relief is not larger than in the first years');
+ok(i1.cost === PLAN.reduce((s, id) => s + M.lineById[id].cost, 0), 'cost adds up'); ok(Math.abs(s1.mwh - today.mwh - PLAN.reduce((s, id) => s + s1.lineStats[id].mwh, 0)) < 1e-6 && i1.metroCo2 > 0, 'electricity of the new lines adds up');
+{ const g = M.impact(M.scenario(plan, W({ grid: 0.2 }), M.scenario(OPEN, W({ grid: 0.2 }))), today); ok(g.metroCo2 < i1.metroCo2, 'a cleaner grid lowers metro CO2'); }
+{ const a = M.scenario(plan, WORLD0, today), b = M.scenario(plan, WORLD0, today); ok(a.journeys === b.journeys, 'same input gives the same output'); }
+{ const all = M.scenario(M.lines.map(l => l.id), WORLD0, today); ok(!finite(all) && all.journeys > s1.journeys && all.share.metro < Math.max(0.5, 2.5 * today.share.metro), `everything built: finite and plausible (metro share ${(all.share.metro * 100).toFixed(1)}%)`); }
+const t1 = Date.now(); M.scenario(plan, WORLD0, today); const dt = Date.now() - t1; ok(dt < 2500, `a scenario with road feedback runs in ${dt} ms`);
+for (const L of CAND) { const req = []; let r = L.requires; while (r) { req.push(r); r = M.lineById[r].requires; } const b = req.length ? M.scenario([...OPEN, ...req], WORLD0, today) : today, sc = M.scenario([...OPEN, ...req, L.id], WORLD0, today); console.log(`  ${L.id.padEnd(14)} +${String(Math.round(sc.journeys - b.journeys)).padStart(7)} journeys  line ${String(Math.round(sc.lineStats[L.id].board)).padStart(7)}  per km ${String(Math.round((sc.journeys - b.journeys) / L.km)).padStart(5)}  per rider ${fmt.rider(L.cost * M.costUnit / Math.max(1, sc.journeys - b.journeys), 0).padStart(10)}  peak ${String(Math.round(sc.lineStats[L.id].phpdt)).padStart(5)}  hours saved ${String(Math.round(M.impact(sc, b).hoursSaved)).padStart(7)}  per crore ${(M.impact(sc, b).hoursSaved / L.cost).toFixed(1)}`); }
+console.log(`${pass} passed, ${fail} failed. today: ${Math.round(today.journeys)} journeys in ${tToday} ms; official plan first years +${Math.round(i1.dJ)}, long run +${Math.round(i2.dJ)}; fare elasticity ${(eFare / 0.2).toFixed(2)}, frequency elasticity ${(eFreq / 0.25).toFixed(2)}`);
+process.exit(fail ? 1 : 0);

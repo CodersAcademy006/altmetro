@@ -1,0 +1,269 @@
+{
+ "format": 1,
+ "id": "demo",
+ "name": "Demo City",
+ "test": true,
+ "brand": {
+  "title": "Demo City Metro",
+  "tagline": "Made-up data, to test the engine",
+  "pageTitle": "Demo City: a made-up city for the metro simulator",
+  "description": "A made-up city. All numbers are invented.",
+  "logo": [
+   "#e0483e",
+   "#18a999",
+   "#f2a03d",
+   "#7d6bd9"
+  ],
+  "railName": "metro",
+  "subName": "express rail",
+  "subTrain": "express train",
+  "disclaimer": "This city does not exist. All numbers are invented.",
+  "attribution": "Made-up data"
+ },
+ "map": {
+  "center": [
+   78,
+   20
+  ],
+  "zoom": 11.2,
+  "minZoom": 9,
+  "maxZoom": 16
+ },
+ "centre": [
+  20,
+  78
+ ],
+ "units": {
+  "numbers": "intl",
+  "currency": "$",
+  "costUnit": "M",
+  "costUnitValue": 1000000
+ },
+ "baseYear": 2026,
+ "par": {
+  "tripRate": 1.4,
+  "targetTripKm": 6.5,
+  "maxDensity": 30000,
+  "metroKmh": 36,
+  "trainCapacity": 1200,
+  "newHeadway": 7,
+  "feederCostKm": 0.25,
+  "privCostKm": 0.2,
+  "busCostKm": 0.08,
+  "vot": 9,
+  "freeFlowKmh": 45,
+  "peakKmh": 24,
+  "outerKmh": 38,
+  "outerFreeKmh": 70,
+  "subKmh": 50,
+  "subHeadway": 20,
+  "subTrainCapacity": 900,
+  "gridCo2": 0.4,
+  "vehicles": [
+   {
+    "key": "car",
+    "label": "car",
+    "share": 0.8,
+    "occ": 1.4,
+    "co2": 170,
+    "pm": 0.02,
+    "nox": 0.3
+   },
+   {
+    "key": "moto",
+    "label": "motorbike",
+    "share": 0.2,
+    "occ": 1.1,
+    "co2": 70,
+    "pm": 0.02,
+    "nox": 0.2
+   }
+  ],
+  "busCo2Pkm": 25,
+  "cityCo2TPerDay": 5000,
+  "cityPmKgPerDay": 900,
+  "cityNoxKgPerDay": 9000
+ },
+ "fares": {
+  "metro": {
+   "slabs": [
+    [
+     3,
+     1
+    ],
+    [
+     8,
+     1.5
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     null,
+     2.5
+    ]
+   ],
+   "index": 1,
+   "label": "$1 to $2.50"
+  },
+  "sub": {
+   "stepKm": 5,
+   "steps": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "label": "$2 to $6"
+  }
+ },
+ "calibration": {
+  "lines": [
+   "red",
+   "teal"
+  ],
+  "tripKmRadius": 16,
+  "privateShare": 0.7,
+  "periodLabel": "made-up month",
+  "tripSource": "made-up target"
+ },
+ "groups": [
+  [
+   "plan",
+   "In the official plan"
+  ],
+  [
+   "ask",
+   "What citizens ask for"
+  ]
+ ],
+ "presets": [
+  [
+   "Today",
+   []
+  ],
+  [
+   "Official plan",
+   [
+    "ring",
+    "redx"
+   ]
+  ],
+  [
+   "Everything",
+   "*"
+  ]
+ ],
+ "budget": {
+  "options": [
+   [
+    2000,
+    "$2,000 M"
+   ],
+   [
+    4000,
+    "$4,000 M"
+   ],
+   [
+    0,
+    "No limit"
+   ]
+  ],
+  "start": 4000
+ },
+ "rating": {
+  "strongRpk": 0.4,
+  "strongCost": 30000,
+  "weakRpk": 0.15,
+  "weakCost": 90000
+ },
+ "grade": {
+  "densityShare": 0.45,
+  "valueCost": 40000
+ },
+ "missions": [
+  {
+   "t": "Close the loop",
+   "d": "Build the Ring Line.",
+   "need": {
+    "lines": [
+     "ring"
+    ]
+   },
+   "unit": "lines"
+  },
+  {
+   "t": "Calm the avenue",
+   "d": "Take 3% of vehicles off East-West Avenue.",
+   "need": {
+    "relief:main_ew": {
+     "min": 0.03
+    }
+   },
+   "show": [
+    "relief:main_ew"
+   ]
+  },
+  {
+   "t": "To the airport",
+   "d": "Carry 10,000 journeys a day on express rail.",
+   "need": {
+    "suburban": {
+     "min": 10000
+    }
+   },
+   "show": [
+    "suburban"
+   ]
+  }
+ ],
+ "traffic": {
+  "mix": {
+   "scooter": 0.2,
+   "car": 0.72,
+   "bus": 0.08
+  },
+  "busiest": 120000
+ },
+ "world": {
+  "parking": {
+   "max": 10,
+   "step": 0.5
+  }
+ },
+ "areas": {
+  "central": "The centre",
+  "north": "North",
+  "south": "South",
+  "east": "East",
+  "west": "West",
+  "outside": "Outside the city",
+  "not-here": "I do not live here"
+ },
+ "about": {
+  "real": [
+   [
+    "Nothing.",
+    "This city is made up. It exists to test the engine and to show the form of a city pack."
+   ]
+  ],
+  "estimated": [
+   [
+    "Everything.",
+    "People, jobs, roads, lines and counts come from scripts/make-demo-city.mjs."
+   ]
+  ],
+  "limits": [
+   "Do not read any number of this city as a fact."
+  ],
+  "sources": [
+   [
+    "All data",
+    "scripts/make-demo-city.mjs",
+    "https://example.org/demo-city"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+[out:json][timeout:160];
+(
+  relation(id:1798771,1798772,19421927,21817259);
+);
+out geom;

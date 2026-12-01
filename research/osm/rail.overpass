@@ -1,0 +1,10 @@
+[out:json][timeout:170];
+(
+  way["railway"="rail"](12.55,77.0,13.45,77.95);
+  way["railway"~"construction|proposed"]["construction"~"rail"](12.55,77.0,13.45,77.95);
+  way["railway"~"construction|proposed"]["proposed"~"rail"](12.55,77.0,13.45,77.95);
+  node["railway"~"station|halt"](12.55,77.0,13.45,77.95);
+  node["network"~"Suburban",i](12.55,77.0,13.45,77.95);
+  relation["network"~"Suburban",i](12.55,77.0,13.45,77.95);
+);
+out geom;

@@ -1,0 +1,348 @@
+import { havKm } from './model.js';
+import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap } from './core.js';
+import { h, put, $, esc } from './dom.js';
+import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld } from './panels.js';
+import { createFx } from './fx.js';
+import { SPRITE_KEY as ART, iconUrl } from './sprites.js';
+import { initSubmit, drawSendState, syncHash, readHash, planHash } from './submit.js';
+import { marginalOf } from './marginal.js';
+export { fmt, S, M, D, OPEN, CAND, PAR, WORLD0, CITY, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short };
+
+// ------------------------------------------------------------------ what the city pack says about the screen
+const BRAND = CITY.brand || {}, MAPV = CITY.map || {}, FITTED = M.counted.size > 0 && !!(CAL && CAL.k);
+// groups of line cards: [key, title]. A pack with no groups gets one group for each kind of line.
+const CATS = CITY.groups && CITY.groups.length ? CITY.groups : [...new Set(CAND.map(l => l.cat))].map(c => [c, cap(c)]);
+// sizes on the map: boardings of the largest station circle, vehicles a day of the widest road, people and jobs of a full cell
+const cellKm = Math.sqrt(M.cellKm2), VW = CITY.view || {}, pCap = VW.peopleCellMax || Math.round(PAR.maxDensity * M.cellKm2 / 500) * 500 || 1, jCap = VW.jobsCellMax || Math.round(pCap * 1.15);
+const VIEW = { stationMax: VW.stationMax || Math.max(2000, 1.5 * Math.max(...S.today.hubs.map(x => x.board), 0)), roadMax: (CITY.traffic && CITY.traffic.busiest) || Math.max(1, ...M.C.map(c => c.vol)), pCap, jCap, cellLabel: VW.cellLabel || Math.round(cellKm * 100) * 10 + ' m' };
+// how good is a line on its own (see ratingOf)
+const RATE = { strongRpk: 0.4, strongCost: 0, weakRpk: 0.15, weakCost: 0, ...(CITY.rating || {}) };
+{ if (BRAND.pageTitle) document.title = BRAND.pageTitle; const md = document.querySelector('meta[name=description]'); if (md && BRAND.description) md.content = BRAND.description;
+  if (BRAND.title) { $('#brand-title').textContent = BRAND.title; $('#loading b').textContent = BRAND.title; } if (BRAND.tagline) $('#brand-tag').textContent = BRAND.tagline;
+  if (Array.isArray(BRAND.logo) && BRAND.logo.length) put($('#brand-logo'), h`${BRAND.logo.map(c => h`<i style="background:${c}"></i>`)}`); }
+
+// kinds of road vehicle that move on the map, and their shares
+const MIX = CITY.traffic && CITY.traffic.mix ? { scooter: 0, car: 0, auto: 0, bus: 0, ...CITY.traffic.mix } : { scooter: 0.6, car: 0.21, auto: 0.14, bus: 0.05 };
+// handles for tests, on this computer or with ?debug=1 only
+const DEBUG = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname) || new URLSearchParams(location.search).has('debug');
+
+// ------------------------------------------------------------------ geometry helpers
+const cumOf = path => { const c = [0]; for (let i = 1; i < path.length; i++) c.push(c[i - 1] + havKm(path[i - 1][0], path[i - 1][1], path[i][0], path[i][1])); return c; };
+for (const L of M.lines) { L._cum = cumOf(L.path); L._len = L._cum[L._cum.length - 1]; L._prog = L.cat === 'open' ? 1 : 0; }
+for (const c of M.C) { c._cum = cumOf(c.path); c._len = c._cum[c._cum.length - 1]; }
+function pointAt(path, cum, d) {
+  let lo = 0, hi = cum.length - 1; d = Math.max(0, Math.min(d, cum[hi]));
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= d) lo = m; else hi = m; }
+  const t = (d - cum[lo]) / ((cum[hi] - cum[lo]) || 1); return [path[lo][1] + (path[hi][1] - path[lo][1]) * t, path[lo][0] + (path[hi][0] - path[lo][0]) * t];
+}
+function slice(path, cum, d0, d1) {
+  const out = [pointAt(path, cum, d0)]; for (let i = 0; i < path.length; i++) if (cum[i] > d0 && cum[i] < d1) out.push([path[i][1], path[i][0]]); out.push(pointAt(path, cum, d1)); return out;
+}
+const fc = f => ({ type: 'FeatureCollection', features: f });
+const feat = (properties, type, coordinates) => ({ type: 'Feature', properties, geometry: { type, coordinates } });
+const ease = t => 1 - Math.pow(1 - t, 3);
+
+// ------------------------------------------------------------------ map
+async function baseStyle() {
+  try {
+    const r = await fetch('https://tiles.openfreemap.org/styles/dark'); if (!r.ok) throw 0; const st = await r.json();
+    for (const l of st.layers) if (l.type === 'symbol' && /poi|housenumber|shield|airport/i.test(l.id)) l.layout = { ...l.layout, visibility: 'none' };
+    return st;
+  } catch (e) {
+    return { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { base: { type: 'raster', tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png', 'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'], tileSize: 256, attribution: '© OpenStreetMap contributors © CARTO' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
+  }
+}
+let map;
+async function initMap() {
+  map = new maplibregl.Map({ container: 'map', style: await baseStyle(), center: MAPV.center, zoom: MAPV.zoom ?? 10.5, minZoom: MAPV.minZoom ?? 8, maxZoom: MAPV.maxZoom ?? 16, maxPitch: 60, attributionControl: false });
+  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: BRAND.attribution ? esc(BRAND.attribution) : undefined }), 'bottom-right');   // the map shows this as HTML: escape it
+  if (DEBUG) window._map = map;
+  map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
+  map.setPadding(mapPad());
+  await new Promise(r => map.isStyleLoaded() ? r() : map.once('style.load', r));
+  for (const id of ['grid', 'homes', 'corridors', 'ghost', 'lines', 'links', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
+  const z = (a, b) => ['interpolate', ['linear'], ['zoom'], 9, a, 14, b];
+  map.addLayer({ id: 'grid', type: 'fill', source: 'grid', paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'v'], 0, 'rgba(0,0,0,0)', 0.15, '#213a5c', 0.4, '#2f7f8f', 0.7, '#e2b93b', 1, '#ff6b4a'], 'fill-opacity': 0.55 } });
+  map.addLayer({ id: 'corridors', type: 'line', source: 'corridors', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'rel'], 0, '#b8473f', 0.03, '#c9832e', 0.08, '#c9c13a', 0.15, '#39d98a'], 'line-width': z(['*', ['get', 'w'], 0.55], ['*', ['get', 'w'], 1.9]), 'line-opacity': 0.42 } });
+  map.addLayer({ id: 'corr-hit', type: 'line', source: 'corridors', paint: { 'line-width': 18, 'line-opacity': 0 } });
+  map.addLayer({ id: 'ghost', type: 'line', source: 'ghost', filter: ['!', ['get', 'sub']], layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 3.8, 2.4], 'line-dasharray': [1.2, 1.8], 'line-opacity': ['case', ['get', 'sel'], 1, 0.6] } });
+  map.addLayer({ id: 'ghost-sub', type: 'line', source: 'ghost', filter: ['get', 'sub'], paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 3.8, 2.4], 'line-dasharray': [4, 1.2, 0.5, 1.2], 'line-opacity': ['case', ['get', 'sel'], 1, 0.6] } });
+  map.addLayer({ id: 'ghost-hit', type: 'line', source: 'ghost', paint: { 'line-width': 16, 'line-opacity': 0 } });
+  map.addLayer({ id: 'lines-glow', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': z(7, 20), 'line-blur': 8, 'line-opacity': ['case', ['get', 'sel'], 0.75, 0.3] } });
+  map.addLayer({ id: 'lines', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': z(2.6, 6.5) } });
+  map.addLayer({ id: 'lines-ties', type: 'line', source: 'lines', filter: ['get', 'sub'], paint: { 'line-color': '#0b0f17', 'line-width': z(1.5, 3.6), 'line-dasharray': [0.7, 1.5] } });   // suburban rail is drawn like a railway on a map
+  map.addLayer({ id: 'lines-hit', type: 'line', source: 'lines', paint: { 'line-width': 16, 'line-opacity': 0 } });
+  map.addLayer({ id: 'links', type: 'line', source: 'links', layout: { visibility: 'none' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'load'], 0, '#3b82f6', 0.5, '#39d98a', 0.9, '#ffc857', 1.2, '#ff5a4d'], 'line-width': z(['+', 1.5, ['*', ['get', 'load'], 5]], ['+', 3, ['*', ['get', 'load'], 12]]) } });
+  map.addLayer({ id: 'stations', type: 'circle', source: 'stations', paint: {
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['get', 'r9'], 13, ['get', 'r13']], 'circle-color': ['get', 'fill'],
+    'circle-opacity': ['case', ['get', 'ghost'], 0, 0.92], 'circle-stroke-color': ['case', ['get', 'sel'], '#ffffff', ['get', 'color']], 'circle-stroke-width': ['case', ['get', 'sel'], 3, ['get', 'ghost'], 1, 1.6], 'circle-stroke-opacity': ['case', ['get', 'ghost'], 0.5, 1] } });
+  map.addLayer({ id: 'station-labels', type: 'symbol', source: 'stations', minzoom: 11.6, filter: ['!', ['get', 'ghost']], layout: { 'text-field': ['get', 'short'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'symbol-sort-key': ['-', 0, ['get', 'board']] }, paint: { 'text-color': '#e8edf5', 'text-halo-color': '#0b0f17', 'text-halo-width': 1.4 } });
+
+  const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+  const hover = (layer, tpl) => { map.on('mousemove', layer, e => { map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(tpl((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties).s).addTo(map); }); map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; pop.remove(); }); };
+  hover('stations', p => h`${p.name}<small>${p.ghost ? 'Not built. Switch the line on to simulate it.' : fmt.n(p.board) + ' boardings a day (model)'}</small>`);
+  hover('ghost-hit', p => h`${p.name}<small>${p.hint}</small>`);
+  hover('corr-hit', p => h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
+  hover('lines-hit', p => h`${p.name}<small>${p.hint}</small>`);
+  let handled = false; const pick = (layer, fn) => map.on('click', layer, e => { if (handled) return; handled = true; setTimeout(() => handled = false, 0); fn((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties); });
+  pick('stations', p => select(p.ghost ? { type: 'line', id: p.line } : { type: 'station', id: p.h }, false, true));
+  pick('lines-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('ghost-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('corr-hit', p => select({ type: 'corridor', id: p.id }, false, true));
+}
+
+// ------------------------------------------------------------------ map data
+const isOn = L => L.cat === 'open' || S.chosen.has(L.id);
+function drawLines() {
+  const on = [], ghost = [];
+  for (const L of M.lines) {
+    const sel = S.sel?.type === 'line' && S.sel.id === L.id, st = S.sc.lineStats[L.id];
+    const props = { id: L.id, name: L.name, color: L.color, sel, sub: L.mode === 'sub', hint: isOn(L) ? (st ? fmt.lakh(st.board) + ' riders a day in this plan' : '') : cardHint(L) };
+    if (isOn(L)) on.push(feat(props, 'LineString', slice(L.path, L._cum, 0, Math.max(0.05, L._len * L._prog))));
+    if (!isOn(L) || L._prog < 1) ghost.push(feat(props, 'LineString', L.path.map(p => [p[1], p[0]])));
+  }
+  map.getSource('lines').setData(fc(on)); map.getSource('ghost').setData(fc(ghost));
+}
+function drawStations() {
+  const f = [], maxB = VIEW.stationMax, showR = S.layers.riders;
+  for (const hb of S.sc.hubs) {
+    const L = M.lineById[hb.lines[0]], r = showR ? 2.2 + 13 * Math.sqrt(Math.min(1, hb.board / maxB)) : 3.2, sel = S.sel?.type === 'station' && S.sel.id === hb.h, multi = hb.lines.length > 1;
+    f.push(feat({ h: hb.h, name: hb.name, short: short(hb.name), board: Math.round(hb.board), color: multi ? '#ffffff' : L.color, fill: multi ? '#0b0f17' : L.color, r9: r * 0.55, r13: r * 1.5, ghost: false, sel }, 'Point', [hb.lng, hb.lat]));
+  }
+  for (const L of CAND) if (!S.chosen.has(L.id)) for (const s of L.stations) f.push(feat({ name: s.name, line: L.id, color: L.color, fill: L.color, r9: 1.2, r13: 4, ghost: true, sel: false, board: 0 }, 'Point', [s.lng, s.lat]));
+  map.getSource('stations').setData(fc(f));
+}
+function drawCorridors() {
+  map.getSource('corridors').setData(fc(S.imp.corridors.map((c, i) => feat({ id: c.id, name: c.name, vol: c.vol, rel: c.rel, w: 2 + 7 * Math.sqrt(c.vol / VIEW.roadMax) }, 'LineString', M.C[i].path.map(p => [p[1], p[0]])))));
+  for (const l of ['corridors', 'corr-hit']) map.setLayoutProperty(l, 'visibility', S.layers.traffic ? 'visible' : 'none');
+}
+function drawLinks() {
+  const f = [];
+  if (S.layers.crowd) for (const l of M.links) { const st = S.sc.lineStats[l.line]; if (!st) continue; const L = M.lineById[l.line]; f.push(feat({ load: S.sc.linkPeak[l.i] / st.cap }, 'LineString', slice(L.path, L._cum, l.d0, l.d1))); }
+  map.getSource('links').setData(fc(f)); map.setLayoutProperty('links', 'visibility', S.layers.crowd ? 'visible' : 'none');
+  map.setPaintProperty('lines', 'line-opacity', S.layers.crowd ? 0.12 : 1); map.setLayoutProperty('lines-ties', 'visibility', S.layers.crowd ? 'none' : 'visible');
+}
+// People and jobs: coloured cells, plus one small building per cell. Both follow the world you set (growth, homes moved to stations).
+const HOME = [[VIEW.pCap / 2, 'tower'], [VIEW.pCap * 3 / 14, 'block'], [VIEW.pCap / 20, 'house']], WORK = [[VIEW.jCap * 3 / 8, 'office'], [VIEW.jCap * 3 / 32, 'shop']];
+function drawGrid() {
+  const which = S.layers.people ? 'pop' : S.layers.jobs ? 'jobs' : null, f = [], b = [];
+  if (which) { const G = M.grid, arr = which === 'pop' ? S.sc.R.cellP : S.sc.R.cellJ, cap = which === 'pop' ? VIEW.pCap : VIEW.jCap, cls = which === 'pop' ? HOME : WORK;
+    for (let r = 0; r < G.rows; r++) for (let c = 0; c < G.cols; c++) { const v = arr[r * G.cols + c]; if (v < cap * 0.04) continue; const n = G.north - r * G.dy, w = G.west + c * G.dx;
+      f.push(feat({ v: Math.min(1, Math.sqrt(v / cap)) }, 'Polygon', [[[w, n], [w + G.dx, n], [w + G.dx, n - G.dy], [w, n - G.dy], [w, n]]]));
+      const k = cls.find(x => v >= x[0]); if (k) b.push(feat({ ic: 'b-' + k[1], v: Math.round(v) }, 'Point', [w + G.dx / 2, n - G.dy * 0.8])); } }
+  map.getSource('grid').setData(fc(f)); map.getSource('homes').setData(fc(b));
+}
+function addBuildings() {
+  for (const [k, sp] of Object.entries(fx.SP.build)) { const c = document.createElement('canvas'); c.width = sp.w * 4; c.height = sp.h * 4; const g = c.getContext('2d'); g.drawImage(sp.img, 0, 0, c.width, c.height);
+    map.addImage('b-' + k, g.getImageData(0, 0, c.width, c.height), { pixelRatio: 4 }); }
+  map.addLayer({ id: 'homes', type: 'symbol', source: 'homes', layout: { 'icon-image': ['get', 'ic'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.26, 11, 0.5, 13, 1.1, 15, 2.2], 'icon-anchor': 'bottom', 'icon-allow-overlap': false, 'icon-padding': 0, 'symbol-sort-key': ['-', 0, ['get', 'v']] } }, 'corridors');
+}
+const ico = (svg, w) => { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/); return h`<img alt="" src="${iconUrl(svg)}" width="${w}" height="${Math.round(w * m[2] / m[1])}">`; };
+function drawLegend() {
+  const L = S.layers, ramp = 'linear-gradient(90deg,#213a5c,#2f7f8f,#e2b93b,#ff6b4a)', row = (pic, text) => h`<div class="lg"><span class="ics">${pic}</span><span>${text}</span></div>`;
+  put($('#legend'), h`<details${S.legendOpen === false ? '' : ' open'}><summary>Map key</summary>
+    ${L.riders && h`${row(h`<svg width="40" height="16"><circle cx="5" cy="8" r="3" fill="#b04ad8"/><circle cx="17" cy="8" r="5" fill="#b04ad8"/><circle cx="32" cy="8" r="7" fill="#b04ad8"/></svg>`, 'Circle size = boardings a day. Dark centre = interchange.')}
+      ${row(h`${ico(ART.person('#ef6f6c', '#c98f62', 0), 7)}${ico(ART.person('#4f8fe8', '#a9714a', 1), 7)}${ico(ART.person('#f2c029', '#e0b08a', 0), 7)}`, 'Riders on foot. More riders, more figures. Zoom in.')}`}
+    ${L.trains && row(h`${ico(ART.metroCoach('#b04ad8', false), 20)}${ico(ART.metroCoach('#b04ad8', true), 20)}`, 'One model = one train. Shorter gaps, more trains.')}
+    ${L.traffic && h`${row(h`<span class="ramp" style="background:linear-gradient(90deg,#b8473f,#c9832e,#c9c13a,#39d98a)"></span>`, 'Road: red = no relief, green = 15% fewer vehicles.')}
+      ${row(h`${MIX.scooter > 0 ? ico(ART.scooter('#d9534f', '#1b2027'), 11) : ''}${MIX.car > 0 ? ico(ART.car('#eef1f5'), 15) : ''}${MIX.auto > 0 ? ico(ART.auto(), 12) : ''}`, 'Vehicles follow the traffic and speed of each road.')}`}
+    ${L.crowd && row(h`<span class="ramp" style="background:linear-gradient(90deg,#3b82f6,#39d98a,#ffc857,#ff5a4d)"></span>`, 'Peak load: blue = empty, red = over capacity.')}
+    ${L.people && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, `People per cell (${VIEW.cellLabel}) in ${S.world.year}.`)}${row(h`${ico(ART.house(), 12)}${ico(ART.block(), 11)}${ico(ART.tower(), 10)}`, 'Low, medium, high density.')}`}
+    ${L.jobs && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, 'Jobs per cell. An estimate, not a count.')}${row(h`${ico(ART.shop(), 14)}${ico(ART.office(), 10)}`, 'Some jobs, many jobs.')}`}
+    ${row(h`<svg width="40" height="6"><line x1="0" y1="3" x2="40" y2="3" stroke="#aab" stroke-width="2" stroke-dasharray="3 5"/></svg>`, 'Not built yet. Click a line to inspect it.')}
+    <div class="lg tl">Time runs 60 times faster: 1 second = 1 minute. Models are not to scale.</div></details>`);
+  $('#legend details').addEventListener('toggle', e => { S.legendOpen = e.target.open; });
+}
+
+// ------------------------------------------------------------------ the living layer: miniature trains, vehicles and people
+// All of it is drawn from the scenario: train gaps from the model, vehicles from corridor traffic, walkers from boardings.
+let fx = null;
+const stKm = L => L.stations.map(s => s.d);
+// two or more lines that run through each other (same trains, no change) form one service
+function joinLines(order) {
+  let path = [], st = [];
+  order.forEach((L, i) => {
+    let p = L.path, s = stKm(L); const flip = () => { p = [...p].reverse(); s = s.map(d => L._len - d).reverse(); }, gap = (a, b) => havKm(a[0], a[1], b[0], b[1]);
+    if (i === 0) { const nx = order[1].path, near = q => Math.min(gap(q, nx[0]), gap(q, nx[nx.length - 1])); if (near(p[0]) < near(p[p.length - 1])) flip(); path = [...p]; st = [...s]; return; }
+    const e = path[path.length - 1]; if (gap(e, p[p.length - 1]) < gap(e, p[0])) flip();
+    const base = cumOf(path).pop() + gap(e, p[0]); path = path.concat(p); for (const d of s) if (base + d > st[st.length - 1] + 0.3) st.push(base + d);
+  });
+  const cum = cumOf(path), len = cum[cum.length - 1]; st[st.length - 1] = len; return { path, cum, len, st };
+}
+function buildScene() {
+  if (!fx) return;
+  const on = M.lines.filter(L => isOn(L) && L._prog >= 1), ids = new Set(on.map(L => L.id)), hw = id => S.sc.lineStats[id]?.headway ?? 6, services = [];
+  const base = L => ({ kind: L.mode === 'sub' ? 'sub' : 'metro', color: L.color, kmh: L.kmh || PAR.metroKmh, loop: !!L.loop });
+  const single = (L, headway, tag = '') => services.push({ id: L.id + tag, ...base(L), path: L.path, cum: L._cum, len: L._len, st: stKm(L), headway });
+  const adj = new Map(on.map(L => [L.id, []]));
+  for (const L of on) if (L.through && ids.has(L.through) && !L.loop && !M.lineById[L.through].loop) { adj.get(L.id).push(L.through); adj.get(L.through).push(L.id); }
+  const seen = new Set();
+  for (const L of on) {
+    if (seen.has(L.id)) continue; const comp = [], stack = [L.id];
+    while (stack.length) { const x = stack.pop(); if (seen.has(x)) continue; seen.add(x); comp.push(x); stack.push(...adj.get(x)); }
+    const ends = comp.filter(x => adj.get(x).length === 1);
+    if (comp.length === 1 || ends.length !== 2 || comp.some(x => adj.get(x).length > 2)) { for (const x of comp) single(M.lineById[x], hw(x)); continue; }
+    const order = [ends[0]]; while (order.length < comp.length) { const nx = adj.get(order[order.length - 1]).find(x => !order.includes(x)); if (!nx) break; order.push(nx); }
+    // through trains run the whole chain at the widest gap of its parts; a part with closer trains gets extra short runs
+    const hMax = Math.max(...order.map(hw)), j = joinLines(order.map(x => M.lineById[x]));
+    services.push({ id: order.join('+'), ...base(M.lineById[order[0]]), ...j, headway: hMax });
+    for (const x of order) if (hw(x) < hMax - 0.05) single(M.lineById[x], 1 / (1 / hw(x) - 1 / hMax), ':short');
+  }
+  // Vehicles you see on a road = flow / speed (the density of traffic). Flow is the real count times the model's change
+  // in this world and plan. So a slower road shows more vehicles that move more slowly: a jam.
+  const slow = S.sc.R.slow, roads = S.imp.corridors.map((ci, i) => { const c = M.C[i], world = S.today.R.cv[i] > 0 ? S.ref.R.cv[i] / S.today.R.cv[i] : 1, vol = c.vol * world * (1 - ci.rel), kmh = ci.speed / slow;
+    return { id: c.id, path: c.path, cum: c._cum, len: c._len, perKm: 60 * vol / VIEW.roadMax * Math.min(3, ci.speed0 / kmh), kmh, vol }; });
+  const crowds = S.layers.riders ? S.sc.hubs.map(hb => ({ id: hb.h, lng: hb.lng, lat: hb.lat, n: Math.round(hb.board / 350) })) : [];
+  fx.setScene({ services, roads, crowds }); fx.setShow({ trains: S.layers.trains, traffic: S.layers.traffic, people: S.layers.riders });
+}
+function frame(t) {
+  requestAnimationFrame(frame); if (!map || document.hidden) return;
+  let animating = false, done = false;
+  for (const L of CAND) if (S.chosen.has(L.id) && L._prog < 1) { const p = (t - L._t0) / 1400; L._prog = p >= 1 ? 1 : ease(Math.max(0, p)); animating = true; if (L._prog >= 1) done = true; }
+  if (animating) drawLines(); if (done) buildScene();   // trains start when the line is drawn to its end
+  if (fx) fx.draw(t);
+}
+
+// ------------------------------------------------------------------ left panel: line cards
+// How good is a line on its own? Two tests: riders for each km of track, and cost for each new rider.
+// Strong: busy track (40% of today's network or more) or cheap riders. Weak: thin track and costly riders. Else fair.
+// The cost limits are money, so they come from the city pack ("rating"; Bengaluru: Rs 10 lakh and Rs 25 lakh for each new rider).
+export function ratingOf(m) { if (!m) return null; const r = m.rpk / S.refRpk; return r >= RATE.strongRpk || m.cpr <= RATE.strongCost ? 'Strong' : r < RATE.weakRpk && m.cpr > RATE.weakCost ? 'Weak' : 'Fair'; }
+export function tagFor(m) { const r = ratingOf(m); return !r ? '' : h`<span class="tag ${r === 'Strong' ? 'good' : r === 'Fair' ? 'ok' : 'bad'}">${r}</span>`; }
+function cardHint(L) { const m = S.marg[L.id]; return m ? `On its own: +${fmt.lakh(m.dJ)} journeys a day · ${fmt.cr(L.cost)}` : `${L.km} km · ${fmt.cr(L.cost)}`; }
+const cardInner = (L, m, on) => h`<i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}${tagFor(m)}</div><div class="m">${L.km} km · ${fmt.cr(L.cost)}${L.costEst ? ' (est.)' : ''}</div><div class="p">${m ? h`<b>+${fmt.lakh(m.dJ)}</b> journeys a day · <b>${fmt.rider(m.cpr, 0)}</b> per new rider` : 'Working out the numbers…'}</div></div><button class="sw-toggle" aria-label="Switch ${L.name} ${on ? 'off' : 'on'}"></button>`;
+function renderCards() {
+  const selId = S.sel?.type === 'line' ? S.sel.id : null;
+  put($('#cards'), h`<div class="group"><span>Open today</span><span>${M.counted.size ? 'real counts' : 'model'}</span></div>
+    ${OPEN.map(id => { const L = M.lineById[id]; return h`<div class="card on fixed${selId === id ? ' sel' : ''}" data-id="${id}"><i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}</div><div class="m">${L.km} km · ${fmt.lakh(S.sc.lineStats[id].board)} a day</div></div><span class="sw-toggle"></span></div>`; })}
+    ${CATS.map(([cat, title]) => h`<div class="group"><span>${title}</span></div>${CAND.filter(l => l.cat === cat).map(L => { const m = S.marg[L.id], on = S.chosen.has(L.id);
+      return h`<div class="card${on ? ' on' : ''}${selId === L.id ? ' sel' : ''}" data-id="${L.id}">${cardInner(L, m, on)}</div>`; })}`)}`);
+}
+// The numbers of the cards come in one by one. Change that card only: the list does not jump and no click is lost.
+function updateCard(id) { const el = document.querySelector(`#cards .card[data-id="${id}"]`), L = M.lineById[id]; if (el && L) put(el, cardInner(L, S.marg[id], S.chosen.has(id))); }
+$('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id;
+  if (e.target.closest('.sw-toggle') && !c.classList.contains('fixed')) toggle(id); else select({ type: 'line', id }); });
+function renderBudget() {
+  const spent = S.imp.cost, cap = S.budget, over = cap && spent > cap;
+  put($('#budget'), h`<div class="budget-row"><span>Spent <b class="num" style="color:var(--ink)">${fmt.cr(spent)}</b>${cap ? ' of ' + fmt.cr(cap) : ''}</span><select id="budget-sel" aria-label="Budget">${((CITY.budget && CITY.budget.options) || [[0, 'No limit']]).map(([v, t]) => v === cap ? h`<option value="${v}" selected>${t}</option>` : h`<option value="${v}">${t}</option>`)}</select></div><div class="bar${over ? ' over' : ''}"><i style="width:${cap ? Math.min(100, spent / cap * 100) : 0}%"></i></div>${over && h`<span style="color:var(--bad)">Over budget. Switch a line off.</span>`}`);
+  $('#budget-sel').onchange = e => { S.budget = +e.target.value; renderBudget(); renderMissions(); };
+}
+// ready-made plans: [name, [line ids]], or [name, '*'] for all lines
+const PRESETS = (CITY.presets || [['Today', []], ['Everything', '*']]).map(([name, ids]) => [name, ids === '*' ? CAND.map(l => l.id) : ids.filter(id => M.lineById[id] && M.lineById[id].cat !== 'open')]);
+put($('#presets'), h`${PRESETS.map((p, i) => h`<button class="chip" data-i="${i}">${p[0]}</button>`)}`);
+$('#presets').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || S.playing) return; setChosen(PRESETS[+b.dataset.i][1]); tab('city', false); toast(PRESETS[+b.dataset.i][0]); });
+
+// ------------------------------------------------------------------ state changes
+function setChosen(ids) { const now = performance.now(); for (const L of CAND) { const was = S.chosen.has(L.id), will = ids.includes(L.id); if (will && !was) { L._prog = 0; L._t0 = now; } if (!will) L._prog = 0; } S.chosen = new Set(ids); recompute(); }
+export function toggle(id) {
+  if (S.playing) return; const L = M.lineById[id], ids = new Set(S.chosen), notes = [];
+  if (ids.has(id)) { const drop = x => { ids.delete(x); for (const o of CAND) if (ids.has(o.id) && o.requires === x) { notes.push(o.name); drop(o.id); } }; drop(id); if (notes.length) toast('Also removed ' + notes.join(', ') + '. It starts from this line.'); }
+  else { ids.add(id); let r = L.requires; while (r && !ids.has(r)) { ids.add(r); notes.push(M.lineById[r].name); r = M.lineById[r].requires; } if (notes.length) toast('Also added ' + notes.join(', ') + '. This line starts from it.'); }
+  setChosen([...ids]); if (ids.has(id)) select({ type: 'line', id }, false);
+}
+export function select(sel, fly = true, show = fly) {
+  S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations();
+  if (fly && sel.type === 'line') { const L = M.lineById[sel.id], b = new maplibregl.LngLatBounds(); L.path.forEach(p => b.extend([p[1], p[0]])); map.fitBounds(b, { duration: 900, maxZoom: 12.5, padding: 40 }); }
+}
+function recompute() {
+  S.sc = S.chosen.size ? M.scenario([...OPEN, ...S.chosen], S.world, S.ref) : S.ref; S.imp = M.impact(S.sc, S.ref);
+  renderCards(); renderBudget(); renderKpis(); renderCity(); renderDetail(); renderMissions(); renderWorld();
+  if (map) { drawLines(); drawStations(); drawCorridors(); drawLinks(); drawGrid(); buildScene(); }
+  drawSendState(); syncHash();   // the page address always holds the plan, so a copied link opens the same plan
+}
+// Set a whole plan at once (from a shared link or from "the people's plan"): the lines, and the world.
+// world = null keeps the world as it is. A world object replaces it (an empty object means today).
+export function setPlan(ids, world) {
+  const set = new Set(); for (const id of ids) { let L = M.lineById[id]; if (!L || L.cat === 'open') continue; set.add(id); while (L.requires && !set.has(L.requires)) { set.add(L.requires); L = M.lineById[L.requires]; } }
+  if (world) { const next = { ...WORLD0, ...world }; next.growth = growthOf(next.year, next.path); if (Object.keys(next).some(k => next[k] !== S.world[k])) { S.world = next; S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; computeMarginals(true); } }
+  setChosen([...set]);
+}
+export function setWorld(w) { S.world = { ...S.world, ...w }; if ('year' in w || 'path' in w) S.world.growth = growthOf(S.world.year, S.world.path);   // the year and the growth path set how much the city has grown
+  S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; computeMarginals(true); recompute(); }
+// room that the panels take from the map, so that the city stays in the free part of the screen
+function mapPad() { return innerWidth > 860 ? { left: 350, right: 364, top: 96, bottom: 50 } : { left: 0, right: 0, top: 160, bottom: document.body.classList.contains('min') ? 110 : Math.round(innerHeight * 0.42) + 110 }; }
+// On a phone one sheet at the bottom shows one of five panes (Lines, World, City, Selected, Missions). On a wide screen both panels show.
+function sheet(name) { document.body.dataset.sheet = name; document.querySelectorAll('#mtabs button').forEach(b => b.classList.toggle('on', b.dataset.sheet === name)); }
+function pane(name) { document.querySelectorAll('#ltabs button').forEach(x => x.classList.toggle('on', x.dataset.pane === name)); $('#pane-lines').hidden = name !== 'lines'; $('#pane-world').hidden = name !== 'world'; sheet(name); }
+document.querySelector('#ltabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pane(b.dataset.pane); });
+// show = false: change the tab of the right panel, but do not pull the phone sheet away from what the person is doing
+export function tab(name, show = true) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name)); for (const t of ['city', 'detail', 'missions']) $('#tab-' + t).hidden = t !== name; if (show) sheet(name); }
+// a tap on the open pane's own button folds the sheet away, to see more of the map; a tap on any button brings it back
+$('#mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.sheet, fold = b.classList.contains('on') && !document.body.classList.contains('min');
+  document.body.classList.toggle('min', fold); if (n === 'lines' || n === 'world') pane(n); else tab(n); if (map) map.easeTo({ padding: mapPad(), duration: 300 }); });
+sheet('lines');
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) tab(b.dataset.tab); });
+$('#layers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !map) return;
+  if (b.id === 'btn-tilt') { const p = map.getPitch() > 5; map.easeTo({ pitch: p ? 0 : 52, bearing: p ? 0 : -18, duration: 900 }); b.classList.toggle('on', !p); return; }
+  const k = b.dataset.layer; S.layers[k] = !S.layers[k]; if (k === 'people' && S.layers[k]) S.layers.jobs = false; if (k === 'jobs' && S.layers[k]) S.layers.people = false;
+  document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer]));
+  drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawLegend(); buildScene(); });
+
+export const isToday = () => Object.keys(WORLD0).every(k => S.world[k] === WORLD0[k]);
+// ------------------------------------------------------------------ top numbers
+const shown = {};
+function tween(el, key, to, f) { const from = shown[key] ?? to, t0 = performance.now(); shown[key] = to; if (from === to) { el.textContent = f(to); return; }
+  const step = t => { if (shown[key] !== to) return; const p = Math.min(1, (t - t0) / 600); el.textContent = f(from + (to - from) * ease(p)); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function renderKpis() {
+  const sc = S.sc, im = S.imp, any = S.chosen.size > 0;
+  const K = [
+    ['Journeys a day', 'j', sc.journeys, v => fmt.lakh(v), any ? `${fmt.sign(im.dJ)}${fmt.lakh(Math.abs(im.dJ))} from your lines` : isToday() ? (FITTED ? 'Model, fitted to real counts' : 'Model, not fitted to counts yet') : 'In the world you set', any ? 'good' : ''],
+    ['Network', 'km', sc.km, v => v.toFixed(0) + ' km', `${sc.hubs.length} stations`, ''],
+    ['Vehicle trips off the road', 'veh', im.vehTrips, v => fmt.lakh(v), any ? (S.world.longRun ? 'a day, long run' : 'a day, first years') : 'Add a line to see', ''],
+    ['Exhaust PM2.5', 'pm', -im.pmKg, v => (v < -0.5 ? '−' : '') + Math.abs(v).toFixed(0) + ' kg', any ? `a day · NOx −${fmt.n(im.noxKg)} kg` : 'a day', im.pmKg > 0 ? 'good' : ''],
+    ['Net CO₂', 'co2', im.netCo2, v => (v > 0.5 ? '+' : v < -0.5 ? '−' : '') + Math.abs(v).toFixed(0) + ' t', any ? (im.netCo2 > 0 ? 'more a day. See City tab.' : 'a day saved') : 'a day', im.netCo2 > 0 ? 'bad' : im.netCo2 < 0 ? 'good' : ''],
+    ['Cost per new rider', 'cpr', im.costPerRider || 0, v => v ? fmt.rider(v, 1) : '–', any ? `Total ${fmt.cr(im.cost)}` : 'Add a line to see', ''],
+  ];
+  if (!$('#kpis').children.length) put($('#kpis'), h`${K.map(k => h`<div class="kpi"><div class="k">${k[0]}</div><div class="v" id="kpi-${k[1]}"></div><div class="s" id="kpis-${k[1]}"></div></div>`)}`);
+  for (const k of K) { tween($('#kpi-' + k[1]), k[1], k[2], k[3]); const s = $('#kpis-' + k[1]); s.textContent = k[4]; s.className = 's ' + k[5]; }
+}
+let toastT; export function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+
+// ------------------------------------------------------------------ each line on its own (for the cards)
+// 30 or more model runs after each change of the world. A background worker does them, so the map keeps moving.
+// Without a worker (old browser, small phone, blocked script) the page does them itself in small steps.
+let margRun = 0, worker = null, workerOff = false;
+function gotMarginal(id, m) { S.marg[id] = m; updateCard(id); if (S.sel?.type === 'line' && S.sel.id === id) renderDetail(); }
+function marginalsDone() { renderCards(); if (map) drawLines(); renderMissions(); }
+function startWorker() {
+  if (worker || workerOff) return;
+  if (typeof Worker === 'undefined' || (navigator.deviceMemory && navigator.deviceMemory < 4) || new URLSearchParams(location.search).has('noworker')) { workerOff = true; return; }   // the worker holds a second copy of the model: not on a phone with little memory
+  try { worker = new Worker(new URL('./sim-worker.js', import.meta.url), { type: 'module' }); } catch (e) { workerOff = true; worker = null; return; }
+  const fail = () => { if (workerOff) return; workerOff = true; try { worker.terminate(); } catch (e) { /* already gone */ } worker = null; computeMarginals(); };   // go on without the worker
+  worker.onerror = fail; worker.onmessageerror = fail;
+  worker.onmessage = e => { const d = e.data || {}; if (d.type === 'error') fail(); else if (d.job !== margRun) return; else if (d.type === 'marginal') gotMarginal(d.id, d.m); else if (d.type === 'done') marginalsDone(); };
+  worker.postMessage({ type: 'init', city: CITY_ID, root: ROOT, gzip: GZ });
+}
+function computeMarginals(redo) {
+  const run = ++margRun; if (redo) S.marg = {};
+  const todo = CAND.filter(L => !S.marg[L.id]); startWorker();
+  if (worker) { worker.postMessage({ type: 'marginals', job: run, world: { ...S.world }, ids: todo.map(L => L.id) }); return; }
+  const cache = new Map(), step = () => { if (run !== margRun) return; const L = todo.shift(); if (!L) { marginalsDone(); return; } gotMarginal(L.id, marginalOf(M, OPEN, L, S.world, S.ref, cache)); setTimeout(step, 0); };
+  setTimeout(step, 30);
+}
+
+// ------------------------------------------------------------------ run the years
+const yearOf = L => +(String(L.target).match(/(?:19|20|21)\d\d/) || [0])[0];
+$('#btn-play').onclick = async () => {
+  if (S.playing || !map) return; const plan = [...S.chosen].map(id => M.lineById[id]); if (!plan.length) { toast('Switch on some lines first. Or pick a preset.'); return; }
+  const dated = plan.filter(yearOf).sort((a, b) => yearOf(a) - yearOf(b)); let y = Math.max(YEAR0 + 7, ...dated.map(yearOf));
+  const rest = plan.filter(l => !yearOf(l)).sort((a, b) => (S.marg[b.id]?.rpk || 0) - (S.marg[a.id]?.rpk || 0));
+  const order = dated.map(L => [yearOf(L), L]); for (const L of rest) { y += 1; order.push([y, L]); }
+  for (let pass = 0; pass < 3; pass++) for (const o of [...order]) if (o[1].requires) { const i = order.findIndex(x => x[1].id === o[1].requires), j = order.indexOf(o); if (i > j) { const yr = order[i][0]; const [it] = order.splice(i, 1); it[0] = Math.min(yr, o[0]); order.splice(j, 0, it); } }
+  S.playing = true; $('#btn-play').disabled = true; const yr = $('#year'); yr.hidden = false; yr.textContent = String(YEAR0); setChosen([]); tab('city', false); map.easeTo({ center: MAPV.center, zoom: (MAPV.zoom ?? 10.5) - 0.4, duration: 800 });
+  const wait = ms => new Promise(r => setTimeout(r, ms)); await wait(900); const ids = [];
+  for (const [yy, L] of order) { yr.textContent = yy; const before = S.sc.journeys; ids.push(L.id); setChosen([...ids]); toast(`${yy}: ${L.name} opens. +${fmt.lakh(S.sc.journeys - before)} journeys a day.`, 2300); await wait(2300); }
+  yr.hidden = true; S.playing = false; $('#btn-play').disabled = false; toast(`Done. ${fmt.lakh(S.sc.journeys)} journeys a day for ${fmt.cr(S.imp.cost)}. Your grade is in the City tab. Happy with it? Send your plan.`, 6000);
+};
+$('#btn-about').onclick = () => { renderAbout(); $('#about').hidden = false; };
+$('#about-x').onclick = () => $('#about').hidden = true;
+$('#about').addEventListener('click', e => { if (e.target.id === 'about') $('#about').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#about').hidden = true; });
+
+// ------------------------------------------------------------------ start
+S.sc = S.ref; S.imp = M.impact(S.sc, S.ref);
+renderCards(); renderBudget(); renderKpis(); renderCity(); renderDetail(); renderMissions(); renderWorld(); drawLegend(); initSubmit();
+initMap().then(async () => { fx = await createFx(map, M.lines, { mix: MIX }); if (DEBUG) window._fx = fx; addBuildings(); map.on('move', () => fx.draw(performance.now()));
+  const shared = readHash(); if (shared && (shared.ids.length || Object.keys(shared.world).length)) { const today = isToday(); setPlan(shared.ids, shared.world); if (today && isToday()) computeMarginals(); toast('This link holds a plan. Change it as you like.', 4000); } else { recompute(); computeMarginals(); }
+  // a plan link pasted into the address bar of the open page
+  addEventListener('hashchange', () => { if (S.playing || location.hash === planHash()) return; const sh = readHash() || { ids: [], world: {} }; setPlan(sh.ids, sh.world); toast('Plan loaded from the link.'); }); requestAnimationFrame(frame); $('#loading').classList.add('gone'); })
+  .catch(e => { $('#loading-msg').textContent = 'The map did not load: ' + e.message; console.error(e); });
+if (DEBUG) { window._S = S; window._M = M; }
