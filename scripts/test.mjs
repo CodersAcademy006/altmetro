@@ -90,5 +90,15 @@ ok(i1.cost === PLAN.reduce((s, id) => s + M.lineById[id].cost, 0), 'cost adds up
 { const all = M.scenario(M.lines.map(l => l.id), WORLD0, today); ok(!finite(all) && all.journeys > s1.journeys && all.share.metro < Math.max(0.5, 2.5 * today.share.metro), `everything built: finite and plausible (metro share ${(all.share.metro * 100).toFixed(1)}%)`); }
 const t1 = Date.now(); M.scenario(plan, WORLD0, today); const dt = Date.now() - t1; ok(dt < 2500, `a scenario with road feedback runs in ${dt} ms`);
 for (const L of CAND) { const req = []; let r = L.requires; while (r) { req.push(r); r = M.lineById[r].requires; } const b = req.length ? M.scenario([...OPEN, ...req], WORLD0, today) : today, sc = M.scenario([...OPEN, ...req, L.id], WORLD0, today); console.log(`  ${L.id.padEnd(14)} +${String(Math.round(sc.journeys - b.journeys)).padStart(7)} journeys  line ${String(Math.round(sc.lineStats[L.id].board)).padStart(7)}  per km ${String(Math.round((sc.journeys - b.journeys) / L.km)).padStart(5)}  per rider ${fmt.rider(L.cost * M.costUnit / Math.max(1, sc.journeys - b.journeys), 0).padStart(10)}  peak ${String(Math.round(sc.lineStats[L.id].phpdt)).padStart(5)}  hours saved ${String(Math.round(M.impact(sc, b).hoursSaved)).padStart(7)}  per crore ${(M.impact(sc, b).hoursSaved / L.cost).toFixed(1)}`); }
+// ---- the clock (time of day): only changes what the map shows
+if (city.day) { const { dayFactors, cityNow, timeText } = await import('../src/clock.js'), dy = city.day, ff = PAR.freeFlowKmh / PAR.peakKmh;
+  const night = dayFactors(dy, 150, false, ff), am = dayFactors(dy, 9 * 60 + 30, false, ff), noon = dayFactors(dy, 14 * 60, false, ff), we = dayFactors(dy, 9 * 60 + 30, true, ff);
+  ok(night.trains === 0 && !night.open && night.road < 0.3 && night.speed > 1.5, 'clock: no trains at 2:30 am, quiet fast roads');
+  ok(am.trains === 1 && am.metro > 0.9 && am.speed < 1.15, 'clock: 9:30 am is a peak hour');
+  ok(noon.trains < 1 && noon.trains > 0 && noon.metro < am.metro, 'clock: fewer trains and riders at 2 pm');
+  ok(we.metro < am.metro && we.road < am.road, 'clock: a weekend morning is quieter than a weekday morning');
+  ok(Math.abs(dy.metro.reduce((s, v) => s + v, 0) - 100) < 2, 'clock: hourly metro shares add up to about 100%');
+  const n = cityNow('Asia/Kolkata', new Date('2026-12-01T12:31:00Z')); ok(n.min === 18 * 60 + 1 && n.dow === 2 && n.date === 'Tue 1 Dec', `clock: Bengaluru time from UTC (${JSON.stringify(n)})`);
+  ok(timeText(0) === '12:00 am' && timeText(13 * 60 + 5) === '1:05 pm', 'clock: time text'); }
 console.log(`${pass} passed, ${fail} failed. today: ${Math.round(today.journeys)} journeys in ${tToday} ms; official plan first years +${Math.round(i1.dJ)}, long run +${Math.round(i2.dJ)}; fare elasticity ${(eFare / 0.2).toFixed(2)}, frequency elasticity ${(eFreq / 0.25).toFixed(2)}`);
 process.exit(fail ? 1 : 0);

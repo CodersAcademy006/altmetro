@@ -47,9 +47,12 @@ export async function createFx(map, lines, opt = {}) {
   map.on('resize', resize); resize();
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;   // people who ask for less motion get a still picture
   let services = [], roads = [], crowds = [], show = { trains: true, traffic: true, people: true }, last = 0, tSim = 0, stats = { trains: 0, vehicles: 0, people: 0 };
+  // the hour of the day (clock.js): shares of the peak hour. Without a clock the map shows the peak hour.
+  let day = { road: 1, speed: 1, metro: 1, trains: 1 };
+  const fleet = sv => { sv.n = day.trains > 0 ? trainsNeeded({ ...sv, headway: sv.headway / day.trains }) : 0; };
 
   function setScene(sc) {
-    services = sc.services.map(s => { const tt = timetable(s.st, s.len, s.kmh), sv = { ...s, tt }; sv.n = trainsNeeded(sv); sv.sp = (s.kind === 'sub' ? SP.sub : SP.metro)[s.color]; return sv; });
+    services = sc.services.map(s => { const tt = timetable(s.st, s.len, s.kmh), sv = { ...s, tt }; fleet(sv); sv.sp = (s.kind === 'sub' ? SP.sub : SP.metro)[s.color]; return sv; });
     // roads keep their running distance when the scene changes, so vehicles do not jump when a slider moves
     const old = new Map(roads.map(r => [r.id, r.run]));
     roads = sc.roads.map((r, i) => { const nMax = Math.round(r.len * r.perKm), rank = new Float32Array(nMax), kind = new Uint8Array(nMax), fast = new Float32Array(nMax), off = new Float32Array(nMax);
@@ -86,11 +89,11 @@ export async function createFx(map, lines, opt = {}) {
 
     // ---- road vehicles. Each road has a fixed set of vehicles; the share shown grows with zoom, so the picture is never a solid mass.
     if (show.traffic && z > 9.2) {
-      const frac = Math.max(0.045, Math.min(1, Math.pow(2, z - 15.4))), car = byZoom(z, CAR), lane = byZoom(z, LANE);
+      const frac = Math.max(0.045, Math.min(1, Math.pow(2, z - 15.4))), dens = Math.max(0.01, Math.min(3, day.road / day.speed)), car = byZoom(z, CAR), lane = byZoom(z, LANE);
       for (const r of roads) {
-        if (!still) r.run += dt * r.kmh / 60 * TIME_LAPSE / 60;   // km moved by an average vehicle
+        if (!still) r.run += dt * r.kmh * day.speed / 60 * TIME_LAPSE / 60;   // km moved by an average vehicle
         for (let k = 0; k < r.nMax; k++) {
-          const rank = r.rank[k]; if (rank >= frac) continue;
+          const rank = r.rank[k] / dens; if (rank >= frac) continue;
           const dir = k & 1 ? 1 : -1, kind = r.kind[k]; let sp, rel, vf;
           if (kind === 0) { sp = SP.scooters[(k >> 1) % SP.scooters.length]; rel = 0.62; vf = 1.12; } else if (kind === 1) { sp = SP.cars[(k >> 1) % SP.cars.length]; rel = 1; vf = 1; } else if (kind === 2) { sp = SP.auto; rel = 0.78; vf = 0.9; } else { sp = SP.buses[(k >> 1) % SP.buses.length]; rel = 1.55; vf = 0.72; }
           let d = (r.off[k] + dir * r.run * r.fast[k] * vf) % r.len; if (d < 0) d += r.len;
@@ -107,7 +110,7 @@ export async function createFx(map, lines, opt = {}) {
       const frac = Math.max(0.12, Math.min(1, Math.pow(2, z - 14))), fadeZ = Math.min(1, (z - 11.2) / 0.5), hgt = byZoom(z, MAN), len = hgt * 12 / 23, step = Math.floor(tSim * 3.2);
       for (let ci = 0; ci < crowds.length; ci++) { const c = crowds[ci]; if (!inView(c.lng, c.lat)) continue; const cosl = Math.cos(c.lat * rad);
         for (let k = 0; k < c.n; k++) {
-          const rank = rnd(c.id * 131 + k, 17); if (rank >= frac) continue;
+          const rank = rnd(c.id * 131 + k, 17); if (rank >= frac || rnd(c.id * 131 + k, 31) >= day.metro) continue;
           const ang = rnd(c.id * 131 + k, 19) * 6.2832, r0 = 0.18 + 0.45 * rnd(c.id * 131 + k, 23), inbound = k & 1, u = (tSim * (4.3 / 60) / r0 + rnd(c.id * 131 + k, 29)) % 1, rr = inbound ? r0 * (1 - u) : r0 * u;
           const lat = c.lat + rr * Math.cos(ang) / 110.57, lng = c.lng + rr * Math.sin(ang) / (111.32 * cosl), pt = map.project([lng, lat]);
           const dLng = Math.sin(ang) * (inbound ? -1 : 1), dLat = Math.cos(ang) * (inbound ? -1 : 1), pose = (step + k) & 1;
@@ -134,5 +137,6 @@ export async function createFx(map, lines, opt = {}) {
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   }
-  return { SP, setScene, setShow: s => { show = s; }, draw, canvas: cv, stats: () => ({ ...stats, tSim, services: services.map(s => ({ id: s.id, n: s.n, headway: s.headway, len: s.len })) }) };
+  return { SP, setScene, setShow: s => { show = s; },
+    setDay: d => { const t = day.trains; day = { road: d.road, speed: d.speed, metro: d.metro, trains: d.trains }; if (t !== day.trains) services.forEach(fleet); }, draw, canvas: cv, stats: () => ({ ...stats, tSim, services: services.map(s => ({ id: s.id, n: s.n, headway: s.headway, len: s.len })) }) };
 }

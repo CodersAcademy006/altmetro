@@ -48,12 +48,13 @@ Only `format`, `map.center` and the keys of `par` that differ from the defaults 
 | `calibration` | When and how the counts were taken: `lines` (counted lines), `headway` (train gaps then), `world` (for example `{ "fare": 0.95 }` if fares were lower then), `tripKmRadius`, `privateShare`, `fareHike` (`factor`, `response`, `label`, `real`), `periodLabel`, `tripSource` |
 | `groups` | Groups of line cards: [[key, title], …]. A line's `cat` names its group |
 | `presets` | Ready-made plans: [[name, [line ids]], …]. `"*"` means all lines |
-| `budget` | `options` [[amount, label], …] and `start`. 0 = no limit |
+| `budget` | `options` [[amount, label], …] and `start`. 0 = no limit. Optional `basis`: the name of a preset; the site says the start budget is about the cost of that plan |
 | `rating`, `grade` | Money limits for "Strong / Weak" lines and for the plan grade: `strongCost`, `weakCost`, `valueCost` (cost for each new rider) |
 | `world` | `parking`: `max` and `step` of the parking charge slider, in the city's money |
 | `missions` | See below |
 | `shortNames`, `roadShort` | Short names for long station names; pairs to shorten road names |
 | `traffic` | `mix`: shares of the vehicle models on the roads (`scooter`, `car`, `auto`, `bus`). `busiest`: vehicles a day of the widest road |
+| `day` | Optional. The clock: `tz` (time zone, for example `Asia/Kolkata`), `metro` (24 numbers: share of a weekday's metro riders in each hour, 0 = no trains), `road` (24 numbers: road traffic in each hour, the peak hour = 1), `weekend` (`metro`, `road`: weekend day against a weekday), `notes`. It changes only the map: trains, vehicles and people. Without it there is no clock and the map shows the peak hour |
 | `areas` | Words for the answer "Where do you live?" (keys: `central`, `north`, `south`, `east`, `west`, `outside`, `not-here`) |
 | `text` | Short texts of the city: notes under World sliders (`year`, `fare`, `subFreq`, `subDprFare`, `path`), `cityFooter`, `forecastNote`, `countNote`, `gridNote`, `gridToday`, `climateNote`, `modes` |
 | `about` | The city part of "Data and model": `real` and `estimated` ([[title, text], …]), `limits`, `fitRows`, `settingSources`, `references`, `sources` ([[data, source, link], …]), `footer`, `links` |

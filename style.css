@@ -253,3 +253,21 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 #tour h3{font-size:17px;margin:4px 0 6px}#tour p{color:#c3ccda;font-size:13.5px}
 #tour .tour-acts{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}#tour .tour-acts span{display:flex;gap:8px}
 @media (prefers-reduced-motion:reduce){#tour .tour-hole,#tour .tour-card{transition:none}}
+/* the clock: time of day in the city, and Run the day */
+#clock{position:absolute;top:var(--pt);right:var(--pr);z-index:4;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:flex-start;max-width:280px}
+#clock>button{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+#clock>button:hover{color:var(--ink)}#clock b{color:var(--ink);font-weight:600}
+.clk-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mute);margin-right:6px;vertical-align:middle}
+#clock.live .clk-dot{background:#3ecf6e;box-shadow:0 0 6px #3ecf6e}#clock.night .clk-t b{color:#9fb3ff}
+.clk-run[aria-pressed="true"]{color:#141414!important;background:#f2c029!important;border-color:transparent!important}
+#clk-pop{flex-basis:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;backdrop-filter:blur(14px);font-size:12px;color:var(--dim)}
+.clk-lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
+#clk-r{width:100%}
+.clk-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.clk-row .seg{display:flex;gap:2px;background:rgba(255,255,255,.05);border-radius:8px;padding:2px}
+.clk-row .seg button{padding:4px 8px;border-radius:6px;font-size:12px;color:var(--dim)}.clk-row .seg button.on{background:rgba(255,255,255,.14);color:var(--ink)}
+.clk-row .btn{padding:4px 10px;font-size:12px}
+.clk-s{margin:0;line-height:1.4}
+body.zen #clock{right:12px;top:12px}
+@media (max-width:860px){#clock{top:calc(var(--pt) + 4px);right:8px}}
+#budget .budget-why{margin:4px 0 0;font-size:11px;color:var(--mute);line-height:1.35}

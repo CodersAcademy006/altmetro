@@ -42,7 +42,7 @@
   "numbers": "indian",
   "currency": "₹",
   "costUnit": "cr",
-  "costUnitValue": 10000000.0
+  "costUnitValue": 10000000
  },
  "baseYear": 2026,
  "par": {
@@ -335,7 +335,8 @@
     "No limit"
    ]
   ],
-  "start": 100000
+  "start": 100000,
+  "basis": "Official plan"
  },
  "rating": {
   "strongRpk": 0.4,
@@ -816,5 +817,65 @@
   "period": "2026",
   "plannedFleet": 10000,
   "plannedYear": 2028
+ },
+ "day": {
+  "tz": "Asia/Kolkata",
+  "metro": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.7,
+   1.7,
+   4.8,
+   9.2,
+   10.5,
+   7,
+   4.6,
+   4.1,
+   4.3,
+   4.3,
+   4.8,
+   6.6,
+   8.6,
+   10.4,
+   8.3,
+   5.1,
+   3,
+   1.6,
+   0
+  ],
+  "road": [
+   0.15,
+   0.1,
+   0.08,
+   0.08,
+   0.12,
+   0.25,
+   0.45,
+   0.7,
+   0.92,
+   1,
+   0.93,
+   0.8,
+   0.75,
+   0.75,
+   0.76,
+   0.8,
+   0.88,
+   0.97,
+   1,
+   0.95,
+   0.8,
+   0.6,
+   0.42,
+   0.25
+  ],
+  "weekend": {
+   "metro": 0.775,
+   "road": 0.8
+  },
+  "notes": "metro: share of a weekday's boardings in each hour, BMRCL hourly counts (research). weekend.metro: weekend / weekday boardings, 600,684 / 774,652. road: traffic in each hour as a share of the peak hour, an assumed two-peak shape (no hourly city count found yet). weekend.road: assumed."
  }
 }

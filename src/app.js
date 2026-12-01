@@ -3,6 +3,7 @@ import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PA
 import { h, put, $, esc } from './dom.js';
 import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld } from './panels.js';
 import { createFx } from './fx.js';
+import { createClock, timeText } from './clock.js';
 import { SPRITE_KEY as ART, iconUrl } from './sprites.js';
 import { initSubmit, drawSendState, syncHash, readHash, planHash } from './submit.js';
 import { marginalOf } from './marginal.js';
@@ -150,7 +151,7 @@ function drawLegend() {
       ${row(h`${ico(ART.person('#ef6f6c', '#c98f62', 0), 7)}${ico(ART.person('#4f8fe8', '#a9714a', 1), 7)}${ico(ART.person('#f2c029', '#e0b08a', 0), 7)}`, 'Riders on foot. More riders, more figures. Zoom in.')}`}
     ${L.trains && row(h`${ico(ART.metroCoach('#b04ad8', false), 20)}${ico(ART.metroCoach('#b04ad8', true), 20)}`, 'One model = one train. Shorter gaps, more trains.')}
     ${L.traffic && h`${row(h`<span class="ramp" style="background:linear-gradient(90deg,#b8473f,#c9832e,#c9c13a,#39d98a)"></span>`, 'Road: red = no relief, green = 15% fewer vehicles.')}
-      ${row(h`${MIX.scooter > 0 ? ico(ART.scooter('#d9534f', '#1b2027'), 11) : ''}${MIX.car > 0 ? ico(ART.car('#eef1f5'), 15) : ''}${MIX.auto > 0 ? ico(ART.auto(), 12) : ''}`, 'Vehicles follow the traffic and speed of each road.')}`}
+      ${row(h`${MIX.scooter > 0 ? ico(ART.scooter('#d9534f', '#1b2027'), 11) : ''}${MIX.car > 0 ? ico(ART.car('#eef1f5'), 15) : ''}${MIX.auto > 0 ? ico(ART.auto(), 12) : ''}`, 'Vehicles follow the traffic and speed of each road: a normal day worked out from counts, not live traffic.')}`}
     ${L.crowd && row(h`<span class="ramp" style="background:linear-gradient(90deg,#3b82f6,#39d98a,#ffc857,#ff5a4d)"></span>`, 'Peak load: blue = empty, red = over capacity.')}
     ${L.people && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, `People per cell (${VIEW.cellLabel}) in ${S.world.year}.`)}${row(h`${ico(ART.house(), 12)}${ico(ART.block(), 11)}${ico(ART.tower(), 10)}`, 'Low, medium, high density.')}`}
     ${L.jobs && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, 'Jobs per cell. An estimate, not a count.')}${row(h`${ico(ART.shop(), 14)}${ico(ART.office(), 10)}`, 'Some jobs, many jobs.')}`}
@@ -228,9 +229,11 @@ function renderCards() {
 function updateCard(id) { const el = document.querySelector(`#cards .card[data-id="${id}"]`), L = M.lineById[id]; if (el && L) put(el, cardInner(L, S.marg[id], S.chosen.has(id))); }
 $('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id;
   if (e.target.closest('.sw-toggle') && !c.classList.contains('fixed')) toggle(id); else select({ type: 'line', id }); });
+// where the starting budget comes from: the cost of one of the ready-made plans (city.json budget.basis)
+const BASIS = (() => { const b = CITY.budget, p = b && b.basis && (CITY.presets || []).find(x => x[0] === b.basis); if (!p || !b.start) return null; const ids = p[1] === '*' ? CAND.map(l => l.id) : p[1]; return { name: p[0], cost: ids.reduce((t, id) => t + ((M.lineById[id] && M.lineById[id].cat !== 'open' && M.lineById[id].cost) || 0), 0) }; })();
 function renderBudget() {
   const spent = S.imp.cost, cap = S.budget, over = cap && spent > cap;
-  put($('#budget'), h`<div class="budget-row"><span>Spent <b class="num" style="color:var(--ink)">${fmt.cr(spent)}</b>${cap ? ' of ' + fmt.cr(cap) : ''}</span><select id="budget-sel" aria-label="Budget">${((CITY.budget && CITY.budget.options) || [[0, 'No limit']]).map(([v, t]) => v === cap ? h`<option value="${v}" selected>${t}</option>` : h`<option value="${v}">${t}</option>`)}</select></div><div class="bar${over ? ' over' : ''}"><i style="width:${cap ? Math.min(100, spent / cap * 100) : 0}%"></i></div>${over && h`<span style="color:var(--bad)">Over budget. Switch a line off.</span>`}`);
+  put($('#budget'), h`<div class="budget-row"><span>Spent <b class="num" style="color:var(--ink)">${fmt.cr(spent)}</b>${cap ? ' of ' + fmt.cr(cap) : ''}</span><select id="budget-sel" aria-label="Budget">${((CITY.budget && CITY.budget.options) || [[0, 'No limit']]).map(([v, t]) => v === cap ? h`<option value="${v}" selected>${t}</option>` : h`<option value="${v}">${t}</option>`)}</select></div><div class="bar${over ? ' over' : ''}"><i style="width:${cap ? Math.min(100, spent / cap * 100) : 0}%"></i></div>${over && h`<span style="color:var(--bad)">Over budget. Switch a line off.</span>`}${BASIS ? h`<p class="budget-why">One budget for metro and suburban rail. ${fmt.cr(CITY.budget.start)} is about the cost of the ${BASIS.name.toLowerCase()} (${fmt.cr(BASIS.cost)}).</p>` : ''}`);
   $('#budget-sel').onchange = e => { S.budget = +e.target.value; renderBudget(); renderMissions(); };
 }
 // ready-made plans: [name, [line ids]], or [name, '*'] for all lines
@@ -306,20 +309,23 @@ $('#layers').addEventListener('click', e => { const b = e.target.closest('button
   document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer]));
   drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawWorks(map); drawLegend(); buildScene(); });
 
+// The same world with no metro at all. One extra model run, kept until the world changes.
+let noMetroFor = null, noMetroImp = null;
+function noMetro() { if (noMetroFor !== S.ref) { noMetroFor = S.ref; noMetroImp = OPEN.length ? M.impact(S.ref, M.scenario([], S.world, S.ref)) : null; } return noMetroImp; }
 export const isToday = () => Object.keys(WORLD0).every(k => S.world[k] === WORLD0[k]);
 // ------------------------------------------------------------------ top numbers
 const shown = {};
 function tween(el, key, to, f) { const from = shown[key] ?? to, t0 = performance.now(); shown[key] = to; if (from === to) { el.textContent = f(to); return; }
   const step = t => { if (shown[key] !== to) return; const p = Math.min(1, (t - t0) / 600); el.textContent = f(from + (to - from) * ease(p)); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function renderKpis() {
-  const sc = S.sc, im = S.imp, any = S.chosen.size > 0;
+  const sc = S.sc, any = S.chosen.size > 0, base = any ? null : noMetro(), im = base || S.imp;   // no lines picked: what the open network already does, against a city with no metro
   const K = [
     ['Journeys a day', 'j', sc.journeys, v => fmt.lakh(v), any ? `${fmt.sign(im.dJ)}${fmt.lakh(Math.abs(im.dJ))} from your lines` : isToday() ? (FITTED ? 'Model, fitted to real counts' : 'Model, not fitted to counts yet') : 'In the world you set', any ? 'good' : ''],
     ['Network', 'km', sc.km, v => v.toFixed(0) + ' km', `${sc.hubs.length} stations`, ''],
-    ['Vehicle trips off the road', 'veh', im.vehTrips, v => fmt.lakh(v), any ? (S.world.longRun ? 'a day, long run' : 'a day, first years') : 'Add a line to see', ''],
-    ['Exhaust PM2.5', 'pm', -im.pmKg, v => (v < -0.5 ? '−' : '') + Math.abs(v).toFixed(0) + ' kg', any ? `a day · NOx −${fmt.n(im.noxKg)} kg` : 'a day', im.pmKg > 0 ? 'good' : ''],
-    ['Net CO₂', 'co2', im.netCo2, v => (v > 0.5 ? '+' : v < -0.5 ? '−' : '') + Math.abs(v).toFixed(0) + ' t', any ? (im.netCo2 > 0 ? 'more a day. See City tab.' : 'a day saved') : 'a day', im.netCo2 > 0 ? 'bad' : im.netCo2 < 0 ? 'good' : ''],
-    ['Cost per new rider', 'cpr', im.costPerRider || 0, v => v ? fmt.rider(v, 1) : '–', any ? `Total ${fmt.cr(im.cost)}` : 'Add a line to see', ''],
+    ['Vehicle trips off the road', 'veh', im.vehTrips, v => fmt.lakh(v), any ? (S.world.longRun ? 'a day, long run' : 'a day, first years') : "a day, by today's metro", ''],
+    ['Exhaust PM2.5', 'pm', -im.pmKg, v => (v < -0.5 ? '−' : '') + Math.abs(v).toFixed(0) + ' kg', `a day · NOx −${fmt.n(im.noxKg)} kg`, im.pmKg > 0 ? 'good' : ''],
+    ['Net CO₂', 'co2', im.netCo2, v => (v > 0.5 ? '+' : v < -0.5 ? '−' : '') + Math.abs(v).toFixed(0) + ' t', im.netCo2 > 0 ? 'more a day. See City tab.' : im.netCo2 < 0 ? 'a day saved' : 'a day', im.netCo2 > 0 ? 'bad' : im.netCo2 < 0 ? 'good' : ''],
+    ['Cost per new rider', 'cpr', any ? im.costPerRider || 0 : 0, v => v ? fmt.rider(v, 1) : '–', any ? `Total ${fmt.cr(im.cost)}` : 'Already built. Add a line', ''],
   ];
   if (!$('#kpis').children.length) put($('#kpis'), h`${K.map(k => h`<div class="kpi"><div class="k">${k[0]}</div><div class="v" id="kpi-${k[1]}"></div><div class="s" id="kpis-${k[1]}"></div></div>`)}`);
   for (const k of K) { tween($('#kpi-' + k[1]), k[1], k[2], k[3]); const s = $('#kpis-' + k[1]); s.textContent = k[4]; s.className = 's ' + k[5]; }
@@ -371,6 +377,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $('#about').hidden = 
 const KEYS = [['Panels'], ['H', 'Hide or show all panels (map only)'], ['T', 'Hide or show the numbers at the top'], ['[', 'Hide or show the left panel'], [']', 'Hide or show the right panel'],
   ['Go to'], ['L', 'Lines'], ['W', 'World'], ['C', 'City'], ['S', 'Selected'], ['M', 'Missions'], ['D', 'Data and model'],
   ['Map'], ['1 to 6', 'Riders, road traffic, trains, people, jobs, crowding'], ['7', '3D tilt'], ['8', 'Road works (flyovers and underpasses being built)'], ['R', 'Back to the whole city'], ['+ −', 'Zoom (click the map first)'],
+  ['Time of day'], ['K', 'Open the clock'], ['N', 'Run the day (one day in about a minute)'],
   ['Plan'], ['P', 'Run the years'], ['Esc', 'Close a window'], ['?', 'This list']];
 function openKeys() { put($('#dlg-body'), h`<h2>Keyboard shortcuts</h2><div class="keys">${KEYS.map(k => k.length === 1 ? h`<h4>${k[0]}</h4>` : h`<span><kbd>${k[0]}</kbd></span><span>${k[1]}</span>`)}</div><div class="acts"><button class="btn" id="keys-tour">Take the tour</button></div>`); $('#dlg').hidden = false; $('#dlg-x').focus({ preventScroll: true }); $('#keys-tour').onclick = () => { $('#dlg').hidden = true; startTour(); }; }
 $('#btn-keys').onclick = openKeys;
@@ -391,16 +398,42 @@ addEventListener('keydown', e => {
   if (lk === 'c' || lk === 's' || lk === 'm') return go(() => { tab({ c: 'city', s: 'detail', m: 'missions' }[lk]); document.body.classList.remove('min'); setView({ right: true, zen: false }); });
   if (lk === 'd') return go(() => $('#btn-about').click());
   if (lk === 'p') return go(() => $('#btn-play').click());
+  if (clock && lk === 'n') return go(() => clock.run());
+  if (clock && lk === 'k') return go(() => $('#clk-t').click());
   if (lk === 'r') return go(() => { if (map) map.easeTo({ center: MAPV.center, zoom: MAPV.zoom ?? 10.5, pitch: 0, bearing: 0, duration: 800 }); $('#btn-tilt').classList.remove('on'); });
   if (k >= '1' && k <= '6') return go(() => document.querySelector(`#layers [data-layer="${LAYER_KEYS[+k - 1]}"]`).click());
   if (k === '7') return go(() => $('#btn-tilt').click());
   if (k === '8') return go(() => document.querySelector('#layers [data-layer="works"]').click());
 });
 
+// ------------------------------------------------------------------ the clock
+// It opens on the date and time now in the city. Trains, road vehicles and walking people on the map follow the hour.
+// The numbers in the top bar stay "a day": the model works with whole days.
+let clock = null;
+function startClock() {
+  const day = CITY.day; if (!day || !fx) return;
+  const box = $('#clock'), pop = $('#clk-pop'), r = $('#clk-r'); let wasRunning = null;
+  clock = createClock(day, c => {
+    fx.setDay(c.f);
+    $('#clk-d').textContent = c.live ? c.date + ' ·' : (c.weekend ? 'Weekend' : 'Weekday') + ' ·'; $('#clk-h').textContent = timeText(c.min);
+    box.classList.toggle('live', c.live); box.classList.toggle('night', !c.f.open); if (wasRunning !== c.running) { wasRunning = c.running; put($('#clk-run'), c.running ? h`❚❚<span class="lg-only"> Pause</span>` : h`▶<span class="lg-only"> Run the day</span>`); $('#clk-run').setAttribute('aria-pressed', String(c.running)); }
+    if (document.activeElement !== r) r.value = String(Math.round(c.min / 15) * 15 % 1440);
+    document.querySelectorAll('#clk-pop [data-dow]').forEach(b => b.classList.toggle('on', (b.dataset.dow === '0') === c.weekend));
+    const riders = S.sc.journeys * c.f.share * (c.weekend ? day.weekend.metro : 1);
+    $('#clk-s').textContent = c.f.open ? `This hour: about ${fmt.lakh(riders)} metro journeys. Road traffic at ${Math.round(c.f.road * 100)}% of the peak hour. ${c.f.trains < 1 ? 'Fewer trains than in the peak.' : 'Trains as often as in the peak.'}` : 'No metro trains now. They run from about 5 am to 11 pm. Roads are quiet.';
+  }, { freeOverPeak: PAR.freeFlowKmh / PAR.peakKmh });
+  box.hidden = false;
+  $('#clk-t').onclick = () => { const open = pop.hidden; pop.hidden = !open; $('#clk-t').setAttribute('aria-expanded', String(open)); };
+  $('#clk-run').onclick = () => clock.run();
+  r.oninput = () => clock.set(+r.value);
+  document.querySelectorAll('#clk-pop [data-dow]').forEach(b => { b.onclick = () => clock.set(clock.state().min, +b.dataset.dow); });
+  $('#clk-now').onclick = () => clock.live();
+}
+
 // ------------------------------------------------------------------ start
 S.sc = S.ref; S.imp = M.impact(S.sc, S.ref);
 renderCards(); renderBudget(); renderKpis(); renderCity(); renderDetail(); renderMissions(); renderWorld(); drawLegend(); initSubmit();
-initMap().then(async () => { fx = await createFx(map, M.lines, { mix: MIX }); if (DEBUG) window._fx = fx; addBuildings(); map.on('move', () => fx.draw(performance.now()));
+initMap().then(async () => { fx = await createFx(map, M.lines, { mix: MIX }); if (DEBUG) window._fx = fx; addBuildings(); map.on('move', () => fx.draw(performance.now())); startClock();
   const shared = readHash(); if (shared && (shared.ids.length || Object.keys(shared.world).length)) { const today = isToday(); setPlan(shared.ids, shared.world); if (today && isToday()) computeMarginals(); toast('This link holds a plan. Change it as you like.', 4000); } else { recompute(); computeMarginals(); }
   // a plan link pasted into the address bar of the open page
   addEventListener('hashchange', () => { if (S.playing || location.hash === planHash()) return; const sh = readHash() || { ids: [], world: {} }; setPlan(sh.ids, sh.world); toast('Plan loaded from the link.'); }); requestAnimationFrame(frame); $('#loading').classList.add('gone'); registerWebMcp(); maybeStartTour(); addPortals(map, ids => { setPlan(ids, null); tab('city', false); toast('The same money, spent on rail.', 3500); }); })

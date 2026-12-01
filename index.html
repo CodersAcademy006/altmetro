@@ -93,6 +93,16 @@
 <div id="legend"></div>
 <div id="toast"></div>
 <div id="year" hidden></div>
+<div id="clock" hidden>
+  <button id="clk-t" class="clk-t" aria-expanded="false" aria-controls="clk-pop" title="Time of day in the city (K)"><span class="clk-dot" aria-hidden="true"></span><span id="clk-d"></span> <b id="clk-h"></b></button>
+  <button id="clk-run" class="clk-run" title="Run the day: one day in about a minute (N)">▶<span class="lg-only"> Run the day</span></button>
+  <div id="clk-pop" hidden>
+    <label class="clk-lbl" for="clk-r">Time of day</label>
+    <input id="clk-r" type="range" min="0" max="1425" step="15">
+    <div class="clk-row"><div class="seg" role="group" aria-label="Kind of day"><button data-dow="1">Weekday</button><button data-dow="0">Weekend</button></div><button id="clk-now" class="btn">Now</button></div>
+    <p id="clk-s" class="clk-s"></p>
+  </div>
+</div>
 
 <div id="about" class="modal" hidden>
   <div class="modal-box">
