@@ -258,19 +258,39 @@ export function setPlan(ids, world) {
 export function setWorld(w) { S.world = { ...S.world, ...w }; if ('year' in w || 'path' in w) S.world.growth = growthOf(S.world.year, S.world.path);   // the year and the growth path set how much the city has grown
   S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; computeMarginals(true); recompute(); }
 // room that the panels take from the map, so that the city stays in the free part of the screen
-function mapPad() { return innerWidth > 860 ? { left: 350, right: 364, top: 96, bottom: 50 } : { left: 0, right: 0, top: 160, bottom: document.body.classList.contains('min') ? 110 : Math.round(innerHeight * 0.42) + 110 }; }
+const wide = () => innerWidth > 860;
+function mapPad() { const top = V.zen ? 0 : $('#top').offsetHeight + 12;
+  if (wide()) return { left: V.zen || !V.left ? 0 : 350, right: V.zen || !V.right ? 0 : 364, top, bottom: V.zen ? 0 : 50 };
+  return { left: 0, right: 0, top, bottom: V.zen ? 0 : document.body.classList.contains('min') ? 110 : Math.round(innerHeight * 0.42) + 110 }; }
+// ------------------------------------------------------------------ hide and show the panels
+// V.top: the numbers at the top. V.left, V.right: the side panels (wide screens). V.zen: all panels hidden, map only.
+// The choice is kept in this browser. On a medium screen the right panel starts hidden, so the map has room.
+const VKEY = 'metroluru.view', V = (() => { try { const v = JSON.parse(localStorage.getItem(VKEY)); if (v && typeof v === 'object') return { top: v.top !== false, left: v.left !== false, right: v.right !== false, zen: false }; } catch (e) { /* none kept */ }
+  return { top: true, left: true, right: !(innerWidth > 860 && innerWidth <= 1180), zen: false }; })();
+function applyView() { const b = document.body.classList; b.toggle('no-top', !V.top); b.toggle('no-left', !V.left); b.toggle('no-right', !V.right); b.toggle('zen', V.zen);
+  const t = $('#btn-top'); t.textContent = V.top ? '▴' : '▾'; t.title = V.top ? 'Hide the numbers (T)' : 'Show the numbers (T)'; t.setAttribute('aria-expanded', String(V.top));
+  document.body.style.setProperty('--pt', ($('#top').offsetHeight + 24) + 'px'); }
+export function setView(ch) { Object.assign(V, ch); applyView(); try { localStorage.setItem(VKEY, JSON.stringify({ top: V.top, left: V.left, right: V.right })); } catch (e) { /* private mode */ }
+  if (map) { map.resize(); map.easeTo({ padding: mapPad(), duration: 300 }); } }
+if (innerHeight < 900 || innerWidth <= 1180) S.legendOpen = false;   // the map key starts folded where room is short
+applyView(); new ResizeObserver(() => { applyView(); if (map) map.setPadding(mapPad()); }).observe($('#top'));
+$('#btn-top').onclick = () => setView({ top: !V.top });
+$('#open-left').onclick = () => setView({ left: true }); $('#open-right').onclick = () => setView({ right: true }); $('#btn-panels').onclick = () => setView({ zen: false });
+document.querySelectorAll('.tabs .fold').forEach(b => { b.onclick = () => setView({ [b.dataset.fold]: false }); });
 // On a phone one sheet at the bottom shows one of five panes (Lines, World, City, Selected, Missions). On a wide screen both panels show.
 function sheet(name) { document.body.dataset.sheet = name; document.querySelectorAll('#mtabs button').forEach(b => b.classList.toggle('on', b.dataset.sheet === name)); }
-function pane(name) { document.querySelectorAll('#ltabs button').forEach(x => x.classList.toggle('on', x.dataset.pane === name)); $('#pane-lines').hidden = name !== 'lines'; $('#pane-world').hidden = name !== 'world'; sheet(name); }
-document.querySelector('#ltabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pane(b.dataset.pane); });
+function pane(name) { document.querySelectorAll('#ltabs button[data-pane]').forEach(x => x.classList.toggle('on', x.dataset.pane === name)); $('#pane-lines').hidden = name !== 'lines'; $('#pane-world').hidden = name !== 'world'; sheet(name); }
+document.querySelector('#ltabs').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) pane(b.dataset.pane); });
 // show = false: change the tab of the right panel, but do not pull the phone sheet away from what the person is doing
-export function tab(name, show = true) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name)); for (const t of ['city', 'detail', 'missions']) $('#tab-' + t).hidden = t !== name; if (show) sheet(name); }
+export function tab(name, show = true) { document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name)); for (const t of ['city', 'detail', 'missions']) $('#tab-' + t).hidden = t !== name;
+  if (show) { sheet(name); if (wide() && !V.right && !V.zen) setView({ right: true }); } }   // a click on the map opens a hidden right panel
 // a tap on the open pane's own button folds the sheet away, to see more of the map; a tap on any button brings it back
 $('#mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.sheet, fold = b.classList.contains('on') && !document.body.classList.contains('min');
   document.body.classList.toggle('min', fold); if (n === 'lines' || n === 'world') pane(n); else tab(n); if (map) map.easeTo({ padding: mapPad(), duration: 300 }); });
 sheet('lines');
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) tab(b.dataset.tab); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) tab(b.dataset.tab); });
 $('#layers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !map) return;
+  if (b.id === 'btn-hide') { setView({ zen: true }); return; }
   if (b.id === 'btn-tilt') { const p = map.getPitch() > 5; map.easeTo({ pitch: p ? 0 : 52, bearing: p ? 0 : -18, duration: 900 }); b.classList.toggle('on', !p); return; }
   const k = b.dataset.layer; S.layers[k] = !S.layers[k]; if (k === 'people' && S.layers[k]) S.layers.jobs = false; if (k === 'jobs' && S.layers[k]) S.layers.people = false;
   document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer]));
@@ -336,6 +356,35 @@ $('#btn-about').onclick = () => { renderAbout(); $('#about').hidden = false; };
 $('#about-x').onclick = () => $('#about').hidden = true;
 $('#about').addEventListener('click', e => { if (e.target.id === 'about') $('#about').hidden = true; });
 addEventListener('keydown', e => { if (e.key === 'Escape') $('#about').hidden = true; });
+
+// ------------------------------------------------------------------ keyboard shortcuts
+const KEYS = [['Panels'], ['H', 'Hide or show all panels (map only)'], ['T', 'Hide or show the numbers at the top'], ['[', 'Hide or show the left panel'], [']', 'Hide or show the right panel'],
+  ['Go to'], ['L', 'Lines'], ['W', 'World'], ['C', 'City'], ['S', 'Selected'], ['M', 'Missions'], ['D', 'Data and model'],
+  ['Map'], ['1 to 6', 'Riders, road traffic, trains, people, jobs, crowding'], ['7', '3D tilt'], ['R', 'Back to the whole city'], ['+ −', 'Zoom (click the map first)'],
+  ['Plan'], ['P', 'Run the years'], ['Esc', 'Close a window'], ['?', 'This list']];
+function openKeys() { put($('#dlg-body'), h`<h2>Keyboard shortcuts</h2><div class="keys">${KEYS.map(k => k.length === 1 ? h`<h4>${k[0]}</h4>` : h`<span><kbd>${k[0]}</kbd></span><span>${k[1]}</span>`)}</div>`); $('#dlg').hidden = false; $('#dlg-x').focus({ preventScroll: true }); }
+$('#btn-keys').onclick = openKeys;
+const LAYER_KEYS = ['riders', 'traffic', 'trains', 'people', 'jobs', 'crowd'];
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;   // typing or a slider: leave the keys alone
+  const k = e.key, modal = !$('#about').hidden || !$('#dlg').hidden;
+  if (k === '?') { e.preventDefault(); if (!modal) openKeys(); return; }
+  if (k === 'Escape') { if (V.zen && !modal) setView({ zen: false }); return; }
+  if (modal) return;
+  const go = fn => { e.preventDefault(); fn(); }, lk = k.toLowerCase();
+  if (lk === 'h') return go(() => setView({ zen: !V.zen }));
+  if (lk === 't') return go(() => setView({ top: !V.top, zen: false }));
+  if (k === '[') return go(() => setView({ left: !V.left, zen: false }));
+  if (k === ']') return go(() => setView({ right: !V.right, zen: false }));
+  if (lk === 'l' || lk === 'w') return go(() => { pane(lk === 'l' ? 'lines' : 'world'); document.body.classList.remove('min'); setView({ left: true, zen: false }); });
+  if (lk === 'c' || lk === 's' || lk === 'm') return go(() => { tab({ c: 'city', s: 'detail', m: 'missions' }[lk]); document.body.classList.remove('min'); setView({ right: true, zen: false }); });
+  if (lk === 'd') return go(() => $('#btn-about').click());
+  if (lk === 'p') return go(() => $('#btn-play').click());
+  if (lk === 'r') return go(() => { if (map) map.easeTo({ center: MAPV.center, zoom: MAPV.zoom ?? 10.5, pitch: 0, bearing: 0, duration: 800 }); $('#btn-tilt').classList.remove('on'); });
+  if (k >= '1' && k <= '6') return go(() => document.querySelector(`#layers [data-layer="${LAYER_KEYS[+k - 1]}"]`).click());
+  if (k === '7') return go(() => $('#btn-tilt').click());
+});
 
 // ------------------------------------------------------------------ start
 S.sc = S.ref; S.imp = M.impact(S.sc, S.ref);

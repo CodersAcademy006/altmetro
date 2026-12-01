@@ -23,15 +23,18 @@
   </div>
   <div id="kpis"></div>
   <div class="topbtns">
-    <button id="btn-play" class="btn primary" title="Open your lines one by one">▶ Run<span class="lg-only"> the years</span></button>
-    <button id="btn-about" class="btn"><span class="lg-only">Data and model</span><span class="sm-only">Data</span></button>
+    <button id="btn-play" class="btn primary" title="Open your lines one by one (P)">▶ Run<span class="lg-only"> the years</span></button>
+    <button id="btn-about" class="btn" title="Data and model (D)"><span class="lg-only">Data and model</span><span class="sm-only">Data</span></button>
+    <button id="btn-keys" class="btn icon lg-only" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+    <button id="btn-top" class="btn icon" title="Hide the numbers (T)" aria-label="Hide the numbers" aria-expanded="true">▴</button>
   </div>
 </header>
 
 <aside id="left" class="panel">
   <div class="tabs" id="ltabs">
-    <button data-pane="lines" class="on">Lines</button>
-    <button data-pane="world">World</button>
+    <button data-pane="lines" class="on" title="Lines (L)">Lines</button>
+    <button data-pane="world" title="World (W)">World</button>
+    <button class="fold" data-fold="left" title="Hide this panel ([)" aria-label="Hide this panel">‹</button>
   </div>
   <div id="pane-lines" class="pane">
     <div class="panel-head">
@@ -54,9 +57,10 @@
 
 <aside id="right" class="panel">
   <div class="tabs" id="tabs">
-    <button data-tab="city" class="on">City</button>
-    <button data-tab="detail">Selected</button>
-    <button data-tab="missions">Missions</button>
+    <button class="fold" data-fold="right" title="Hide this panel (])" aria-label="Hide this panel">›</button>
+    <button data-tab="city" class="on" title="City (C)">City</button>
+    <button data-tab="detail" title="Selected (S)">Selected</button>
+    <button data-tab="missions" title="Missions (M)">Missions</button>
   </div>
   <div id="tab-city" class="scroll tab"></div>
   <div id="tab-detail" class="scroll tab" hidden></div>
@@ -66,14 +70,18 @@
 <nav id="mtabs" aria-label="Panels"><button data-sheet="lines" class="on">Lines</button><button data-sheet="world">World</button><button data-sheet="city">City</button><button data-sheet="detail">Selected</button><button data-sheet="missions">Missions</button></nav>
 <div id="layers" class="chipbar">
   <span class="lbl">Show</span>
-  <button data-layer="riders" class="on">Riders</button>
-  <button data-layer="traffic" class="on">Road traffic</button>
-  <button data-layer="trains" class="on">Trains</button>
-  <button data-layer="people">People</button>
-  <button data-layer="jobs">Jobs</button>
-  <button data-layer="crowd">Crowding</button>
-  <button id="btn-tilt" title="Tilt the map">3D</button>
+  <button data-layer="riders" class="on" title="(1)">Riders</button>
+  <button data-layer="traffic" class="on" title="(2)">Road traffic</button>
+  <button data-layer="trains" class="on" title="(3)">Trains</button>
+  <button data-layer="people" title="(4)">People</button>
+  <button data-layer="jobs" title="(5)">Jobs</button>
+  <button data-layer="crowd" title="(6)">Crowding</button>
+  <button id="btn-tilt" title="Tilt the map (7)">3D</button>
+  <button id="btn-hide" title="Hide all panels: map only (H)">Hide panels</button>
 </div>
+<button id="open-left" class="edge" title="Show the Lines panel ([)">Lines ›</button>
+<button id="open-right" class="edge" title="Show the City panel (])">‹ City</button>
+<button id="btn-panels" class="edge" title="Show the panels (H)">Show panels</button>
 <div id="legend"></div>
 <div id="toast"></div>
 <div id="year" hidden></div>
