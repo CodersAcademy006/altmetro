@@ -310,7 +310,7 @@ export function renderAbout() {
       <li><b>One plan for each browser.</b> Your browser makes a random code and keeps it. The count uses the latest plan with that code. The code does not say who you are. If you clear the site data of your browser, the code is gone.</li>
       <li><b>Against spam</b> the public server keeps a scrambled code of your network address for about one day, to stop one sender from flooding the count. The code is made with a secret key. Backups of the database can hold it for up to 30 days.</li>
       <li><b>What is public:</b> only counts. No single plan is shown.</li>
-      <li><b>Other services.</b> The company that hosts the site and the map services (OpenFreeMap, and CARTO if that fails) see your network address when your browser loads from them, as every web server does. The site itself sets no cookies and has no visitor tracking.</li>
+      <li><b>Other services.</b> The company that hosts the site and the map services (OpenFreeMap, and CARTO if that fails) see your network address when your browser loads from them, as every web server does. The site sets no cookies. It counts visits with Cloudflare Web Analytics: no cookies, no following you to other sites. It sees the page, the time it takes to load, your browser and your country.</li>
       <li>The people who send plans are not a fair sample of the city. Read the count as the voice of the players, not as a survey.</li></ul>
     <h3>Limits</h3><ul>${items(LIMITS)}${items(A.limits)}</ul>
     <h3>Main settings</h3>

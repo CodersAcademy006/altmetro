@@ -12,7 +12,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 // Only the site itself is served: these files and folders, nothing else (not the stored plans, the scripts or the research notes).
 const SITE_FILES = new Set(['/index.html', '/style.css', '/favicon.svg', '/config.js']), SITE_DIRS = ['/src/', '/vendor/', '/cities/'];
 // What the page may load. The map tiles come from two outside hosts; everything else is from the site itself.
-export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.basemaps.cartocdn.com; connect-src 'self' https://tiles.openfreemap.org https://*.basemaps.cartocdn.com; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
+export const CSP = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.basemaps.cartocdn.com; connect-src 'self' https://cloudflareinsights.com https://tiles.openfreemap.org https://*.basemaps.cartocdn.com; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
 const HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cross-Origin-Resource-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' };
 const send = (res, code, body, type = 'application/json', extra = {}) => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', ...HEADERS, ...extra }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
 
