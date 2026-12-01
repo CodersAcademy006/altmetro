@@ -48,7 +48,7 @@ export async function createFx(map, lines, opt = {}) {
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;   // people who ask for less motion get a still picture
   let services = [], roads = [], crowds = [], show = { trains: true, traffic: true, people: true }, last = 0, tSim = 0, stats = { trains: 0, vehicles: 0, people: 0 };
   // the hour of the day (clock.js): shares of the peak hour. Without a clock the map shows the peak hour.
-  let day = { road: 1, speed: 1, metro: 1, trains: 1 };
+  let day = { road: 1, speed: 1, metro: 1, trains: 1 }, live = null;   // live: road id -> speed now / the model's peak speed (TomTom)
   const fleet = sv => { sv.n = day.trains > 0 ? trainsNeeded({ ...sv, headway: sv.headway / day.trains }) : 0; };
 
   function setScene(sc) {
@@ -89,9 +89,10 @@ export async function createFx(map, lines, opt = {}) {
 
     // ---- road vehicles. Each road has a fixed set of vehicles; the share shown grows with zoom, so the picture is never a solid mass.
     if (show.traffic && z > 9.2) {
-      const frac = Math.max(0.045, Math.min(1, Math.pow(2, z - 15.4))), dens = Math.max(0.01, Math.min(3, day.road / day.speed)), car = byZoom(z, CAR), lane = byZoom(z, LANE);
+      const frac = Math.max(0.045, Math.min(1, Math.pow(2, z - 15.4))), car = byZoom(z, CAR), lane = byZoom(z, LANE);
       for (const r of roads) {
-        if (!still) r.run += dt * r.kmh * day.speed / 60 * TIME_LAPSE / 60;   // km moved by an average vehicle
+        const sp = live && live[r.id] ? live[r.id] : day.speed, dens = Math.max(0.01, Math.min(3, day.road / sp));   // vehicles on the road = flow / speed
+        if (!still) r.run += dt * r.kmh * sp / 60 * TIME_LAPSE / 60;   // km moved by an average vehicle
         for (let k = 0; k < r.nMax; k++) {
           const rank = r.rank[k] / dens; if (rank >= frac) continue;
           const dir = k & 1 ? 1 : -1, kind = r.kind[k]; let sp, rel, vf;
@@ -138,5 +139,6 @@ export async function createFx(map, lines, opt = {}) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   }
   return { SP, setScene, setShow: s => { show = s; },
+    setLive: m => { live = m; },
     setDay: d => { const t = day.trains; day = { road: d.road, speed: d.speed, metro: d.metro, trains: d.trains }; if (t !== day.trains) services.forEach(fleet); }, draw, canvas: cv, stats: () => ({ ...stats, tSim, services: services.map(s => ({ id: s.id, n: s.n, headway: s.headway, len: s.len })) }) };
 }

@@ -8,7 +8,7 @@ import { MODES, AREAS, WORLD_KEYS } from './plan-rules.js';
 
 // Where the plan box lives. Same site by default. For a plan box on another address, set window.METRO_CONFIG = { api: 'https://…/api' }
 // in a small script file that index.html loads before app.js (not in the page itself: the site allows no inline scripts).
-const API = String((window.METRO_CONFIG && window.METRO_CONFIG.api) || 'api').replace(/\/+$/, '');
+export const API = String((window.METRO_CONFIG && window.METRO_CONFIG.api) || 'api').replace(/\/+$/, '');
 const store = { get: k => { try { return JSON.parse(localStorage.getItem('metroluru.' + k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('metroluru.' + k, JSON.stringify(v)); } catch (e) { /* private mode: go on without it */ } } };
 // a random code for this browser, so that the count uses its latest plan only. It says nothing about the person.
 function clientId() { let id = store.get('client'); if (!id) { id = crypto.randomUUID ? crypto.randomUUID() : 'c-' + Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('client', id); } return id; }

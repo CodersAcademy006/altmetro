@@ -607,6 +607,10 @@
    [
     "Buses.",
     "BMTC counts about 44 lakh boardings a day (2026). With about 1.2 boardings for each trip (estimate), that is about 37 lakh bus trips a day; the model is fitted to that. Average wait about 10 minutes at today's fleet (estimate). The bus lane effect (13% faster) comes from the Outer Ring Road bus lane of 2019 to 2022. Details and sources: research/bmtc.md."
+   ],
+   [
+    "Traffic by hour.",
+    "Metro riders by hour come from BMRCL counts. Road traffic by hour is an assumed two-peak shape, because no hourly count for the whole city was found. Live TomTom speeds replace it on the map while the clock is live. After some weeks the stored speeds can replace the assumed shape. Details: research/tomtom.md."
    ]
   ],
   "limits": [
@@ -636,7 +640,7 @@
   ],
   "sources": [
    [
-    "Station and station-pair ridership",
+    "Station and station-pair ridership, riders by hour (clock)",
     "BMRCL via RTI, published by Vonter (ODbL)",
     "https://github.com/Vonter/bmrcl-ridership-hourly"
    ],
@@ -687,13 +691,38 @@
    ],
    [
     "Base map",
-    "OpenFreeMap, OpenMapTiles, OpenStreetMap",
+    "OpenFreeMap, OpenMapTiles, OpenStreetMap (CARTO if OpenFreeMap fails)",
     "https://openfreemap.org/"
    ],
    [
     "BMTC riders, fleet, fares, bus lane",
     "Deccan Herald reports 2023 to 2026; BMTC; Azim Premji University (2025)",
     "https://github.com/sandeepkelvadi/altmetro/blob/main/research/bmtc.md"
+   ],
+   [
+    "Future lines: route, cost, status, debate",
+    "News reports, Wikipedia, BMRCL and state budgets (each line panel lists its own)",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/future-lines.md"
+   ],
+   [
+    "Flyovers and underpasses being built, and their traffic effect",
+    "News reports, BBMP, OpenStreetMap; junction model checked against Silk Board, Hebbal, Hosakerehalli",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/flyovers/README.md"
+   ],
+   [
+    "Metro construction and traffic around it",
+    "Bengaluru Traffic Police (ASTraM), ORRCA, BMRCL, news reports",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/metro-works.md"
+   ],
+   [
+    "Grid CO₂ per unit of power",
+    "Central Electricity Authority, CO₂ Baseline Database v20 (FY 2023-24)",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/model-parameters.md"
+   ],
+   [
+    "Road speeds now (live)",
+    "TomTom Traffic API, Flow Segment Data: one point on each main road, once an hour",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/tomtom.md"
    ]
   ],
   "footer": "Every source is in the research notes.",

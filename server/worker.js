@@ -5,11 +5,16 @@
 //   GET  /api/plans/summary?city=ID     counts for the "What people chose" view
 //   GET  /api/plans/export?city=ID      the owner downloads a CSV (needs the ADMIN_KEY)
 //   POST /api/plans/recount?city=ID     the owner rebuilds the counts from the stored plans (needs the ADMIN_KEY)
+//   GET  /api/traffic/now?city=ID       live road speeds, latest hourly round (TomTom; server/traffic.js)
+//   POST /api/traffic/sample            the owner starts one round of live speeds now (needs the ADMIN_KEY)
+//   GET  /api/traffic/profile?city=ID   average road speed by hour, weekday and weekend, from the stored rounds
 // The public count is a small table (tally) that is updated with each plan, so no request reads all plans.
 import { validatePlan, tallyKeys, applyTally, summaryFromTally, toCsv, addrKey, CITY_ID, MAX_BODY, PER_CLIENT_DAY, PER_ADDRESS_DAY } from '../src/plan-rules.js';
 import PUBLIC_LINES from './known-lines.js';
 import AGENT_DATA from './agent-data.js';
 import { makeMcp } from './mcp.js';
+import TRAFFIC_POINTS from './traffic-points.js';
+import { sampleTraffic, trafficNow, trafficProfile } from './traffic.js';
 
 const enc = new TextEncoder(), hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const sha = async s => crypto.subtle.digest('SHA-256', enc.encode(s));
@@ -22,7 +27,7 @@ const countKey = (url, city) => new Request(url.origin + '/api/plans/summary?cit
 const summary = async (env, city) => summaryFromTally((await env.DB.prepare('SELECT key, n FROM tally WHERE city = ?').bind(city).all()).results.map(r => [r.key, r.n]));
 
 // KNOWN: { cityId: [line ids] } = the cities and lines that exist
-export function makeWorker(KNOWN, DATA = AGENT_DATA) { let purged = ''; return {
+export function makeWorker(KNOWN, DATA = AGENT_DATA, POINTS = TRAFFIC_POINTS) { let purged = ''; return {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     // the MCP server: read-only tools for agents (server/mcp.js)
@@ -44,6 +49,20 @@ export function makeWorker(KNOWN, DATA = AGENT_DATA) { let purged = ''; return {
         const edge = !origin && ctx && typeof caches !== 'undefined' && caches.default ? caches.default : null, hit = edge && await edge.match(countKey(url, city)); if (hit) return hit;
         const res = json(await summary(env, city), 200, { 'Cache-Control': 'public, max-age=30' });
         if (edge) ctx.waitUntil(edge.put(countKey(url, city), res.clone()));
+        return res;
+      }
+      if (url.pathname === '/api/traffic/sample' && req.method === 'POST') {   // the owner starts one round now (same cap and quiet hours)
+        if (!await admin()) return json({ error: 'Not allowed.' }, 401);
+        const done = await sampleTraffic(env, POINTS); if (ctx && typeof caches !== 'undefined' && caches.default) for (const c of Object.keys(POINTS)) ctx.waitUntil(caches.default.delete(new Request(url.origin + '/api/traffic/now?city=' + c)));
+        return json({ ok: true, done });
+      }
+      if ((url.pathname === '/api/traffic/now' || url.pathname === '/api/traffic/profile') && req.method === 'GET') {
+        if (!CITY_ID.test(city) || !POINTS[city]) return json({ error: 'No live roads for this city.' }, 404);
+        // kept at the edge: the speeds change once an hour, the profile once a day is enough
+        const now = url.pathname.endsWith('/now'), key = new Request(url.origin + url.pathname + '?city=' + city), edge = ctx && typeof caches !== 'undefined' && caches.default ? caches.default : null;
+        const hit = edge && await edge.match(key); if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(cors)) r.headers.set(k, v); return r; }
+        const res = json(now ? await trafficNow(env, city) : await trafficProfile(env, city, POINTS[city].tz), 200, { 'Cache-Control': `public, max-age=${now ? 300 : 3600}` });
+        if (edge) { const c = res.clone(); c.headers.delete('Access-Control-Allow-Origin'); ctx.waitUntil(edge.put(key, c)); }
         return res;
       }
       if (url.pathname === '/api/plans/export' && req.method === 'GET') {
@@ -103,7 +122,8 @@ export function makeWorker(KNOWN, DATA = AGENT_DATA) { let purged = ''; return {
       return json({ error: 'Server error.' }, 500);
     }
   },
-  // once a day (see wrangler.toml): delete the address codes of earlier days, also when no plan comes in
-  async scheduled(event, env) { await env.DB.prepare('DELETE FROM hits WHERE day < ?').bind(new Date().toISOString().slice(0, 10)).run(); },
+  // once an hour (see wrangler.toml): live road speeds. Once a day: delete the address codes of earlier days, also when no plan comes in.
+  async scheduled(event, env) { if (event && event.cron && event.cron !== DAILY_CRON) { await sampleTraffic(env, POINTS); return; } await env.DB.prepare('DELETE FROM hits WHERE day < ?').bind(new Date().toISOString().slice(0, 10)).run(); },
 }; }
+export const DAILY_CRON = '17 0 * * *';
 export default makeWorker(PUBLIC_LINES);

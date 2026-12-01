@@ -7,7 +7,8 @@ import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { validatePlan, summarise, summaryFromTally, applyTally, tallyKeys, toCsv, latest, addrKey, MAX_BODY, PER_CLIENT_DAY, PER_ADDRESS_DAY } from '../src/plan-rules.js';
 import { makeServer, knownLines, CSP } from './serve.mjs';
-import { makeWorker } from '../server/worker.js';
+import { makeWorker, DAILY_CRON } from '../server/worker.js';
+import { sampleTraffic, MONTHLY_CAP } from '../server/traffic.js';
 
 let pass = 0, fail = 0; const ok = (c, msg) => { if (c) pass++; else { fail++; console.log('FAIL:', msg); } };
 const worker = makeWorker(knownLines());   // the public server code, with all city packs of this folder (also the made-up demo city)
@@ -136,6 +137,30 @@ function d1() { const db = new DatabaseSync(':memory:'); db.exec(fs.readFileSync
     const e2 = { ...env, TURNSTILE_SECRET: 'ts-secret' }, sendT = token => worker.fetch(new Request('https://plans.example.org/api/plans', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: SITE, 'cf-connecting-ip': '10.4.4.4' }, body: JSON.stringify({ ...good('browser-token-1', ['irr']), token }) }), e2);
     ok((await sendT('bad')).status === 403 && (await sendT(undefined)).status === 403 && (await sendT('good-token')).status === 200 && seen.includes('turnstile'), 'worker: with the person check switched on, a plan needs a valid token'); } finally { globalThis.fetch = realFetch; }
   ok((await call('/api/nothing')).status === 404, 'worker: unknown addresses give 404'); }
+
+// ---- 4. live road speeds (TomTom), with a fake TomTom
+{ const P = { bengaluru: { tz: 'Asia/Kolkata', points: [{ id: 'orr_east', lat: 12.93, lng: 77.68 }, { id: 'hosur', lat: 12.88, lng: 77.64 }, { id: 'irr', lat: 12.95, lng: 77.62 }] } };
+  const env = { DB: d1(), ADDR_SALT: 'a-long-random-salt-for-tests', SITE_ORIGIN: 'https://metroluru.example', TOMTOM_KEY: 'tt-key' }, urls = [];
+  const fake = async u => { urls.push(u); if (u.includes('12.95')) return new Response('nope', { status: 403 }); return new Response(JSON.stringify({ flowSegmentData: { currentSpeed: u.includes('12.93') ? 14 : 30.4, freeFlowSpeed: 45, confidence: 0.92, roadClosure: false } })); };
+  const peak = Date.parse('2026-12-01T12:37:00Z');   // 6:07 pm in Bengaluru
+  const r1 = await sampleTraffic(env, P, peak, fake);
+  ok(r1.bengaluru === '2 of 3' && urls.length === 3 && urls.every(u => u.includes('key=tt-key')), 'traffic: one call per road; a failed call is skipped');
+  ok(env.DB.db.prepare('SELECT n FROM traffic_calls').get().n === 3, 'traffic: calls are counted for the monthly cap, also failed ones');
+  const w = makeWorker(knownLines(), undefined, P), get = p => w.fetch(new Request('https://plans.example.org' + p), env);
+  const now = await (await get('/api/traffic/now?city=bengaluru')).json();
+  ok(now.at === Date.parse('2026-12-01T12:37:00Z') && now.roads.length === 2 && now.roads.find(r => r.id === 'orr_east').speed === 14 && now.roads.find(r => r.id === 'hosur').speed === 30, 'traffic: /api/traffic/now gives the latest speeds');
+  ok(!JSON.stringify(now).includes('tt-key'), 'traffic: the key never reaches the site');
+  ok((await get('/api/traffic/now?city=atlantis')).status === 404 && (await get('/api/traffic/now?city=../x')).status === 404, 'traffic: unknown cities give 404');
+  const night = await sampleTraffic(env, P, Date.parse('2026-12-01T21:00:00Z'), fake); ok(night.bengaluru === 'quiet hour' && urls.length === 3, 'traffic: no calls at 2:30 am');
+  env.DB.db.prepare('UPDATE traffic_calls SET n = ?').run(MONTHLY_CAP - 2); const full = await sampleTraffic(env, P, peak + 3600000, fake); ok(full.bengaluru === 'monthly cap' && urls.length === 3, 'traffic: no calls past the monthly cap');
+  ok((await sampleTraffic({ ...env, TOMTOM_KEY: '' }, P, peak, fake)).skipped === 'no key', 'traffic: no key, no calls');
+  env.DB.db.prepare('UPDATE traffic_calls SET n = 0').run(); await sampleTraffic(env, P, Date.parse('2026-12-05T04:37:00Z'), fake);   // Saturday 10:07 am
+  const prof = await (await get('/api/traffic/profile?city=bengaluru')).json();
+  ok(prof.days === 2 && prof.speedShare.weekday[18] > 0.4 && prof.speedShare.weekday[18] < 0.5 && prof.speedShare.weekend[10] > 0.4 && prof.speedShare.weekday[3] === null, `traffic: average speed share by hour, weekday and weekend (${prof.speedShare.weekday[18]})`);
+  const post = (k) => w.fetch(new Request('https://plans.example.org/api/traffic/sample', { method: 'POST', headers: k ? { Authorization: 'Bearer ' + k } : {} }), { ...env, ADMIN_KEY: 'key-123' });
+  ok((await post()).status === 401 && (await post('wrong')).status === 401, 'traffic: only the owner can start a round');
+  let sampled = 0; const w3 = makeWorker(knownLines(), undefined, {}); await w3.scheduled({ cron: '7 * * * *' }, env); await w3.scheduled({ cron: DAILY_CRON }, env); sampled++;
+  ok(sampled === 1, 'traffic: the hourly job and the daily job both run'); }
 
 console.log(`${pass} passed, ${fail} failed (plan box)`);
 process.exit(fail ? 1 : 0);

@@ -281,3 +281,4 @@ body.zen #clock{right:12px;top:12px}
 @keyframes ld-run{0%{transform:translateX(-300px);animation-timing-function:cubic-bezier(.15,.75,.3,1)}42%{transform:translateX(27px)}74%{transform:translateX(27px);animation-timing-function:cubic-bezier(.6,0,.85,.4)}100%{transform:translateX(360px)}}
 @keyframes ld-door{0%,46%{transform:none}52%,66%{transform:translateX(var(--d))}72%,100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.ld-train{animation:none;transform:translateX(27px)}.ld-door{animation:none}}
+.clk-live{margin-top:6px!important;color:#3ecf6e}.clk-live:empty{display:none}

@@ -3,9 +3,10 @@ import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PA
 import { h, put, $, esc } from './dom.js';
 import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld } from './panels.js';
 import { createFx } from './fx.js';
-import { createClock, timeText } from './clock.js';
+import { createClock, timeText, cityNow } from './clock.js';
+const cityMin = ms => cityNow(CITY.day.tz, new Date(ms)).min;
 import { SPRITE_KEY as ART, iconUrl } from './sprites.js';
-import { initSubmit, drawSendState, syncHash, readHash, planHash } from './submit.js';
+import { initSubmit, drawSendState, syncHash, readHash, planHash, API } from './submit.js';
 import { marginalOf } from './marginal.js';
 import { registerWebMcp } from './webmcp.js';
 import { addPortals } from './blackhole.js';
@@ -201,6 +202,7 @@ function buildScene() {
     return { id: c.id, path: c.path, cum: c._cum, len: c._len, perKm: 60 * vol / VIEW.roadMax * Math.min(3, ci.speed0 / kmh), kmh, vol }; });
   const crowds = S.layers.riders ? S.sc.hubs.map(hb => ({ id: hb.h, lng: hb.lng, lat: hb.lat, n: Math.round(hb.board / 350) })) : [];
   fx.setScene({ services, roads, crowds }); fx.setShow({ trains: S.layers.trains, traffic: S.layers.traffic, people: S.layers.riders });
+  if (clock) applyLive();   // the live speeds hold only for today's network and world
 }
 function frame(t) {
   requestAnimationFrame(frame); if (!map || document.hidden) return;
@@ -409,17 +411,38 @@ addEventListener('keydown', e => {
 // ------------------------------------------------------------------ the clock
 // It opens on the date and time now in the city. Trains, road vehicles and walking people on the map follow the hour.
 // The numbers in the top bar stay "a day": the model works with whole days.
-let clock = null;
+let clock = null, liveT = 0, clockShow = () => {};
+// Live road speeds (TomTom, stored once an hour by the server: server/traffic.js). Used only while the clock is live and the
+// map shows today: no new lines and the World as it is. Then each road's vehicles move at the speed measured now.
+async function loadLive() {
+  if (Date.now() - liveT < 9 * 60000) return; liveT = Date.now();
+  try { const r = await fetch(`${API}/traffic/now?city=${encodeURIComponent(CITY_ID)}`, { headers: { Accept: 'application/json' } }); if (!r.ok) return;
+    const j = await r.json(); if (!j || !j.at || !Array.isArray(j.roads)) return;
+    S.live = { at: +j.at, roads: new Map(j.roads.filter(x => x && typeof x.id === 'string' && x.speed > 0 && x.free > 0).map(x => [x.id, { speed: +x.speed, free: +x.free, closed: !!x.closed }])) };
+    applyLive(); if (S.sel?.type === 'corridor') renderDetail(); if (clock) clockShow({ ...clock.state(), f: clock.factors() });
+  } catch (e) { /* no live speeds: the model's roads stay */ }
+}
+const liveOn = () => !!(clock && clock.state().live && S.live && Date.now() - S.live.at < 3 * 3600000 && !S.chosen.size && isToday());
+function applyLive() {
+  if (!fx) return;
+  if (!liveOn()) { fx.setLive(null); return; }
+  const ratio = {}; S.imp.corridors.forEach(c => { const l = S.live.roads.get(c.id); if (l && c.speed > 0) ratio[c.id] = Math.max(0.1, Math.min(4, l.speed / c.speed)); });
+  fx.setLive(ratio);
+}
+export const liveRoad = id => liveOn() ? S.live.roads.get(id) || null : null;
 function startClock() {
   const day = CITY.day; if (!day || !fx) return;
   const box = $('#clock'), pop = $('#clk-pop'), r = $('#clk-r'); let wasRunning = null;
-  clock = createClock(day, c => {
+  clock = createClock(day, clockShow = c => {
     fx.setDay(c.f);
     $('#clk-d').textContent = c.live ? c.date + ' ·' : (c.weekend ? 'Weekend' : 'Weekday') + ' ·'; $('#clk-h').textContent = timeText(c.min);
     box.classList.toggle('live', c.live); box.classList.toggle('night', !c.f.open); if (wasRunning !== c.running) { wasRunning = c.running; put($('#clk-run'), c.running ? h`❚❚<span class="lg-only"> Pause</span>` : h`▶<span class="lg-only"> Run the day</span>`); $('#clk-run').setAttribute('aria-pressed', String(c.running)); }
     if (document.activeElement !== r) r.value = String(Math.round(c.min / 15) * 15 % 1440);
     document.querySelectorAll('#clk-pop [data-dow]').forEach(b => b.classList.toggle('on', (b.dataset.dow === '0') === c.weekend));
+    if (c.live) loadLive(); applyLive();
     const riders = S.sc.journeys * c.f.share * (c.weekend ? day.weekend.metro : 1);
+    const lv = liveOn() ? S.imp.corridors.map(x => ({ x, l: S.live.roads.get(x.id) })).filter(o => o.l && !M.C.find(d => d.id === o.x.id).outer).sort((a, b) => a.l.speed / a.l.free - b.l.speed / b.l.free)[0] : null;
+    $('#clk-l').textContent = lv ? `Live roads (TomTom, ${timeText(cityMin(S.live.at))}): slowest is ${lv.x.name}, ${lv.l.speed} km/h (free flow ${lv.l.free}).` : '';
     $('#clk-s').textContent = c.f.open ? `This hour: about ${fmt.lakh(riders)} metro journeys. Road traffic at ${Math.round(c.f.road * 100)}% of the peak hour. ${c.f.trains < 1 ? 'Fewer trains than in the peak.' : 'Trains as often as in the peak.'}` : 'No metro trains now. They run from about 5 am to 11 pm. Roads are quiet.';
   }, { freeOverPeak: PAR.freeFlowKmh / PAR.peakKmh });
   box.hidden = false;

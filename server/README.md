@@ -98,3 +98,12 @@ For work on the page itself, use `node scripts/serve.mjs`: it has the same plan 
 wrangler delete --config server/wrangler.toml          # the Worker, with the site files
 wrangler d1 delete altmetro-plans                      # the database with all plans
 ```
+
+## Live road speeds (TomTom)
+
+- Once an hour (cron `7 * * * *`) the Worker asks the TomTom Traffic API (Flow Segment Data) for the speed at one point of each main road and stores it in D1 (`traffic`). Code: `server/traffic.js`. Points: `server/traffic-points.js` (made by `node scripts/known-lines.mjs`).
+- Key: secret `TOMTOM_KEY` (from Infisical `ALT_METRO_TOM_TOM_API_KEY`). Without it there are no calls.
+- Cap: at most 19,000 calls a month (free allowance 20,000), counted in `traffic_calls`. No calls from 1 to 5 am city time.
+- Site: `GET /api/traffic/now?city=ID` (edge cache 5 min), `GET /api/traffic/profile?city=ID` (average speed share by hour, weekday and weekend; edge cache 1 h).
+- Start one round by hand: `curl -X POST -H "Authorization: Bearer $ALTMETRO_ADMIN_KEY" https://altmetro.com/api/traffic/sample`
+- New tables: run `wrangler d1 execute altmetro-plans --remote --file server/schema.sql --config server/wrangler.toml` (safe to run again).
