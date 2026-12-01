@@ -138,10 +138,11 @@ The large raw downloads are not in the repository (OpenStreetMap extracts in `re
 
 ## Licences
 
-- **Code**: no licence is chosen yet. Until one is added, all rights are reserved.
-- **Data from OpenStreetMap** (lines, stations, roads, land use) and the **BMRCL ridership data** (published by Vonter): Open Database License (ODbL). The built files in `cities/bengaluru/` hold data from both, so they are under the ODbL too. © OpenStreetMap contributors.
-- **Settlement grid**: Meta and CIESIN High Resolution Settlement Layer, CC BY 4.0.
-- **Ward shapes**: DataMeet. **Ward population 2011**: Census of India (table from Wikipedia, CC BY-SA).
+- **Code** (everything in `src/`, `scripts/`, `server/`, the page and the styles): MIT License, see [LICENSE](LICENSE). You may use the engine for your own city.
+- **The data is not under the MIT License.** Each data set keeps its own licence:
+  - **Data from OpenStreetMap** (lines, stations, roads, land use) and the **BMRCL ridership data** (published by Vonter): Open Database License (ODbL). The built files in `cities/bengaluru/` hold data from both, so they are under the ODbL too. © OpenStreetMap contributors.
+  - **Settlement grid**: Meta and CIESIN High Resolution Settlement Layer, CC BY 4.0.
+  - **Ward shapes**: DataMeet. **Ward population 2011**: Census of India (table from Wikipedia, CC BY-SA).
 - **MapLibre GL JS**: BSD 3-Clause.
 - Every source with its link is in the site under "Data and model", and in the notes in `research/`.
 
