@@ -30,11 +30,9 @@ database_name = "altmetro-plans"
 database_id = "83e9282b-4dee-433b-a795-b8a5c4150ee1"   # made with: wrangler d1 create altmetro-plans --location apac
 
 # Once a day: delete the address codes of earlier days, also on a day with no visitor.
-# Cloudflare takes a schedule only when the account has a "workers.dev" name. To get one: open "Workers & Pages" in the
-# Cloudflare dashboard one time. Then remove the two "#" below and publish again.
-# (Without the schedule, the Worker deletes old codes on the first plan box request of each day.)
-# [triggers]
-# crons = ["17 0 * * *"]
+# (The Worker also deletes old codes on the first plan box request of each day.)
+[triggers]
+crons = ["17 0 * * *"]
 
 # Secrets (set with: wrangler secret put NAME --config server/wrangler.toml)
 #   ADDR_SALT          REQUIRED. Any long random text; scrambles network addresses. The Worker refuses to run without it.

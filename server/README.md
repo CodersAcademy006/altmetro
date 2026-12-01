@@ -47,8 +47,7 @@ openssl rand -hex 24 | wrangler secret put ADMIN_KEY --config server/wrangler.to
 In `server/wrangler.toml`, set your domain in `routes` and in `SITE_ORIGIN`.
 If the domain still has other DNS records (for example from a parking page), delete them first. Cloudflare then makes its own records.
 
-**The daily clean-up job** (`[triggers]` in `wrangler.toml`) is switched off. Cloudflare takes a schedule only when the account has a "workers.dev" name.
-Open "Workers & Pages" in the dashboard one time to get one. Then remove the two `#` and publish again.
+**The daily clean-up job** (`[triggers]` in `wrangler.toml`) needs a "workers.dev" name on the account. Cloudflare makes one when you open "Workers & Pages" in the dashboard the first time.
 
 ## Publish a change
 
