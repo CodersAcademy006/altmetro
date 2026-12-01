@@ -282,6 +282,7 @@ function applyView() { const b = document.body.classList; b.toggle('no-top', !V.
 export function setView(ch) { Object.assign(V, ch); applyView(); try { localStorage.setItem(VKEY, JSON.stringify({ top: V.top, left: V.left, right: V.right })); } catch (e) { /* private mode */ }
   if (map) { map.resize(); map.easeTo({ padding: mapPad(), duration: 300 }); } }
 if (innerHeight < 900 || innerWidth <= 1180) S.legendOpen = false;   // the map key starts folded where room is short
+new ResizeObserver(() => document.body.style.setProperty('--chipH', $('#layers').offsetHeight + 'px')).observe($('#layers'));   // the map key sits above the layer buttons, which can wrap onto two rows
 applyView(); new ResizeObserver(() => { applyView(); if (map) map.setPadding(mapPad()); }).observe($('#top'));
 $('#btn-top').onclick = () => setView({ top: !V.top });
 $('#open-left').onclick = () => setView({ left: true }); $('#open-right').onclick = () => setView({ right: true }); $('#btn-panels').onclick = () => setView({ zen: false });
