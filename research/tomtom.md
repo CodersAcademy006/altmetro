@@ -25,3 +25,15 @@ The terms page (docs.tomtom.com/legal/terms-and-conditions) gave no text to a fe
 - Live speed / free-flow speed per corridor = how jammed the road is now.
 - Stored for some weeks, the same calls give a real hourly and weekday/weekend road shape. It can replace the assumed `day.road` shape in city.json, if the terms allow storage.
 - Tiles in the browser need the key in the page or a Worker proxy. 200,000 tiles a month is about 2,000 to 5,000 visits that switch the layer on.
+
+## Terms check (TomTom Portal Terms & Conditions, docs.tomtom.com/legal/terms-and-conditions, read 2026-12-01)
+The page builds itself with JavaScript; a normal fetch shows no text. Read in a browser.
+- **11.4 Caching and storing.** Storing Results is not allowed. Only client caching within the cache-control headers. The clause ends: caching does not cover "scaling results to serve multiple clients or users". Our design (store in D1, serve one result to all visitors, edge cache) breaks this.
+- **11.6.1 Derived data.** No "secondary or derived database" from the content. The hourly speed profile we planned is such a database.
+- **2.1 and 2.2 Scope.** The paid licence covers a "Permitted Solution": an app with Asset Management Functionality (tracking and routing of vehicles, people, cargo). Otherwise the licence is Evaluation Use only: "internal evaluation and testing". A public simulator fits neither.
+- **OpenStreetMap.** No clause forbids showing REST API results on a non-TomTom map. Clause 4.2 limits the SDKs only. Clause 3 is about TomTom's own ODbL data.
+- **11.5** points to third-party product terms (tomtom.com/en_gb/thirdpartyproductterms/), not checked.
+Result: the live speeds on altmetro.com do not fit the portal terms. Use needs a written licence from TomTom.
+
+## Decision (2026-12-01)
+Switched off. Hourly job removed, stored speeds and the TomTom key deleted from Cloudflare, Data tab row removed. Code kept, off.

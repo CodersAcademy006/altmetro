@@ -414,7 +414,10 @@ addEventListener('keydown', e => {
 let clock = null, liveT = 0, clockShow = () => {};
 // Live road speeds (TomTom, stored once an hour by the server: server/traffic.js). Used only while the clock is live and the
 // map shows today: no new lines and the World as it is. Then each road's vehicles move at the speed measured now.
+// OFF: TomTom's terms forbid storing results and serving them to many users (research/tomtom.md). Needs a written licence.
+const LIVE_ROADS = false;
 async function loadLive() {
+  if (!LIVE_ROADS) return;
   if (Date.now() - liveT < 9 * 60000) return; liveT = Date.now();
   try { const r = await fetch(`${API}/traffic/now?city=${encodeURIComponent(CITY_ID)}`, { headers: { Accept: 'application/json' } }); if (!r.ok) return;
     const j = await r.json(); if (!j || !j.at || !Array.isArray(j.roads)) return;

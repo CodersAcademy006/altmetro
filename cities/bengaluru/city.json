@@ -610,7 +610,7 @@
    ],
    [
     "Traffic by hour.",
-    "Metro riders by hour come from BMRCL counts. Road traffic by hour is an assumed two-peak shape, because no hourly count for the whole city was found. Live TomTom speeds replace it on the map while the clock is live. After some weeks the stored speeds can replace the assumed shape. Details: research/tomtom.md."
+    "Metro riders by hour come from BMRCL counts. Road traffic by hour is an assumed two-peak shape, because no hourly count for the whole city was found."
    ]
   ],
   "limits": [
@@ -718,11 +718,6 @@
     "Grid CO₂ per unit of power",
     "Central Electricity Authority, CO₂ Baseline Database v20 (FY 2023-24)",
     "https://github.com/sandeepkelvadi/altmetro/blob/main/research/model-parameters.md"
-   ],
-   [
-    "Road speeds now (live)",
-    "TomTom Traffic API, Flow Segment Data: one point on each main road, once an hour",
-    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/tomtom.md"
    ]
   ],
   "footer": "Every source is in the research notes.",

@@ -140,7 +140,7 @@ function d1() { const db = new DatabaseSync(':memory:'); db.exec(fs.readFileSync
 
 // ---- 4. live road speeds (TomTom), with a fake TomTom
 { const P = { bengaluru: { tz: 'Asia/Kolkata', points: [{ id: 'orr_east', lat: 12.93, lng: 77.68 }, { id: 'hosur', lat: 12.88, lng: 77.64 }, { id: 'irr', lat: 12.95, lng: 77.62 }] } };
-  const env = { DB: d1(), ADDR_SALT: 'a-long-random-salt-for-tests', SITE_ORIGIN: 'https://metroluru.example', TOMTOM_KEY: 'tt-key' }, urls = [];
+  const env = { DB: d1(), ADDR_SALT: 'a-long-random-salt-for-tests', SITE_ORIGIN: 'https://metroluru.example', TOMTOM_KEY: 'tt-key', LIVE_TRAFFIC: 'on' }, urls = [];
   const fake = async u => { urls.push(u); if (u.includes('12.95')) return new Response('nope', { status: 403 }); return new Response(JSON.stringify({ flowSegmentData: { currentSpeed: u.includes('12.93') ? 14 : 30.4, freeFlowSpeed: 45, confidence: 0.92, roadClosure: false } })); };
   const peak = Date.parse('2026-12-01T12:37:00Z');   // 6:07 pm in Bengaluru
   const r1 = await sampleTraffic(env, P, peak, fake);
@@ -159,6 +159,7 @@ function d1() { const db = new DatabaseSync(':memory:'); db.exec(fs.readFileSync
   ok(prof.days === 2 && prof.speedShare.weekday[18] > 0.4 && prof.speedShare.weekday[18] < 0.5 && prof.speedShare.weekend[10] > 0.4 && prof.speedShare.weekday[3] === null, `traffic: average speed share by hour, weekday and weekend (${prof.speedShare.weekday[18]})`);
   const post = (k) => w.fetch(new Request('https://plans.example.org/api/traffic/sample', { method: 'POST', headers: k ? { Authorization: 'Bearer ' + k } : {} }), { ...env, ADMIN_KEY: 'key-123' });
   ok((await post()).status === 401 && (await post('wrong')).status === 401, 'traffic: only the owner can start a round');
+  ok((await w.fetch(new Request('https://plans.example.org/api/traffic/now?city=bengaluru'), { ...env, LIVE_TRAFFIC: undefined })).status === 404, 'traffic: switched off, no live roads');
   let sampled = 0; const w3 = makeWorker(knownLines(), undefined, {}); await w3.scheduled({ cron: '7 * * * *' }, env); await w3.scheduled({ cron: DAILY_CRON }, env); sampled++;
   ok(sampled === 1, 'traffic: the hourly job and the daily job both run'); }
 

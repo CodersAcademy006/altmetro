@@ -51,6 +51,7 @@ export function makeWorker(KNOWN, DATA = AGENT_DATA, POINTS = TRAFFIC_POINTS) { 
         if (edge) ctx.waitUntil(edge.put(countKey(url, city), res.clone()));
         return res;
       }
+      if (url.pathname.startsWith('/api/traffic/') && env.LIVE_TRAFFIC !== 'on') return json({ error: 'No live roads.' }, 404);   // off: see research/tomtom.md
       if (url.pathname === '/api/traffic/sample' && req.method === 'POST') {   // the owner starts one round now (same cap and quiet hours)
         if (!await admin()) return json({ error: 'Not allowed.' }, 401);
         const done = await sampleTraffic(env, POINTS); if (ctx && typeof caches !== 'undefined' && caches.default) for (const c of Object.keys(POINTS)) ctx.waitUntil(caches.default.delete(new Request(url.origin + '/api/traffic/now?city=' + c)));
@@ -123,7 +124,7 @@ export function makeWorker(KNOWN, DATA = AGENT_DATA, POINTS = TRAFFIC_POINTS) { 
     }
   },
   // once an hour (see wrangler.toml): live road speeds. Once a day: delete the address codes of earlier days, also when no plan comes in.
-  async scheduled(event, env) { if (event && event.cron && event.cron !== DAILY_CRON) { await sampleTraffic(env, POINTS); return; } await env.DB.prepare('DELETE FROM hits WHERE day < ?').bind(new Date().toISOString().slice(0, 10)).run(); },
+  async scheduled(event, env) { if (event && event.cron && event.cron !== DAILY_CRON) { if (env.LIVE_TRAFFIC === 'on') await sampleTraffic(env, POINTS); return; } await env.DB.prepare('DELETE FROM hits WHERE day < ?').bind(new Date().toISOString().slice(0, 10)).run(); },
 }; }
 export const DAILY_CRON = '17 0 * * *';
 export default makeWorker(PUBLIC_LINES);

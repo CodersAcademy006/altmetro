@@ -99,7 +99,10 @@ wrangler delete --config server/wrangler.toml          # the Worker, with the si
 wrangler d1 delete altmetro-plans                      # the database with all plans
 ```
 
-## Live road speeds (TomTom)
+## Live road speeds (TomTom): OFF since 2026-12-01
+
+TomTom's portal terms forbid storing results and serving one result to many users (clause 11.4), and derived databases (11.6.1). See research/tomtom.md. The code stays, switched off: the Worker answers 404 on /api/traffic/* and the hourly job does nothing unless `LIVE_TRAFFIC = "on"`. The site has `LIVE_ROADS = false` in src/app.js. Switch on only with a written licence from TomTom.
+
 
 - Once an hour (cron `7 * * * *`) the Worker asks the TomTom Traffic API (Flow Segment Data) for the speed at one point of each main road and stores it in D1 (`traffic`). Code: `server/traffic.js`. Points: `server/traffic-points.js` (made by `node scripts/known-lines.mjs`).
 - Key: secret `TOMTOM_KEY` (from Infisical `ALT_METRO_TOM_TOM_API_KEY`). Without it there are no calls.
