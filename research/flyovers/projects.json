@@ -40,7 +40,9 @@
     "https://www.oneindia.com/bengaluru/gta-6-is-finally-here-but-bengalurus-ejipura-flyover-is-still-waiting-after-9-years-8264103.html",
     "https://www.deccanherald.com/india/karnataka/bengaluru/b-smile-to-handle-ejipura-flyover-baiyappanahalli-underbridge-projects-in-bengaluru-3739490"
    ],
-   "note": "Project report: 8,000 to 11,000 PCU per peak hour at each of its 3 junctions; peak flow here = about 30% of that, one way (assumption)."
+   "note": "Project report: 8,000 to 11,000 PCU per peak hour at each of its 3 junctions; peak flow here = about 30% of that, one way (assumption).",
+   "corridor": "irr",
+   "phase": "building"
   },
   {
    "id": "yelahanka",
@@ -75,7 +77,9 @@
    ],
    "sources": [
     "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
-   ]
+   ],
+   "corridor": "doddaballapur",
+   "phase": "building"
   },
   {
    "id": "dommasandra",
@@ -103,7 +107,9 @@
    "sources": [
     "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
    ],
-   "note": "1.4 km takes up to an hour at peak (news, Oct 2026)."
+   "note": "1.4 km takes up to an hour at peak (news, Oct 2026).",
+   "corridor": "sarjapur_out",
+   "phase": "stalled"
   },
   {
    "id": "windtunnel",
@@ -137,7 +143,9 @@
     "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
    ],
    "note": "Last piece of the Old Airport Road signal-free corridor; queues from the earlier underpasses already end here.",
-   "downstreamRatio": 0.9
+   "downstreamRatio": 0.9,
+   "corridor": "oldairport",
+   "phase": "building"
   },
   {
    "id": "hmt",
@@ -165,7 +173,9 @@
    ],
    "sources": [
     "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
-   ]
+   ],
+   "corridor": "orr_west",
+   "phase": "building"
   },
   {
    "id": "annapoorneshwari",
@@ -194,7 +204,9 @@
    ],
    "sources": [
     "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
-   ]
+   ],
+   "corridor": "orr_west",
+   "phase": "stalled"
   },
   {
    "id": "pipeline",
@@ -222,7 +234,9 @@
    ],
    "sources": [
     "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
-   ]
+   ],
+   "corridor": "chord",
+   "phase": "building"
   },
   {
    "id": "ullal",
@@ -247,7 +261,9 @@
    "osmWays": [],
    "sources": [
     "https://www.deccanherald.com/india/karnataka/bengaluru/gba-aims-to-complete-works-on-10-flyovers-underpasses-in-bengaluru-in-2026-3849969"
-   ]
+   ],
+   "corridor": "orr_west",
+   "phase": "stalled"
   },
   {
    "id": "rrnagar",
@@ -274,7 +290,9 @@
     1163891139
    ],
    "sources": [],
-   "note": "The half-built ramp narrows the junction (\"permanent bottleneck\", news)."
+   "note": "The half-built ramp narrows the junction (\"permanent bottleneck\", news).",
+   "corridor": "mysore",
+   "phase": "stalled"
   },
   {
    "id": "varthur",
@@ -300,7 +318,9 @@
    "at": [
     12.9572,
     77.74558
-   ]
+   ],
+   "corridor": "oldairport",
+   "phase": "unknown"
   },
   {
    "id": "mehkri",
@@ -341,7 +361,9 @@
     1576066169
    ],
    "sources": [],
-   "note": "Hebbal carries about 5 lakh vehicles a day."
+   "note": "Hebbal carries about 5 lakh vehicles a day.",
+   "corridor": "bellary",
+   "phase": "planned"
   },
   {
    "id": "ioc",
@@ -373,7 +395,9 @@
    ],
    "sources": [
     "https://www.moneycontrol.com/news/india/bengaluru-s-first-rotary-flyover-work-begins-at-ioc-junction-in-byappanahalli-at-rs-436-crore-14022749.html"
-   ]
+   ],
+   "corridor": "oldmadras",
+   "phase": "building"
   },
   {
    "id": "sadahalli",
@@ -398,7 +422,9 @@
    "approxPosition": true,
    "osmWays": [],
    "sources": [],
-   "nightWorkOnly": true
+   "nightWorkOnly": true,
+   "corridor": "bellary_out",
+   "phase": "night"
   },
   {
    "id": "kanteerava",
@@ -422,7 +448,9 @@
    ],
    "approxPosition": true,
    "osmWays": [],
-   "sources": []
+   "sources": [],
+   "corridor": "orr_west",
+   "phase": "building"
   },
   {
    "id": "okalipuram",
@@ -445,7 +473,95 @@
    ],
    "approxPosition": true,
    "osmWays": [],
-   "sources": []
+   "sources": [],
+   "corridor": "magadi",
+   "phase": "stalled"
+  }
+ ],
+ "past": [
+  {
+   "id": "silkboard",
+   "name": "Silk Board double-decker and Ragigudda flyover",
+   "osm": [
+    "Silkboard Double Decker Flyover",
+    "Ragigudda-Silk Board Integrated Flyover"
+   ],
+   "opened": "2024-07 (first deck), 2026-04 (fully)",
+   "cost": "₹449 cr (5.12 km with loops)",
+   "evidence": [
+    "Two months after the first deck opened, police data showed 56% less congestion; queues on all approaches fell from 19 km to 10 km a day.",
+    "In the first week the queue at the Ragigudda junction grew to 6 km a day. One commuter's HSR to Marathahalli trip went from 20 to 30 minutes to 45 to 60.",
+    "After the full opening (Apr 2026) the jam moved to the Ragigudda exit and toward JP Nagar."
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/silk-board-double-decker-flyover-cuts-congestion-by-half-reveals-police-data-3208886",
+    "https://deccanherald.com/india/karnataka/bengaluru/double-decker-flyover-has-shifted-the-congestion-2-3133561",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/new-flyover-eases-silk-board-crawl-but-creates-fresh-jam-at-bengalurus-ragigudda-3989694",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/bengalurus-double-decker-flyover-fully-open-on-trial-basis-set-to-decongest-central-silk-board-junction-3977042"
+   ]
+  },
+  {
+   "id": "hebbal",
+   "name": "Hebbal flyover loops",
+   "osm": [
+    "Hebbal Flyover"
+   ],
+   "opened": "2025-08 (loop 1), 2025-12 (loop 2)",
+   "cost": "₹80 cr (700 m loop)",
+   "evidence": [
+    "Loop 1: 31% less congestion (morning 37%, evening 32%); on the first day only 17%.",
+    "Jams moved to Mehkri Circle and CBI Road; after loop 2 the tail-back sometimes reached Baptist Hospital."
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/hebbal-flyover-loop-opened-cops-say-congestion-down-by-25-30-3686513",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/commuters-rejoice-as-hebbal-flyovers-city-bound-loop-cuts-travel-time-by-25-3842922"
+   ]
+  },
+  {
+   "id": "hosakerehalli",
+   "name": "Hosakerehalli flyover",
+   "osm": [
+    "Hosakerehalli Flyover"
+   ],
+   "opened": "2025-11",
+   "cost": null,
+   "evidence": [
+    "Work began in Aug 2020 with a 15-month deadline: it took 5 years.",
+    "Seven weeks after opening, commuters said it moved the bottleneck to the Janata Bazar signal, with a queue over 1 km."
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/bengalurus-hosakerehalli-flyover-offers-little-relief-say-commuters-3850805"
+   ]
+  },
+  {
+   "id": "peenya",
+   "name": "Peenya flyover (closures for repair)",
+   "osm": [
+    "Goraguntepalya Flyover"
+   ],
+   "opened": "2010",
+   "cost": "₹32 cr repair",
+   "evidence": [
+    "When the 4.2 km flyover is shut, the 15 to 20 minute crossing takes over an hour: what removing road space does."
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/repair-work-on-bengalurus-peenya-flyover-triggers-major-traffic-snarls-3992508"
+   ]
+  },
+  {
+   "id": "ecity",
+   "name": "Electronic City elevated tollway",
+   "osm": [
+    "Electronic City Flyover"
+   ],
+   "opened": "2010",
+   "cost": null,
+   "evidence": [
+    "It carried only about 20% of Hosur Road traffic: 40,000 to 45,000 trips a day in 2012 to 2013."
+   ],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/electronics-city-tollway-causing-rs-2288624"
+   ]
   }
  ]
 }

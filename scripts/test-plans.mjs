@@ -125,7 +125,7 @@ function d1() { const db = new DatabaseSync(':memory:'); db.exec(fs.readFileSync
     ok(!hits().some(x => x.day === '2020-01-02'), 'worker: the first request of a day deletes the address codes of earlier days'); }
   { const rpc = async (method, params) => (await (await call('/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json());
     const tl = await rpc('tools/list'), init = await rpc('initialize', { protocolVersion: '2025-06-18' }), ch = await rpc('tools/call', { name: 'get_people_choice', arguments: {} });
-    ok(tl.result.tools.length === 8 && tl.result.tools.every(t => t.annotations.readOnlyHint) && init.result.protocolVersion === '2025-06-18', 'mcp: 8 read-only tools, and the old handshake works');
+    ok(tl.result.tools.length === 9 && tl.result.tools.every(t => t.annotations.readOnlyHint) && init.result.protocolVersion === '2025-06-18', 'mcp: 9 read-only tools, and the old handshake works');
     ok(!ch.result.isError && ch.result.structuredContent.plans === (await sum()).n, 'mcp: the people\'s choice tool reads the live count');
     ok(!tl.result.tools.some(t => /send|submit|post/.test(t.name)), 'mcp: no tool can send a plan'); }
   ok((await call('/api/plans/export?city=bengaluru')).status === 401 && (await call('/api/plans/export?city=bengaluru', { headers: { Authorization: 'Bearer wrong' } })).status === 401 && (await call('/api/plans/recount?city=bengaluru', { method: 'POST' })).status === 401 && (await call('/api/plans/export?city=bengaluru', { headers: { Authorization: 'Bearer key-123' } }, { ...env, ADMIN_KEY: '' })).status === 401, 'worker: the data download and the recount need the key');

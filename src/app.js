@@ -8,6 +8,7 @@ import { initSubmit, drawSendState, syncHash, readHash, planHash } from './submi
 import { marginalOf } from './marginal.js';
 import { registerWebMcp } from './webmcp.js';
 import { addPortals } from './blackhole.js';
+import { addWorksLayers, drawWorks } from './roadworks.js';
 export { fmt, S, M, D, OPEN, CAND, PAR, WORLD0, CITY, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short };
 
 // ------------------------------------------------------------------ what the city pack says about the screen
@@ -67,6 +68,7 @@ async function initMap() {
   map.addLayer({ id: 'grid', type: 'fill', source: 'grid', paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'v'], 0, 'rgba(0,0,0,0)', 0.15, '#213a5c', 0.4, '#2f7f8f', 0.7, '#e2b93b', 1, '#ff6b4a'], 'fill-opacity': 0.55 } });
   map.addLayer({ id: 'corridors', type: 'line', source: 'corridors', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'rel'], 0, '#b8473f', 0.03, '#c9832e', 0.08, '#c9c13a', 0.15, '#39d98a'], 'line-width': z(['*', ['get', 'w'], 0.55], ['*', ['get', 'w'], 1.9]), 'line-opacity': 0.42 } });
   map.addLayer({ id: 'corr-hit', type: 'line', source: 'corridors', paint: { 'line-width': 18, 'line-opacity': 0 } });
+  addWorksLayers(map);
   map.addLayer({ id: 'ghost', type: 'line', source: 'ghost', filter: ['!', ['get', 'sub']], layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 3.8, 2.4], 'line-dasharray': [1.2, 1.8], 'line-opacity': ['case', ['get', 'sel'], 1, 0.6] } });
   map.addLayer({ id: 'ghost-sub', type: 'line', source: 'ghost', filter: ['get', 'sub'], paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 3.8, 2.4], 'line-dasharray': [4, 1.2, 0.5, 1.2], 'line-opacity': ['case', ['get', 'sel'], 1, 0.6] } });
   map.addLayer({ id: 'ghost-hit', type: 'line', source: 'ghost', paint: { 'line-width': 16, 'line-opacity': 0 } });
@@ -87,6 +89,8 @@ async function initMap() {
   hover('corr-hit', p => h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
   hover('lines-hit', p => h`${p.name}<small>${p.hint}</small>`);
   let handled = false; const pick = (layer, fn) => map.on('click', layer, e => { if (handled) return; handled = true; setTimeout(() => handled = false, 0); fn((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties); });
+  hover('works-dot', p => h`${p.name}<small>${{ building: 'Being built', stalled: 'Stalled', open: 'Open', planned: 'Planned', night: 'Being built (night work)', past: 'Opened earlier', unknown: 'Status unclear' }[p.state] || ''} · ${S.world.year}</small>`);
+  pick('works-dot', p => select({ type: p.type, id: p.id }, false, true)); pick('works-hit', p => select({ type: p.type, id: p.id }, false, true));
   pick('stations', p => select(p.ghost ? { type: 'line', id: p.line } : { type: 'station', id: p.h }, false, true));
   pick('lines-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('ghost-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('corr-hit', p => select({ type: 'corridor', id: p.id }, false, true));
 }
@@ -149,6 +153,7 @@ function drawLegend() {
     ${L.crowd && row(h`<span class="ramp" style="background:linear-gradient(90deg,#3b82f6,#39d98a,#ffc857,#ff5a4d)"></span>`, 'Peak load: blue = empty, red = over capacity.')}
     ${L.people && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, `People per cell (${VIEW.cellLabel}) in ${S.world.year}.`)}${row(h`${ico(ART.house(), 12)}${ico(ART.block(), 11)}${ico(ART.tower(), 10)}`, 'Low, medium, high density.')}`}
     ${L.jobs && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, 'Jobs per cell. An estimate, not a count.')}${row(h`${ico(ART.shop(), 14)}${ico(ART.office(), 10)}`, 'Some jobs, many jobs.')}`}
+    ${L.works && h`${row(h`<svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#ff9f1c" stroke-width="4" stroke-dasharray="6 3"/></svg>`, `Being built in ${S.world.year}. Grey: stalled. Blue: open by then.`)}${row(h`<svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#e8edf5" stroke-width="2.5" opacity=".6"/></svg>`, 'Past flyovers: click one to see what it did.')}`}
     ${row(h`<svg width="40" height="6"><line x1="0" y1="3" x2="40" y2="3" stroke="#aab" stroke-width="2" stroke-dasharray="3 5"/></svg>`, 'Not built yet. Click a line to inspect it.')}
     <div class="lg tl">Time runs 60 times faster: 1 second = 1 minute. Models are not to scale.</div></details>`);
   $('#legend details').addEventListener('toggle', e => { S.legendOpen = e.target.open; });
@@ -241,13 +246,14 @@ export function toggle(id) {
   setChosen([...ids]); if (ids.has(id)) select({ type: 'line', id }, false);
 }
 export function select(sel, fly = true, show = fly) {
-  S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations();
+  S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations(); drawWorks(map);
+  if (fly && (sel.type === 'work' || sel.type === 'pastwork')) { const w = sel.type === 'work' ? M.works.find(x => x.id === sel.id) : null; if (w) map.easeTo({ center: [w.at[1], w.at[0]], zoom: Math.max(map.getZoom(), 13.2), duration: 900 }); }
   if (fly && sel.type === 'line') { const L = M.lineById[sel.id], b = new maplibregl.LngLatBounds(); L.path.forEach(p => b.extend([p[1], p[0]])); map.fitBounds(b, { duration: 900, maxZoom: 12.5, padding: 40 }); }
 }
 function recompute() {
   S.sc = S.chosen.size ? M.scenario([...OPEN, ...S.chosen], S.world, S.ref) : S.ref; S.imp = M.impact(S.sc, S.ref);
   renderCards(); renderBudget(); renderKpis(); renderCity(); renderDetail(); renderMissions(); renderWorld();
-  if (map) { drawLines(); drawStations(); drawCorridors(); drawLinks(); drawGrid(); buildScene(); }
+  if (map) { drawLines(); drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawWorks(map); if (S.layers.works) drawLegend(); buildScene(); }
   drawSendState(); syncHash();   // the page address always holds the plan, so a copied link opens the same plan
 }
 // Set a whole plan at once (from a shared link or from "the people's plan"): the lines, and the world.
@@ -296,7 +302,7 @@ $('#layers').addEventListener('click', e => { const b = e.target.closest('button
   if (b.id === 'btn-tilt') { const p = map.getPitch() > 5; map.easeTo({ pitch: p ? 0 : 52, bearing: p ? 0 : -18, duration: 900 }); b.classList.toggle('on', !p); return; }
   const k = b.dataset.layer; S.layers[k] = !S.layers[k]; if (k === 'people' && S.layers[k]) S.layers.jobs = false; if (k === 'jobs' && S.layers[k]) S.layers.people = false;
   document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer]));
-  drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawLegend(); buildScene(); });
+  drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawWorks(map); drawLegend(); buildScene(); });
 
 export const isToday = () => Object.keys(WORLD0).every(k => S.world[k] === WORLD0[k]);
 // ------------------------------------------------------------------ top numbers
@@ -362,7 +368,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $('#about').hidden = 
 // ------------------------------------------------------------------ keyboard shortcuts
 const KEYS = [['Panels'], ['H', 'Hide or show all panels (map only)'], ['T', 'Hide or show the numbers at the top'], ['[', 'Hide or show the left panel'], [']', 'Hide or show the right panel'],
   ['Go to'], ['L', 'Lines'], ['W', 'World'], ['C', 'City'], ['S', 'Selected'], ['M', 'Missions'], ['D', 'Data and model'],
-  ['Map'], ['1 to 6', 'Riders, road traffic, trains, people, jobs, crowding'], ['7', '3D tilt'], ['R', 'Back to the whole city'], ['+ −', 'Zoom (click the map first)'],
+  ['Map'], ['1 to 6', 'Riders, road traffic, trains, people, jobs, crowding'], ['7', '3D tilt'], ['8', 'Road works (flyovers and underpasses being built)'], ['R', 'Back to the whole city'], ['+ −', 'Zoom (click the map first)'],
   ['Plan'], ['P', 'Run the years'], ['Esc', 'Close a window'], ['?', 'This list']];
 function openKeys() { put($('#dlg-body'), h`<h2>Keyboard shortcuts</h2><div class="keys">${KEYS.map(k => k.length === 1 ? h`<h4>${k[0]}</h4>` : h`<span><kbd>${k[0]}</kbd></span><span>${k[1]}</span>`)}</div>`); $('#dlg').hidden = false; $('#dlg-x').focus({ preventScroll: true }); }
 $('#btn-keys').onclick = openKeys;
@@ -386,6 +392,7 @@ addEventListener('keydown', e => {
   if (lk === 'r') return go(() => { if (map) map.easeTo({ center: MAPV.center, zoom: MAPV.zoom ?? 10.5, pitch: 0, bearing: 0, duration: 800 }); $('#btn-tilt').classList.remove('on'); });
   if (k >= '1' && k <= '6') return go(() => document.querySelector(`#layers [data-layer="${LAYER_KEYS[+k - 1]}"]`).click());
   if (k === '7') return go(() => $('#btn-tilt').click());
+  if (k === '8') return go(() => document.querySelector('#layers [data-layer="works"]').click());
 });
 
 // ------------------------------------------------------------------ start

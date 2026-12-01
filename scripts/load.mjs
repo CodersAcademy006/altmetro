@@ -6,6 +6,7 @@ export const cityUrl = (id, name) => new URL(`cities/${id}/${name}`, root);
 export function readCity(id = 'bengaluru', { calibrated = true } = {}) {
   const json = name => JSON.parse(fs.readFileSync(cityUrl(id, name), 'utf8')), b = fs.readFileSync(cityUrl(id, 'skim.bin'));
   let CAL = null; if (calibrated) try { CAL = json('calibration.json'); } catch (e) { /* not fitted yet */ }
-  return cleanPack({ id, city: json('city.json'), D: json('data.json'), skim: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), CAL });
+  let works = null; try { works = json('roadworks.json'); } catch (e) { /* no road works */ }
+  return cleanPack({ id, city: json('city.json'), D: json('data.json'), skim: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), CAL, works });
 }
 export const cityIds = () => fs.readdirSync(new URL('cities/', root)).filter(d => fs.existsSync(cityUrl(d, 'city.json')));

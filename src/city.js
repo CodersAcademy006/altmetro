@@ -23,8 +23,8 @@ export async function loadCity(id, root = '', opt = {}) {
   const base = `${root}cities/${id}/`, get = async (f, kind) => { const r = await fetch(base + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return kind === 'bin' ? r.arrayBuffer() : r.json(); };
   const unpack = async () => { const r = await fetch(base + 'skim.bin.gz'); if (!r.ok || !r.body) throw new Error('no gzip copy'); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
   const skimP = opt.gzip && typeof DecompressionStream !== 'undefined' ? unpack().catch(() => get('skim.bin', 'bin')) : get('skim.bin', 'bin');
-  const [city, D, skim, CAL] = await Promise.all([get('city.json'), get('data.json'), skimP, get('calibration.json').catch(() => null)]);
-  return cleanPack({ id, city, D, skim, CAL });
+  const [city, D, skim, CAL, works] = await Promise.all([get('city.json'), get('data.json'), skimP, get('calibration.json').catch(() => null), get('roadworks.json').catch(() => null)]);
+  return cleanPack({ id, city, D, skim, CAL, works });
 }
 
 // ---- numbers and money, the way the city writes them

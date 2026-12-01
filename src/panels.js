@@ -4,6 +4,7 @@ import { h, put, $ } from './dom.js';
 import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB, PATHS, YEARS, YEAR0, YEAR1, growthOf, peopleIn, cap } from './core.js';
 import { tagFor, ratingOf, toggle, select, setWorld, isToday } from './app.js';
 import { fill } from './city.js';
+import { stateOf, PAST } from './roadworks.js';
 
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
 const bars = (rows, max, color) => h`<div class="rows">${rows.map(r => h`<div class="row" data-sel="${r.sel || ''}"><span class="nm" title="${r.name}">${r.name}</span><span class="bx"><i style="width:${Math.max(1, r.v / max * 100)}%;background:${r.color || color}"></i>${r.mark ? h`<u style="left:${Math.min(100, r.mark / max * 100)}%" title="${r.markTitle}"></u>` : ''}</span><span class="vl">${r.label}</span></div>`)}</div>`;
@@ -86,6 +87,11 @@ export function renderDetail() {
         ${o && TEXT.countNote && isToday() && !S.chosen.size ? h`<p class="note">${TEXT.countNote}</p>` : ''}</div>`);
     return;
   }
+  if (sel.type === 'work') { renderWork(el, M.works.find(w => w.id === sel.id)); return; }
+  if (sel.type === 'pastwork') { const p = PAST.find(x => x.id === sel.id); if (!p) return;
+    put(el, h`<div class="sec"><div class="big" style="font-size:22px">${p.name}</div><div class="sub">Opened ${p.opened}${p.cost ? ' · ' + p.cost : ''}</div></div>
+      <div class="sec"><h3>What it did</h3>${p.evidence.map(e => h`<p class="note" style="color:var(--ink)">${e}</p>`)}</div>
+      <div class="sec"><p class="note">The pattern: the junction gets better at once, the queue moves to the next signal within days, and in about 5 years traffic grows into the new space.</p>${sources(p)}</div>`); return; }
   if (sel.type === 'corridor') {
     const c = S.imp.corridors.find(x => x.id === sel.id), d = M.C.find(x => x.id === sel.id);
     put(el, h`<div class="sec"><div class="big" style="font-size:22px">${c.name}</div><div class="sub">Road corridor, ${d.km} km</div></div>
@@ -111,6 +117,21 @@ export function renderDetail() {
     ${st && hubs.length ? h`<div class="sec"><h3>Its busiest stations</h3>${bars(hubs.map(s => ({ name: short(s.name), v: s.board, color: L.color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), hubs[0].board)}</div>` : ''}
     <div class="sec">${sources(L)}</div>`);
   const b = $('#d-toggle'); if (b) b.onclick = () => toggle(L.id); wire(el);
+}
+
+// ------------------------------------------------------------------ road works (flyovers and underpasses being built)
+const STATE_TXT = { building: 'Being built', stalled: 'Stalled', open: 'Open', planned: 'Planned, not started', night: 'Being built, at night only', unknown: 'Status unclear' };
+function renderWork(el, w) {
+  if (!w) { put(el, h`<div class="empty">This road work is not in the data.</div>`); return; }
+  const st = stateOf(w), I = w.impact || {}, y = S.world.year, rows = [['Before work', I.before, '#8fa3c0'], ['While it is built', I.building, '#ff9f1c'], ['When it opens', I.opened, '#39d98a'], ['5 years after opening', I.longRun, '#7cdcff'], ['5 years, no flyover', I.longNoBuild, '#8a93a3']];
+  const mx = Math.max(...rows.map(r => r[1] || 0), 1), late = w.target && w.start ? '' : '';
+  put(el, h`<div class="sec"><div class="big" style="font-size:22px">${w.name}</div><div class="sub">${w.road}${w.approxPosition ? ' · position approximate' : ''}</div></div>
+    <div class="sec"><h3>Facts</h3><div class="kv"><span>Status (late 2026)</span><b>${w.status}</b>${w.start ? h`<span>Work started</span><b>${w.start}</b>` : ''}${w.target ? h`<span>Latest target</span><b>${w.target}</b>` : ''}${w.cost ? h`<span>Cost</span><b>${w.cost}</b>` : ''}
+      ${I.yearsUnderWork ? h`<span>Years of work so far</span><b>${I.yearsUnderWork}</b>` : ''}<span>In ${y} (World tab)</span><b>${STATE_TXT[st.state] || st.state}${st.open && st.state !== 'open' ? ` · assumed open in ${st.open}` : ''}</b></div>${w.note ? h`<p class="note">${w.note}</p>` : ''}</div>
+    <div class="sec"><h3>Delay for each vehicle, morning peak (model)</h3>${bars(rows.map(r => ({ name: r[0], v: r[1] || 0, color: r[2], label: (r[1] || 0).toFixed(1) + ' min' })), mx)}
+      <p class="note">${I.divertedPerHour ? `While it is built, about ${fmt.n(I.divertedPerHour)} vehicles an hour take side roads. ` : ''}When it opens, the junction gets about ${Math.round((I.junctionRelief || 0) * 100)}% better, but the next signal waits about ${I.nextSignalDelayFactor} times longer: the queue moves there. After 5 years most of the gain is gone, because traffic grows into the new space.</p>
+      ${I.lostVehicleHoursSoFar ? h`<p class="note">Time lost to the works so far: up to <b>${fmt.lakh(I.lostVehicleHoursSoFar)} vehicle-hours</b>, worth up to <b>${fmt.cur}${fmt.n(I.lostValueCrore)} crore</b> at ${fmt.cur}244 an hour (upper limit: it assumes the lanes were lost the whole time).</p>` : ''}</div>
+    <div class="sec"><p class="note">A small junction model, checked against Silk Board, Hebbal and Hosakerehalli. Rough sizes: traffic counts and lane losses are estimates. The World tab's Year moves this work through its phases, and the city model's road times follow.</p>${sources(w)}</div>`);
 }
 
 // ------------------------------------------------------------------ missions

@@ -106,5 +106,20 @@ export function inspect(pack) {
 export function cleanPack(pack) {
   const { errors } = inspect(pack);
   if (errors.length) throw new Error(`The city pack "${pack.id}" has ${errors.length} problem${errors.length > 1 ? 's' : ''}: ${errors.slice(0, 3).join('; ')}`);
-  pack.D.city = pack.city; return pack;
+  pack.D.city = pack.city; pack.D.roadworks = cleanWorks(pack.works); return pack;
+}
+// Road works (optional file roadworks.json): flyovers and underpasses being built. Data only; texts cut, links made safe, numbers checked.
+const PHASES = ['building', 'stalled', 'planned', 'night', 'unknown'];
+export function cleanWorks(R) {
+  if (!R || typeof R !== 'object' || !Array.isArray(R.works)) return null;
+  const pt = q => Array.isArray(q) && q.length === 2 && q.every(isNum) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180;
+  const paths = ps => (Array.isArray(ps) ? ps : []).filter(Array.isArray).slice(0, 60).map(l => l.filter(pt).slice(0, 400)).filter(l => l.length > 1);
+  const num = v => (isNum(v) ? v : 0), links = s => (Array.isArray(s) ? s : []).map(safeUrl).filter(Boolean).slice(0, 8);
+  const works = R.works.filter(w => w && ID.test(String(w.id || '')) && pt(w.at)).slice(0, 80).map(w => ({ id: w.id, name: text(w.name || w.id, 120), kind: w.kind === 'underpass' ? 'underpass' : 'flyover',
+    road: text(w.road || '', 120), status: text(w.status || '', 160), phase: PHASES.includes(w.phase) ? w.phase : 'unknown', start: text(w.start || '', 10) || null, target: text(w.target || '', 10) || null,
+    cost: w.cost ? text(w.cost, 80) : null, note: w.note ? text(w.note, 400) : null, sources: links(w.sources), corridor: String(w.corridor || ''), at: w.at, approxPosition: !!w.approxPosition, path: paths(w.path),
+    impact: w.impact && typeof w.impact === 'object' ? Object.fromEntries(Object.entries(w.impact).map(([k, v]) => [k, num(v)])) : null }));
+  const past = (Array.isArray(R.past) ? R.past : []).filter(p => p && ID.test(String(p.id || ''))).slice(0, 40).map(p => ({ id: p.id, name: text(p.name || p.id, 120), opened: text(p.opened || '', 80), cost: p.cost ? text(p.cost, 80) : null,
+    evidence: (Array.isArray(p.evidence) ? p.evidence : []).slice(0, 6).map(e => text(e, 400)), sources: links(p.sources), at: pt(p.at) ? p.at : null, path: paths(p.path) }));
+  return { asOf: text(R.asOf || '', 10), works, past };
 }

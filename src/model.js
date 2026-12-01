@@ -47,6 +47,7 @@ export const DEFAULTS = {
   busCo2Pkm: 15.2,         // grams of CO2 per bus passenger-km
   parkingRadiusKm: 7,      // the parking or congestion charge applies to trips that end this close to the centre
   freeFlowKmh: 40, peakKmh: 18.2, outerKmh: 30, outerFreeKmh: 60, bprA: 0.15, bprB: 4,
+  worksDayShare: 0.315,    // road works: the delays are for the 3 peak hours, which carry 3 x 10.5% of a day's trips (peakHourShare); outside the peak a junction flows
   inducedLong: 0.75,       // long run: share of freed road space that refills (Duranton & Turner 2011: about 1.0 for highways; about 0.75 for other roads)
   peakHourShare: 0.105, peakDirShare: 0.8, trainCapacity: 2000, peakHeadwayFactor: 0.75,
   // Crowding. Riding time counts more as a train fills up: nothing up to 40% of full load (seats and easy standing), then rising to
@@ -183,6 +184,30 @@ export function createModel(D, skimBuf, CAL = null) {
     return kMean * Math.exp(s / (ws + 1));
   }
 
+  // ---------- road works (flyovers and underpasses being built): each changes the time to pass its junction, by year.
+  // Today's counts and speeds already include the works of today, so the change is measured against today (WORLD0.year).
+  // While a work is under way, a vehicle loses (building - before) minutes; after it opens it gains (before - opened), and over 5 years
+  // the gain shrinks to (longNoBuild - longRun) as traffic grows into it. A trip on a corridor passes the junction with a chance of
+  // (km on the corridor / corridor length). Minutes per vehicle come from scripts/flyover-impact.mjs (roadworks.json).
+  const WORKS = (D.roadworks?.works || []).filter(w => w.impact && C.some(c => c.id === w.corridor));
+  const openYear = w => { const t = +(String(w.target || '').slice(0, 4)) || 0; return w.phase === 'building' ? Math.max(t, WORLD0.year + 1) : w.phase === 'stalled' ? Math.max(t, WORLD0.year + 3) : w.phase === 'night' ? Math.max(t, WORLD0.year + 1) : null; };
+  function workState(w, year, longRun) {
+    const o = openYear(w), I = w.impact; if (!o) return { state: w.phase, extra: 0 };
+    const S = PAR.worksDayShare;   // the minutes are for the peak hours only
+    if (year < o) return { state: w.phase === 'stalled' ? 'stalled' : 'building', extra: w.phase === 'night' ? 0 : S * (I.building - I.before), open: o };
+    // after opening the gain fades as traffic grows into the new space: to a quarter of it after 5 years (Hymel 2019: speeds back near the old level in about 5 years)
+    const k = longRun ? 1 : Math.min(1, (year - o) / 5);
+    return { state: 'open', extra: S * (I.opened - I.before) * (1 - 0.75 * k), open: o };
+  }
+  const wkCache = new Map();
+  function workMinutes(year, longRun) {
+    if (!WORKS.length) return null; const key = year + (longRun ? 'L' : ''); if (wkCache.has(key)) return wkCache.get(key);
+    const per = new Float64Array(C.length); let any = false;
+    for (const w of WORKS) { const c = C.findIndex(x => x.id === w.corridor), now = workState(w, WORLD0.year, false).extra, then = workState(w, year, longRun).extra;
+      if (then !== now) { per[c] += (then - now) / C[c].km; any = true; } }   // minutes per km of the corridor
+    const out = any ? per : null; wkCache.set(key, out); return out;
+  }
+
   // ---------- stations within reach of each cell, for all stations of all lines. The places are fixed, so this is worked out once.
   // A cell can use every station within maxFeederKm. Walking works for the near ones; the rest need a bus, a taxi or a two-wheeler.
   // (End-of-line stations draw riders from far beyond the last stop.) Weak options fade out through their long access time.
@@ -235,8 +260,8 @@ export function createModel(D, skimBuf, CAL = null) {
     // --- road times in this world: growth slows roads, working from home and new road space speed them up
     const capGain = W.roadCap * (W.longRun ? 1 - A.inducedLong : 1);   // in the long run most new road space fills up again
     const loadF = grow * (1 - W.wfh * 0.6) / (1 + capGain), slow = Math.max(A.slowMin, Math.min(A.slowMax, Math.pow(loadF, A.loadPower)));
-    const T = new Float32Array(Z * Z), sav = opt.saving;
-    for (let i = 0; i < Z * Z; i++) { const t = T0[i] * slow; T[i] = sav ? Math.max(t * 0.5, t - sav[i]) : t; }
+    const T = new Float32Array(Z * Z), sav = opt.saving, wk = W.roadworks === false ? null : workMinutes(W.year, W.longRun);
+    for (let i = 0; i < Z * Z; i++) { let t = T0[i] * slow; if (wk) { const a = C1[i]; if (a !== 0xFFFF) { t += (a & 2047) / 20 * wk[a >> 11]; const b = C2[i]; if (b !== 0xFFFF) t += (b & 2047) / 20 * wk[b >> 11]; } if (t < 0.5) t = 0.5; } T[i] = sav ? Math.max(t * 0.5, t - sav[i]) : t; }
     // --- metro: shortest generalised-time paths between hubs (waits and transfers weighted)
     // Each step of a path carries: weighted minutes (what people feel), the track link (or -1 for a change of train), real minutes.
     const adj = new Map(actP.map(p => [p.i, []])), wait = id => waitMin(headway(id)) * A.waitWeight;
@@ -376,6 +401,6 @@ export function createModel(D, skimBuf, CAL = null) {
       netCo2: metroCo2 - roadCo2 - fuelCo2 - busCo2, hoursSaved, pmKg: sum('pm') / 1000, noxKg: sum('nox') / 1000, cost, newKm, costPerRider: dJ > 0 && cost > 0 ? cost * costUnit / dJ : null, ridersPerKm: newKm > 0 ? dJ / newKm : 0, dFare: sc.fareRev - ref.fareRev };
   }
 
-  return { city, PAR, WORLD0, fareOf, subFareOf, fareIndex, costUnit, counted, centre: [cLat0, cLng0], cellKm2, lines, lineById, P, H, links, C, Z, zLat, zLng, DK, T0, centreKm, zRural, pop: pop0, jobs: jobs0, popTot, jobTot, landUse, grid: G, cellLat, cellLng, cellZone, run, crowdOf, distribute, scenario, impact, factor, setCal, kFit,
+  return { works: WORKS, workState, city, PAR, WORLD0, fareOf, subFareOf, fareIndex, costUnit, counted, centre: [cLat0, cLng0], cellKm2, lines, lineById, P, H, links, C, Z, zLat, zLng, DK, T0, centreKm, zRural, pop: pop0, jobs: jobs0, popTot, jobTot, landUse, grid: G, cellLat, cellLng, cellZone, run, crowdOf, distribute, scenario, impact, factor, setCal, kFit,
     setBeta: b => { beta = b; }, getBeta: () => beta };
 }

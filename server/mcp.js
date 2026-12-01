@@ -18,6 +18,7 @@ const TOOLS = [
   { name: 'make_plan_link', description: 'Make a link that opens a plan on the map. The model simulates it in the page. World settings are optional.', inputSchema: { type: 'object', properties: {
     lines: { type: 'array', items: { type: 'string' }, description: 'ids of future lines (see list_lines)' }, year: { type: 'integer', description: 'year of the city, 2026 to 2051' }, path: str('growth path', { enum: ['low', 'central', 'high'] }),
     fare: { type: 'number', description: 'metro fares as a factor of today (0.5 to 2)' }, freq: { type: 'number', description: 'metro trains per hour as a factor (0.5 to 2)' }, longRun: { type: 'boolean', description: 'long run: people move homes and jobs; freed roads fill again' } }, required: ['lines'] } },
+  { name: 'get_roadworks', description: 'Flyovers and underpasses being built or stalled in Bengaluru: status, start, target, cost, and modelled delay per vehicle (morning peak) before work, while built, at opening, and 5 years on with and without the flyover. Also what past flyovers did (Silk Board, Hebbal and others).', inputSchema: { type: 'object', properties: { id: str('optional: one project id, for example "ejipura"') } } },
   { name: 'search', description: 'Search lines and counted stations by name.', inputSchema: { type: 'object', properties: { query: str('words to look for') }, required: ['query'] } },
 ].map(t => ({ ...t, annotations: { ...RO, title: t.name.replace(/_/g, ' ') } }));
 
@@ -50,6 +51,7 @@ export function makeMcp(DATA, summary) {
       const ws = Object.entries(w).filter(([k, v]) => A.worldSettings[k] !== undefined && v != null).map(([k, v]) => `${k}:${v === true ? 1 : v}`);
       const url = `${A.site}/#p=${[...new Set(ok)].sort().join('.')}${ws.length ? '&w=' + ws.join(',') : ''}`;
       return { url, lines: ok, unknown: bad, note: 'Open the link in a browser. The model runs in the page and shows journeys, cost, traffic and air for this plan.' }; },
+    get_roadworks: ({ id } = {}) => { const R = A.roadworks || { works: [], past: [] }; if (id) { const w = R.works.find(x => x.id === id) || R.past.find(x => x.id === id); if (!w) throw new Error(`No road work "${id}".`); return w; } return { asOf: '2026-12-01', method: R.method, works: R.works.map(({ sources, note, ...w }) => w), past: R.past.map(p => ({ id: p.id, name: p.name, opened: p.opened, evidence: p.evidence })) }; },
     search: ({ query }) => { const k = norm(query), words = k.split(' ').filter(Boolean), hit = s => words.every(w => norm(s).includes(w));
       return { lines: A.lines.filter(l => hit(l.name) || hit(l.route) || l.stations.some(hit)).slice(0, 12).map(l => ({ id: l.id, name: l.name, open: l.open, matchStations: l.stations.filter(hit).slice(0, 5) })),
         countedStations: A.stations.filter(s => hit(s.name)).slice(0, 12).map(s => ({ name: s.name, boardingsADay: s.boardingsADay, lines: s.lines })) }; },
