@@ -221,3 +221,23 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 .crow .bx{height:11px;position:relative}.crow .bx i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
 .crow .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}.crow:hover .nm{color:#fff}
 .modal-box code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;font-size:12px}
+
+/* Easter egg: hidden tunnel-road portals and the black hole */
+.portal{display:none;width:14px;height:14px;padding:0;border-radius:50%;color:rgba(170,180,200,.28);background:radial-gradient(circle,#000 35%,rgba(0,0,0,0) 70%);cursor:pointer;transition:color .3s,transform .3s}
+.portal.near{display:block}.portal.close{width:22px;height:22px;color:rgba(190,200,220,.45)}
+.portal:hover,.portal:focus-visible{color:#ffb35c;transform:scale(1.5) rotate(-90deg);outline:none}
+#bh{position:fixed;inset:0;z-index:20;pointer-events:auto;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--x) var(--y),rgba(0,0,0,.15),rgba(0,0,0,.35) 60%)}
+#bh.on{opacity:1}#bh.out{opacity:0;transition:opacity .4s}
+#bh .bh-dust{position:absolute;inset:0;width:100%;height:100%}
+#bh .bh-core{position:absolute;left:var(--x);top:var(--y);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#000;box-shadow:0 0 0 2px rgba(255,190,120,.85),0 0 40px 12px rgba(255,140,60,.35);transition:transform 1.3s cubic-bezier(.7,0,1,.6) 1.4s,box-shadow .5s ease 1.4s}
+#bh.on .bh-core{transform:scale(220);box-shadow:0 0 0 0 rgba(255,190,120,0),0 0 0 0 rgba(255,140,60,0)}
+#bh .bh-disk{position:absolute;left:var(--x);top:var(--y);width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,170,80,0),rgba(255,200,120,.9),rgba(255,120,40,.2),rgba(150,180,255,.7),rgba(255,170,80,0));-webkit-mask:radial-gradient(circle,transparent 28%,#000 31%,#000 46%,transparent 70%);mask:radial-gradient(circle,transparent 28%,#000 31%,#000 46%,transparent 70%);animation:bh-spin .9s linear infinite;transform:scaleY(.42);filter:blur(1px)}
+#bh.done .bh-disk{opacity:0;transition:opacity .6s}
+@keyframes bh-spin{to{rotate:360deg}}
+#bh .bh-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:rgba(10,12,18,.94);border:1px solid rgba(255,190,120,.35);border-radius:18px;padding:24px 26px;color:#c3ccda;font-size:13.5px;box-shadow:0 0 80px rgba(255,140,60,.18);animation:bh-in .6s ease}
+#bh .bh-card[hidden]{display:none}
+#bh .bh-card h2{font-size:22px;color:#ffd9a8;margin-bottom:10px;letter-spacing:-.02em}
+#bh .bh-card p{margin:0 0 8px}#bh .bh-alt{margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(57,217,138,.08);border:1px solid rgba(57,217,138,.25);color:var(--ink)}
+#bh .bh-found{color:var(--dim);font-size:12.5px}#bh .bh-src{font-size:12px;color:var(--mute)}#bh .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+@keyframes bh-in{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}}
+@media (prefers-reduced-motion:reduce){#bh .bh-disk{display:none}#bh .bh-core{transition:none}}

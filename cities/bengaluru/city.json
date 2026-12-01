@@ -738,5 +738,53 @@
     "https://github.com/sandeepkelvadi/altmetro"
    ]
   ]
+ },
+ "easterEgg": {
+  "title": "You fell into the tunnel road",
+  "hint": "A strange hole",
+  "portals": [
+   {
+    "name": "Hebbal portal (north-south tunnel road)",
+    "lat": 13.0405,
+    "lng": 77.5935
+   },
+   {
+    "name": "Silk Board portal (north-south tunnel road)",
+    "lat": 12.9175,
+    "lng": 77.6232
+   },
+   {
+    "name": "KR Puram portal (east-west tunnel road)",
+    "lat": 13.0085,
+    "lng": 77.6955
+   },
+   {
+    "name": "Nayandahalli portal (east-west tunnel road)",
+    "lat": 12.9418,
+    "lng": 77.5218
+   }
+  ],
+  "cost": 17698,
+  "facts": [
+   "The state plans twin tunnel roads for cars: Hebbal to Silk Board (north-south) and KR Puram to Nayandahalli (east-west).",
+   "The north-south tunnel alone is estimated at ₹17,698 crore. The lowest bid came in ₹4,600 crore above that.",
+   "A round trip from Hebbal to Silk Board would cost about ₹640 in tolls.",
+   "IISc: tunnel roads add about 2.7% more vehicles; an Inner Ring metro would cut them by 5.3%."
+  ],
+  "sources": [
+   [
+    "Newslaundry, 19 Nov 2026",
+    "https://www.newslaundry.com/2026/11/19/dk-shivakumars-lasting-legacy-a-bengaluru-tunnel-project-mired-in-questions"
+   ],
+   [
+    "Moneycontrol: IISc on tunnel roads and the Inner Ring metro",
+    "https://www.moneycontrol.com/news/business/bengaluru-traffic-iisc-bats-for-inner-ring-underground-metro-over-dks-tunnel-road-plan-11612841.html"
+   ],
+   [
+    "Swarajya, Oct 2025",
+    "https://swarajyamag.com/karnataka/the-tunnel-to-nowhere-decoding-the-tejasvishivakumar-infra-tussle"
+   ]
+  ],
+  "note": "Portal positions are approximate."
  }
 }

@@ -91,6 +91,9 @@ export function inspect(pack) {
       if (k !== 'lines' && (!c || typeof c !== 'object' || !Object.keys(c).every(o => ['min', 'max', 'below', 'above'].includes(o) && isNum(c[o])))) err(`mission "${ms.t}": "${k}" needs min, max, below or above with a number`); } }
   const cl = city.calibration; if (cl) { for (const id of cl.lines || []) if (!ids.has(id)) err(`city.json: calibration.lines names an unknown line: ${id}`); }
   const ab = city.about; if (ab && Array.isArray(ab.sources)) ab.sources = ab.sources.filter(s => Array.isArray(s) && s.length >= 3).map(s => [text(s[0], 200), text(s[1], 300), safeUrl(s[2])]).filter(s => s[2]);
+  const egg = city.easterEgg; if (egg != null) { if (typeof egg !== 'object' || !Array.isArray(egg.portals)) { warn('city.json: easterEgg needs a list of portals; it is left out'); delete city.easterEgg; }
+    else { egg.portals = egg.portals.filter(q => q && isNum(q.lat) && isNum(q.lng)).slice(0, 12).map(q => ({ name: text(q.name || '', 120), lat: q.lat, lng: q.lng })); egg.title = text(egg.title || '', 120); egg.hint = text(egg.hint || '', 80); egg.note = text(egg.note || '', 300);
+      egg.facts = (Array.isArray(egg.facts) ? egg.facts : []).slice(0, 8).map(f => text(f, 400)); egg.sources = (Array.isArray(egg.sources) ? egg.sources : []).filter(x => Array.isArray(x) && x.length >= 2).map(x => [text(x[0], 200), safeUrl(x[1])]).filter(x => x[1]).slice(0, 6); if (!isNum(egg.cost)) egg.cost = 0; } }
   if (ab && ab.links != null) ab.links = (Array.isArray(ab.links) ? ab.links : []).filter(l => Array.isArray(l) && l.length >= 2).map(l => [text(l[0], 200), safeUrl(l[1])]).filter(l => l[1]).slice(0, 8);
   if (ab && ab.fitRows != null && !Array.isArray(ab.fitRows)) { warn('city.json: about.fitRows must be a list'); ab.fitRows = []; }
   // ---- fitted constants
