@@ -8,6 +8,8 @@
 // The public count is a small table (tally) that is updated with each plan, so no request reads all plans.
 import { validatePlan, tallyKeys, applyTally, summaryFromTally, toCsv, addrKey, CITY_ID, MAX_BODY, PER_CLIENT_DAY, PER_ADDRESS_DAY } from '../src/plan-rules.js';
 import PUBLIC_LINES from './known-lines.js';
+import AGENT_DATA from './agent-data.js';
+import { makeMcp } from './mcp.js';
 
 const enc = new TextEncoder(), hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const sha = async s => crypto.subtle.digest('SHA-256', enc.encode(s));
@@ -20,9 +22,12 @@ const countKey = (url, city) => new Request(url.origin + '/api/plans/summary?cit
 const summary = async (env, city) => summaryFromTally((await env.DB.prepare('SELECT key, n FROM tally WHERE city = ?').bind(city).all()).results.map(r => [r.key, r.n]));
 
 // KNOWN: { cityId: [line ids] } = the cities and lines that exist
-export function makeWorker(KNOWN) { let purged = ''; return {
+export function makeWorker(KNOWN, DATA = AGENT_DATA) { let purged = ''; return {
   async fetch(req, env, ctx) {
-    const url = new URL(req.url); if (!url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    const url = new URL(req.url);
+    // the MCP server: read-only tools for agents (server/mcp.js)
+    if (url.pathname === '/mcp' || url.pathname === '/mcp/') return makeMcp(DATA, city => summary(env, city))(req);
+    if (!url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     const origin = req.headers.get('Origin'), allowed = String(env.SITE_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
     const cors = { ...(origin && allowed.includes(origin) ? { 'Access-Control-Allow-Origin': origin } : {}), 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
     const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors, ...extra } });

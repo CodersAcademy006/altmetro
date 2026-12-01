@@ -1,0 +1,87 @@
+// The MCP server of the public site: POST /mcp (JSON-RPC 2.0 over Streamable HTTP, stateless, read-only, no login).
+// The tools read the city data that the build makes (agent-data.js) and the live count of plans (D1).
+// No tool can send a plan: the count is for people.
+// Protocol: answers both the stateless 2026-07-28 form (server/discover, no handshake) and the older
+// initialize handshake (2025-03-26 to 2025-11-25), so today's clients work too.
+const VERSIONS = ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26'];
+const INFO = { name: 'altmetro', title: 'Bengaluru metro simulator (altmetro.com)', version: '1.0.0' };
+const INSTRUCTIONS = 'Facts and model results for Bengaluru\'s metro and suburban rail (altmetro.com). Open stations use real BMRCL counts; future lines use a transport model: rough sizes, not forecasts. To simulate a plan, make a link with make_plan_link and open it: the model runs in the page. Do not send plans on a person\'s behalf.';
+const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const str = (d, extra = {}) => ({ type: 'string', description: d, ...extra });
+const TOOLS = [
+  { name: 'get_overview', description: 'What the site is, today\'s numbers (rail journeys a day, network km, rail share), how well the model fits, the ready-made plans and where to find more.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'list_lines', description: 'List lines. Each future line shows what it adds when built on its own in today\'s city: new journeys a day, cost, cost per new journey, a rating (Strong, Fair, Weak).', inputSchema: { type: 'object', properties: { kind: str('open, future or all (default all)', { enum: ['open', 'future', 'all'] }), system: str('metro, suburban or all (default all)', { enum: ['metro', 'suburban', 'all'] }), sort: str('name, value (new journeys per money, best first) or riders (default: the site order)', { enum: ['name', 'value', 'riders'] }) } } },
+  { name: 'get_line', description: 'Full facts of one line: route, stations, cost, status, target year, who asks for it, the debate for and against, sources, and model results. Use the id or the name.', inputSchema: { type: 'object', properties: { line: str('line id (for example "irr") or name (for example "Inner Ring Line")') }, required: ['line'] } },
+  { name: 'get_station', description: 'Real ridership of an open station from BMRCL counts: boardings and exits a day, weekday and weekend boardings, and where its riders go.', inputSchema: { type: 'object', properties: { name: str('station name or part of it, for example "Majestic"') }, required: ['name'] } },
+  { name: 'list_plans', description: 'Ready-made plans (Today, Under construction, Official plan, Citizen plan and more) with the model\'s results in today\'s city: journeys, cost, cost per new journey, vehicle trips off the road, air, CO2.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'get_people_choice', description: 'Live count of the plans that people sent on the site: how many plans include each line, and how the official lines compare with the lines that citizens ask for.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'make_plan_link', description: 'Make a link that opens a plan on the map. The model simulates it in the page. World settings are optional.', inputSchema: { type: 'object', properties: {
+    lines: { type: 'array', items: { type: 'string' }, description: 'ids of future lines (see list_lines)' }, year: { type: 'integer', description: 'year of the city, 2026 to 2051' }, path: str('growth path', { enum: ['low', 'central', 'high'] }),
+    fare: { type: 'number', description: 'metro fares as a factor of today (0.5 to 2)' }, freq: { type: 'number', description: 'metro trains per hour as a factor (0.5 to 2)' }, longRun: { type: 'boolean', description: 'long run: people move homes and jobs; freed roads fill again' } }, required: ['lines'] } },
+  { name: 'search', description: 'Search lines and counted stations by name.', inputSchema: { type: 'object', properties: { query: str('words to look for') }, required: ['query'] } },
+].map(t => ({ ...t, annotations: { ...RO, title: t.name.replace(/_/g, ' ') } }));
+
+const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
+const n = v => (v == null ? v : Math.round(v).toLocaleString('en-IN'));
+const lineCard = (l, cur) => l.open ? { id: l.id, name: l.name, system: l.system, km: l.km, ridersADay: l.ridersToday, link: l.link } : { id: l.id, name: l.name, system: l.system, group: l.group, status: l.status, target: l.target, km: l.km, cost: l.cost, costUnit: l.costUnit, costEstimate: l.costEstimate, startsFrom: l.startsFrom, onItsOwn: l.onItsOwn, link: l.link };
+
+export function makeMcp(DATA, summary) {
+  const city = Object.keys(DATA)[0], A = DATA[city];
+  const findLine = q => { const k = norm(q); return A.lines.find(l => l.id === String(q).toLowerCase()) || A.lines.find(l => norm(l.name) === k) || A.lines.find(l => norm(l.name).includes(k)); };
+  const tools = {
+    get_overview: () => ({ site: A.site, city: A.city, today: A.today, realCountsFrom: A.ridershipPeriod, fit: A.fit, plans: A.plans.map(p => ({ name: p.name, lines: p.lines.length, newJourneysADay: p.newJourneysADay ?? 0, cost: p.cost ?? 0 })),
+      linesOpen: A.lines.filter(l => l.open).length, linesFuture: A.lines.filter(l => !l.open).length, moreData: { json: `${A.site}/agent/${city}.json`, okf: `${A.site}/okf/index.md`, llms: `${A.site}/llms.txt`, source: 'https://github.com/sandeepkelvadi/altmetro' },
+      note: 'Journeys count a rider once, even with changes of line. Future-line numbers are rough sizes, not forecasts.', builtBy: 'Sandeep Kelvadi (https://sandeepkelvadi.com)' }),
+    list_lines: ({ kind = 'all', system = 'all', sort } = {}) => { let ls = A.lines.filter(l => (kind === 'all' || (kind === 'open') === l.open) && (system === 'all' || (system === 'suburban') === (l.system !== 'metro')));
+      if (sort === 'name') ls = [...ls].sort((a, b) => a.name.localeCompare(b.name));
+      if (sort === 'value') ls = [...ls].sort((a, b) => (a.onItsOwn ? a.onItsOwn.costPerNewJourney : Infinity) - (b.onItsOwn ? b.onItsOwn.costPerNewJourney : Infinity));
+      if (sort === 'riders') ls = [...ls].sort((a, b) => (b.ridersToday ?? b.onItsOwn?.ridersADay ?? 0) - (a.ridersToday ?? a.onItsOwn?.ridersADay ?? 0));
+      return { count: ls.length, lines: ls.map(lineCard) }; },
+    get_line: ({ line }) => { const l = findLine(line); if (!l) throw new Error(`No line "${line}". Use list_lines for the ids.`); return l; },
+    get_station: ({ name }) => { const k = norm(name), hits = A.stations.filter(s => norm(s.name).includes(k));
+      if (!hits.length) throw new Error(`No counted station matches "${name}". Only the stations of the open lines that BMRCL counts are here. Use search.`);
+      return { countsFrom: A.ridershipPeriod, destinationsFrom: A.stationPairPeriod, stations: hits.slice(0, 5) }; },
+    list_plans: () => ({ world: `today's city (${A.city.baseYear}), first years after opening`, plans: A.plans }),
+    get_people_choice: async () => { const s = await summary(city), nm = Object.fromEntries(A.lines.map(l => [l.id, l]));
+      const rows = Object.entries(s.lines || {}).map(([id, c]) => ({ id, name: nm[id]?.name || id, plans: c, share: s.n ? +(c / s.n).toFixed(3) : 0, origin: nm[id]?.origin || null })).sort((a, b) => b.plans - a.plans);
+      return { plans: s.n, averageLinesInAPlan: s.avgLines, lastPlanAt: s.updated ? new Date(s.updated).toISOString() : null, lines: rows, howPeopleTravel: s.mode, whereTheyLive: s.area,
+        note: s.n < 30 ? 'Few plans so far: do not read much into the shares.' : 'People who send plans are not a fair sample of the city.', page: A.site }; },
+    make_plan_link: ({ lines = [], ...w }) => { const ok = [], bad = []; for (const q of lines) { const l = findLine(q); if (l && !l.open) ok.push(l.id); else bad.push(q); }
+      const ws = Object.entries(w).filter(([k, v]) => A.worldSettings[k] !== undefined && v != null).map(([k, v]) => `${k}:${v === true ? 1 : v}`);
+      const url = `${A.site}/#p=${[...new Set(ok)].sort().join('.')}${ws.length ? '&w=' + ws.join(',') : ''}`;
+      return { url, lines: ok, unknown: bad, note: 'Open the link in a browser. The model runs in the page and shows journeys, cost, traffic and air for this plan.' }; },
+    search: ({ query }) => { const k = norm(query), words = k.split(' ').filter(Boolean), hit = s => words.every(w => norm(s).includes(w));
+      return { lines: A.lines.filter(l => hit(l.name) || hit(l.route) || l.stations.some(hit)).slice(0, 12).map(l => ({ id: l.id, name: l.name, open: l.open, matchStations: l.stations.filter(hit).slice(0, 5) })),
+        countedStations: A.stations.filter(s => hit(s.name)).slice(0, 12).map(s => ({ name: s.name, boardingsADay: s.boardingsADay, lines: s.lines })) }; },
+  };
+
+  async function one(msg) {
+    const { id, method, params = {} } = msg || {}, isNote = id === undefined || id === null;
+    const ok = result => (isNote ? null : { jsonrpc: '2.0', id, result }), fail = (code, message) => (isNote ? null : { jsonrpc: '2.0', id, error: { code, message } });
+    if (!msg || msg.jsonrpc !== '2.0' || typeof method !== 'string') return { jsonrpc: '2.0', id: id ?? null, error: { code: -32600, message: 'Invalid request' } };
+    if (method.startsWith('notifications/')) return null;
+    if (method === 'initialize') { const want = params.protocolVersion; return ok({ protocolVersion: VERSIONS.includes(want) ? want : VERSIONS[1], capabilities: { tools: { listChanged: false } }, serverInfo: INFO, instructions: INSTRUCTIONS }); }
+    if (method === 'server/discover') return ok({ supportedVersions: VERSIONS, capabilities: { tools: { listChanged: false } }, serverInfo: INFO, instructions: INSTRUCTIONS });
+    if (method === 'ping') return ok({});
+    if (method === 'tools/list') return ok({ tools: TOOLS });
+    if (method === 'resources/list') return ok({ resources: [] }); if (method === 'prompts/list') return ok({ prompts: [] });
+    if (method === 'tools/call') {
+      const fn = tools[params.name]; if (!fn) return fail(-32602, `Unknown tool: ${params.name}`);
+      try { const out = await fn(params.arguments || {}); return ok({ content: [{ type: 'text', text: JSON.stringify(out, null, 1) }], structuredContent: out, isError: false }); }
+      catch (e) { return ok({ content: [{ type: 'text', text: String(e.message || e) }], isError: true }); }
+    }
+    return fail(-32601, `Method not found: ${method}`);
+  }
+
+  return async function handle(req) {
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name, Last-Event-ID', 'Access-Control-Expose-Headers': 'Mcp-Protocol-Version' };
+    const json = (body, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Mcp-Protocol-Version': VERSIONS[0], ...cors } });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (req.method === 'GET') return new Response('This is an MCP server (POST JSON-RPC here). It has no event stream. Server card: /.well-known/mcp/server-card.json', { status: 405, headers: { Allow: 'POST, OPTIONS', 'Content-Type': 'text/plain; charset=utf-8', ...cors } });
+    if (req.method !== 'POST') return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Use POST' } }, 405);
+    const text = await req.text(); if (text.length > 16384) return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Request too large' } }, 413);
+    let msg; try { msg = JSON.parse(text); } catch (e) { return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
+    if (Array.isArray(msg)) { if (msg.length > 20) return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Batch too large' } }, 400); const out = (await Promise.all(msg.map(one))).filter(Boolean); return out.length ? json(out) : new Response(null, { status: 202, headers: cors }); }
+    const out = await one(msg); return out ? json(out) : new Response(null, { status: 202, headers: cors });
+  };
+}

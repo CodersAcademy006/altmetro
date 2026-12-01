@@ -9,6 +9,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { CSP } from './serve.mjs';
+import { buildAgent } from './build-agent.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = path.join(ROOT, 'dist');
 const read = f => fs.readFileSync(path.join(ROOT, f)), list = dir => fs.readdirSync(path.join(ROOT, dir)).filter(f => !f.startsWith('.')).sort();
@@ -52,7 +53,9 @@ swap('</head>', hints.join('\n') + '\n</head>');
 fs.rmSync(DIST, { recursive: true, force: true });
 const put = (p, buf) => { const f = path.join(DIST, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); };
 for (const [p, buf] of files) put(A + p, buf);
-put('index.html', html); put('favicon.svg', files.get('favicon.svg')); put('robots.txt', 'User-agent: *\nAllow: /\n');
+put('index.html', html); put('favicon.svg', files.get('favicon.svg'));
+const agent = site ? buildAgent({ ROOT, put, site, cityId: DEFAULT_CITY }) : null;   // llms.txt, robots.txt, OKF bundle, AI catalog, MCP card, agent skill, OpenAPI
+if (!agent) put('robots.txt', 'User-agent: *\nAllow: /\n');
 if (SOCIAL) put('social.jpg', read('social.jpg'));   // the picture that chat apps show with a link to the site
 // headers for the site files (Cloudflare reads this file; it is not served)
 put('_headers', `/*
@@ -66,6 +69,47 @@ put('_headers', `/*
 /a/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+/
+  Link: </llms.txt>; rel="describedby"; type="text/markdown"; title="Site index for LLMs"
+  Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"
+  Link: </.well-known/mcp/server-card.json>; rel="mcp"; type="application/json"; title="MCP server card"
+  Link: </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json"
+  Link: </okf/index.md>; rel="alternate"; type="text/markdown"; title="OKF bundle"
+
+/*.md
+  ! Content-Type
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/llms.txt
+  ! Content-Type
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/llms-full.txt
+  ! Content-Type
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/.well-known/api-catalog
+  ! Content-Type
+  Content-Type: application/linkset+json
+
+/.well-known/*
+  ! Access-Control-Allow-Origin
+  Access-Control-Allow-Origin: *
+
+/agent/*
+  Access-Control-Allow-Origin: *
+
+/openapi.json
+  Access-Control-Allow-Origin: *
+
+/okf.tar.gz
+  ! Content-Type
+  Content-Type: application/gzip
+  Access-Control-Allow-Origin: *
 `);
 const size = [...files.values()].reduce((s, b) => s + b.length, 0);
-console.log(`built dist/ (${id}): ${files.size} files, ${(size / 1048576).toFixed(1)} MB, cities: ${cities.join(', ')}${site ? ', site ' + site : ''}`);
+console.log(`built dist/ (${id}): ${files.size} files${agent ? `, agent files (${agent.lines} lines, ${agent.stations} stations, ${agent.files} OKF concepts)` : ''}, ${(size / 1048576).toFixed(1)} MB, cities: ${cities.join(', ')}${site ? ', site ' + site : ''}`);

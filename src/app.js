@@ -6,6 +6,7 @@ import { createFx } from './fx.js';
 import { SPRITE_KEY as ART, iconUrl } from './sprites.js';
 import { initSubmit, drawSendState, syncHash, readHash, planHash } from './submit.js';
 import { marginalOf } from './marginal.js';
+import { registerWebMcp } from './webmcp.js';
 export { fmt, S, M, D, OPEN, CAND, PAR, WORLD0, CITY, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short };
 
 // ------------------------------------------------------------------ what the city pack says about the screen
@@ -392,6 +393,6 @@ renderCards(); renderBudget(); renderKpis(); renderCity(); renderDetail(); rende
 initMap().then(async () => { fx = await createFx(map, M.lines, { mix: MIX }); if (DEBUG) window._fx = fx; addBuildings(); map.on('move', () => fx.draw(performance.now()));
   const shared = readHash(); if (shared && (shared.ids.length || Object.keys(shared.world).length)) { const today = isToday(); setPlan(shared.ids, shared.world); if (today && isToday()) computeMarginals(); toast('This link holds a plan. Change it as you like.', 4000); } else { recompute(); computeMarginals(); }
   // a plan link pasted into the address bar of the open page
-  addEventListener('hashchange', () => { if (S.playing || location.hash === planHash()) return; const sh = readHash() || { ids: [], world: {} }; setPlan(sh.ids, sh.world); toast('Plan loaded from the link.'); }); requestAnimationFrame(frame); $('#loading').classList.add('gone'); })
+  addEventListener('hashchange', () => { if (S.playing || location.hash === planHash()) return; const sh = readHash() || { ids: [], world: {} }; setPlan(sh.ids, sh.world); toast('Plan loaded from the link.'); }); requestAnimationFrame(frame); $('#loading').classList.add('gone'); registerWebMcp(); })
   .catch(e => { $('#loading-msg').textContent = 'The map did not load: ' + e.message; console.error(e); });
 if (DEBUG) { window._S = S; window._M = M; }

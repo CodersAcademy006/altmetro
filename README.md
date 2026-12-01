@@ -102,6 +102,22 @@ Tests: `node scripts/test.mjs` (235 logic checks: accounting, every line alone, 
 A city is a folder in `cities/` with four files. `node scripts/check-city.mjs <city>` checks a pack, `node scripts/calibrate.mjs <city>` fits it,
 `node scripts/test.mjs <city>` tests it, and `?city=<city>` shows it. The guide is [docs/CITY-PACK.md](docs/CITY-PACK.md).
 
+## For AI agents
+
+The public build makes these from the city pack (`scripts/build-agent.mjs`). Nothing is written by hand.
+
+| Address | What |
+|---|---|
+| `/mcp` | MCP server (Streamable HTTP, no login, read-only): `get_overview`, `list_lines`, `get_line`, `get_station`, `list_plans`, `get_people_choice`, `make_plan_link`, `search`. Code: `server/mcp.js` |
+| WebMCP in the page | `list_lines`, `simulate_plan` (runs the model in the browser), `show_plan`, `get_current_plan`. Code: `src/webmcp.js` |
+| `/llms.txt`, `/llms-full.txt` | What the site is and where everything is, in Markdown |
+| `/agent/bengaluru.json` | Lines, counted stations, ready-made plans with model results |
+| `/okf/index.md`, `/okf.tar.gz` | Open Knowledge Format bundle: lines, stations, plans, method, research notes |
+| `/.well-known/ai-catalog.json` | Agentic Resource Discovery catalog |
+| `/.well-known/mcp/server-card.json`, `/.well-known/agent-skills/`, `/.well-known/api-catalog`, `/openapi.json` | Discovery files |
+
+Agents cannot send plans to the public count. Server-side simulation is not offered: one model run takes about 150 ms, more than the free Cloudflare plan allows.
+
 ## Publish
 
 `sh scripts/deploy.sh` builds the public site and uploads it to Cloudflare (one Worker: site files and plan box). See [server/README.md](server/README.md).

@@ -19,7 +19,7 @@ routes = [
 directory = "../dist"
 html_handling = "auto-trailing-slash"
 not_found_handling = "none"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/mcp", "/mcp/*"]
 
 [vars]
 SITE_ORIGIN = "https://altmetro.com,https://www.altmetro.com"   # REQUIRED: the addresses of the site. Plans are taken from pages of these addresses only.
