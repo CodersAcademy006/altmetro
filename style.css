@@ -20,6 +20,7 @@ body.no-left{--pl:12px}body.no-right{--pr:12px}
 .brand{display:flex;align-items:center;gap:12px;min-width:190px}
 .brand h1{font-size:19px;letter-spacing:-.02em;font-weight:750}
 .brand p{font-size:12px;color:var(--dim)}
+.brand .credit{font-size:11px;color:var(--mute)}.brand .credit a{color:var(--dim);text-decoration:none}.brand .credit a:hover{color:var(--ink);text-decoration:underline}
 .logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:26px}
 .logo i{height:11px;border-radius:3px;display:block}
 #kpis{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;min-width:0}

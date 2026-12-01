@@ -239,6 +239,7 @@ export function renderAbout() {
     ['Road time when the city grows 10%', '+' + (PAR.loadPower * 10).toFixed(0) + '% (road space fixed)', 'Between city-wide studies (Akbar and others 2023) and the BPR curve'],
     [`${N.Rail} electricity`, PAR.metroMwhPerKmDay + ' MWh per km of line per day', SS.energy || 'Delhi Metro annual energy use']];
   put($('#about-body'), h`<h2>Data and model</h2>
+    <p class="note">Built by <a href="https://sandeepkelvadi.com" target="_blank" rel="author">Sandeep Kelvadi</a>. The code is open (MIT): <a href="https://github.com/sandeepkelvadi/altmetro" target="_blank" rel="noopener">github.com/sandeepkelvadi/altmetro</a>.</p>
     <p>This site mixes real data with a transport model. This page tells you which is which, and how far to trust it.</p>
     ${A.real && A.real.length ? h`<h3>What is real</h3><ul>${items(A.real)}</ul>` : ''}
     ${A.estimated && A.estimated.length ? h`<h3>What is estimated</h3><ul>${items(A.estimated)}</ul>` : ''}

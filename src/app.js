@@ -55,7 +55,7 @@ async function baseStyle() {
 let map;
 async function initMap() {
   map = new maplibregl.Map({ container: 'map', style: await baseStyle(), center: MAPV.center, zoom: MAPV.zoom ?? 10.5, minZoom: MAPV.minZoom ?? 8, maxZoom: MAPV.maxZoom ?? 16, maxPitch: 60, attributionControl: false });
-  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: BRAND.attribution ? esc(BRAND.attribution) : undefined }), 'bottom-right');   // the map shows this as HTML: escape it
+  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: [BRAND.attribution ? esc(BRAND.attribution) : '', 'Built by <a href="https://sandeepkelvadi.com" target="_blank" rel="author">Sandeep Kelvadi</a>'].filter(Boolean) }), 'bottom-right');   // the map shows this as HTML: escape it
   if (DEBUG) window._map = map;
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
   map.setPadding(mapPad());

@@ -1,6 +1,6 @@
 # MetroLuru: Namma Metro and suburban rail simulator
 
-**Live: https://altmetro.com**
+**Live: https://altmetro.com** · Built by [Sandeep Kelvadi](https://sandeepkelvadi.com)
 
 An interactive map of Bengaluru's metro. It shows real ridership for every open station.
 You switch future metro and suburban rail lines on and off, set the world they are tested in (year, fares, trains, roads),
