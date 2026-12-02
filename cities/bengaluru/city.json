@@ -1005,11 +1005,11 @@
      12.97004,
      77.70862
     ],
-    "km": 0.448,
+    "km": 0.401,
     "cost": [
-     27.92,
-     32.4,
-     36.88
+     26.04,
+     30.05,
+     34.06
     ]
    },
    {
@@ -1076,7 +1076,7 @@
     "id": "orr_skywalk_full",
     "group": "skywalk",
     "name": "Skywalk to DRDO Sports Complex",
-    "sub": "8.8 km, the full corridor if more parks join, with links into 6 campuses",
+    "sub": "8.36 km, the full corridor if more parks join, with links into 6 campuses",
     "parts": {
      "walk": [
       "Bellandur",

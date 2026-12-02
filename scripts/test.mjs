@@ -133,6 +133,12 @@ if (city.day) { const { dayFactors, cityNow, timeText } = await import('../src/c
     ok(OPEN.every(id => !planNature(NN, [id])), 'nature: open lines are not counted');
     ok(['pinkug', 'irr'].every(id => !NN.lines[id] || NN.lines[id].lakes.every(w => w.under)), 'nature: an underground line touches no lake (it passes under)');
     if (extra && extra.natureTests) extra.natureTests({ M, ok, D, OPEN, WORLD0, today, planNature }); } }
+// line shapes: no out-and-back spike (a route that runs up a side road to a point and comes back the same way; scripts/build_data.py despike)
+{ const km = (a, b) => Math.hypot((a[0] - b[0]) * 110.57, (a[1] - b[1]) * 108.4 * Math.cos(a[0] * Math.PI / 180) / Math.cos(13 * Math.PI / 180)), spikes = [];
+  for (const L of CAND) { const P = L.path, cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + km(P[i - 1], P[i]));
+    for (let i = 0; i < P.length && !spikes.includes(L.id); i++) for (let j = P.length - 1; j > i + 1; j--) { const len = cum[j] - cum[i]; if (len < 0.15) break; if (len > 0.3 * cum[cum.length - 1] || km(P[i], P[j]) > 0.03) continue;
+      let reach = 0; for (let k = i; k <= j; k++) reach = Math.max(reach, km(P[i], P[k])); if (reach >= 0.08 && len < 2.6 * reach) { spikes.push(L.id); break; } } }
+  ok(!spikes.length, 'no line runs out and back along the same road' + (spikes.length ? ': ' + spikes.join(', ') : '')); }
 if (extra && extra.networkTests) extra.networkTests({ M, ok, D });
 // ways to reach the stations (city.json access): measures that a plan holds next to its lines
 if (M.access) { const AC = M.access, MS = AC.measures, line = AC.line, req = []; for (let r = line; r && !req.includes(r); r = M.lineById[r].requires) req.push(r);

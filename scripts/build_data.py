@@ -27,11 +27,40 @@ def follow(pa, pb, mode, ratio=1.35):
         if r and plen(r) < d*ratio+150: return [pa]+r+[pb]
     return [pa, pb]
 
-def finish(stations, segs):
-    """segs: list of point lists between consecutive stations -> simplified path + station distance (km)"""
+def despike(path):
+    """Cut out-and-back spikes: the route leaves a road, runs to a point (often a station placed off the main road) and comes
+    back the same way. A piece counts as a spike when it starts and ends within 30 m, is 150 m or longer, reaches out 80 m or more,
+    and is not much longer than twice its reach (a real loop is about three times). Returns the path and the cut points."""
+    cut = []
+    while True:
+        acc = [0]
+        for a, b in zip(path, path[1:]): acc.append(acc[-1]+hav(a, b))
+        hit = None
+        for i in range(len(path)):
+            for j in range(len(path)-1, i+1, -1):
+                L = acc[j]-acc[i]
+                if L < 150: break
+                if L > 0.3*acc[-1] or hav(path[i], path[j]) > 30: continue
+                reach = max(hav(path[i], path[k]) for k in range(i, j+1))
+                if reach >= 80 and L < 2.6*reach: hit = (i, j); break
+            if hit: break
+        if not hit: return path, cut
+        i, j = hit; cut.append((round(acc[j]-acc[i]), path[i+1:j])); path = path[:i+1]+path[j:]
+
+def finish(stations, segs, clean=False):
+    """segs: list of point lists between consecutive stations -> simplified path + station distance (km).
+    clean: cut out-and-back spikes (lines not open yet), and put a station that the cut leaves off the line onto it (marked approx)"""
     path = []
     for s in segs: path += s if not path else s[1:]
     path = simplify(path, 8)
+    if clean:
+        path, cut = despike(path)
+        for m, _ in cut: print(f'    cut a {m} m out-and-back spike')
+        gone = [q for _, pts in cut for q in pts]
+        for s in stations:   # only a station that stood on a cut spike moves
+            d, off = project(path, (s['lat'], s['lng']))
+            if off > 60 and any(hav(q, (s['lat'], s['lng'])) < 60 for q in gone):
+                p = along(path, d); print(f'    moved {s["name"]} {off:.0f} m onto the line'); s['lat'], s['lng'], s['approx'] = round(p[0], 5), round(p[1], 5), True
     acc = [0]
     for a, b in zip(path, path[1:]): acc.append(acc[-1]+hav(a, b))
     last = 0
@@ -107,7 +136,7 @@ def spec(anchors, n=None, names=None, mode='road', auto_prefix='', pins=None):
 LINES = []
 def add(id, name, color, cat, stations_segs, **kw):
     sts, segs = stations_segs
-    path, km = finish(sts, segs)
+    print(f'{id}:'); path, km = finish(sts, segs, clean=cat != 'open')   # open lines keep their OpenStreetMap shape (the fit uses it)
     L = dict(id=id, name=name, color=color, cat=cat, kmShape=km, stations=sts, path=path); L.update(kw)
     # who stands behind the line: 'official' = sanctioned or under construction; 'gov' = studied or proposed by a government body or a politician in office;
     # 'citizen' = asked for by citizens and experts, not in a government plan now. Used when plans from players are compared with the official plan.
