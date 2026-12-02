@@ -577,7 +577,7 @@
   "real": [
    [
     "Station ridership.",
-    "Hour-by-hour boardings and exits for all 83 stations of the Purple, Green and Yellow lines, and every station-to-station flow. BMRCL gave this in reply to a Right to Information request. Period: {ridership.period} (stations) and {ridership.odPeriod} (flows). Average: {big:checks.obsTotal} journeys a day. BMRCL's own headline number is higher (about 10 lakh) because it counts a rider once on each line used."
+    "Hour-by-hour boardings and exits for all 83 stations of the Purple, Green and Yellow lines, and every station-to-station flow. BMRCL gave this in reply to a Right to Information request. Period: {ridership.period} (stations) and {ridership.odPeriod} (flows). Average: {big:checks.obsTotal} journeys a day. BMRCL's own numbers are higher because they count a rider once on each line used: in the Aug 2025 counts, one journey made 1.28 line boardings. BMRCL's annual report for 2025-26 gives 31 crore boardings, or 8.5 lakh a day. That is about 6.6 lakh journeys a day, over a year that includes months before the Yellow Line opened. No newer station counts are public."
    ],
    [
     "Lines and stations.",
@@ -668,6 +668,11 @@
    "Bengaluru: DULT Comprehensive Mobility Plan (2019 draft, 2020); WRI India station access study (2023); CSTEP metro and bus study (2020)."
   ],
   "sources": [
+   [
+    "Rail boardings a year, 2025-26 (BMRCL 20th annual report)",
+    "Asianet Newsable, 24 Nov 2026",
+    "https://newsable.asianetnews.com/gallery/karnataka-news/bengaluru-namma-metro-ridership-rises-12-bmrcl-loss-widens-1717-crore-tvzw5g1"
+   ],
    [
     "Station and station-pair ridership, riders by hour (clock)",
     "BMRCL via RTI, published by Vonter (ODbL)",
