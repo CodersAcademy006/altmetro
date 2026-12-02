@@ -279,11 +279,12 @@ add('irr', 'Inner Ring Line', '#19c3d6', 'citizen', manual(irr), km=34, cost=342
     sources=[S+'en.wikipedia.org/wiki/Inner_Ring_Line', S+'www.moneycontrol.com/news/business/bengaluru-traffic-iisc-bats-for-inner-ring-underground-metro-over-dks-tunnel-road-plan-11612841.html'])
 add('oar', 'Old Airport Road line', '#8e6bd9', 'citizen', spec([st('purple', 'Mahatma Gandhi Road'), ('Richmond Town', 12.9657, 77.6085), ('Domlur', 12.9625, 77.6382), ('Murugeshpalya', 12.9589, 77.6556), ('HAL', 12.9585, 77.668),
     ('Marathahalli', 12.9565, 77.701), ('Kundalahalli Gate', 12.9559, 77.7148), ('Varthur Kodi', 12.9556, 77.7405), ('Whitefield', 12.9698, 77.7500), st('purple', 'Hopefarm')], n=15, auto_prefix='Old Airport Rd', mode='straight'),
-    km=16, cost=9600, costEst=False, costNote='2023 action plan figure, Rs 600 crore per km.', status='Announced in 2023. Not in any current list', target='Not set',
+    km=16, cost=9600, costEst=False, costNote='2023 action plan figure, Rs 600 crore per km.', origin='gov', status='Project report tendered for Vellara Junction to Varthur Kodi, 17 km (Dec 2026)', target='Not set',
     route='MG Road, Domlur, HAL, Marathahalli, Whitefield, Hope Farm', build='Underground (planned)', proposedBy='Karnataka planning department and FICCI (2023)',
     stationsNote='Station list not published. Positions are indicative.',
-    forText='Old Airport Road has no metro and cannot be widened. A direct line from the centre to Marathahalli.', againstText='Underground and costly. Dropped from the 2026 priority list.',
-    sources=[S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
+    note='BMRCL sought bids on 2 Dec 2026 for a detailed project report on Vellara Junction to Varthur Kodi (17 km), along Old Airport Road. The map still shows the 2023 idea, from MG Road to Hope Farm.',
+    forText='Old Airport Road has no metro and cannot be widened. A direct line from the centre to Marathahalli.', againstText='Underground and costly. Left out of the 2026 priority list before the project report was tendered.',
+    sources=[S+'www.moneycontrol.com/news/business/bengaluru-metro-plans-two-more-airport-links-seeks-bids-for-studies-on-four-88-km-corridors-14093584.html', S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
 add('hskmth', 'Hosakerehalli to Marathahalli', '#d96bb0', 'citizen', spec([('Hosakerehalli', 12.9295, 77.5445), ('Girinagar', 12.9401, 77.5445), ('Chamarajpet', 12.9578, 77.5665), ('Town Hall', 12.9642, 77.5884),
     ('Richmond Circle', 12.9635, 77.597), ('Austin Town', 12.9613, 77.6153), ('Domlur', 12.9625, 77.6382), ('HAL', 12.9585, 77.668), ('Marathahalli', 12.958, 77.7013)], n=18, auto_prefix='Central', mode='straight'),
     km=21, cost=14700, costEst=True, costNote='Cost not published. Estimate at Rs 700 crore per km for a mostly underground line.', status='Shelved in 2018. Listed as "awaiting priority" in 2026', target='Not set',
@@ -291,13 +292,14 @@ add('hskmth', 'Hosakerehalli to Marathahalli', '#d96bb0', 'citizen', spec([('Hos
     stationsNote='Station list not published. Positions are indicative.',
     forText='An east-west line south of the Purple Line. Activist Sanjeev Dyamannavar says East Bengaluru lacks public transport without it.', againstText='The state replaced it with a pod-taxi idea in 2018. The pod taxi was never built.',
     sources=[S+'www.deccanherald.com/india/karnataka/bengaluru/karnataka-govt-excludes-marathahalli-from-namma-metro-plans-1148496.html'])
-add('thanisandra', 'Thanisandra airport route', '#5b8def', 'citizen', spec([st('pinkug', 'Nagawara'), ('Thanisandra', 13.0522, 77.6316), ('RK Hegde Nagar', 13.0697, 77.628), ('Bellahalli', 13.094, 77.640), ('Bagalur', 13.133, 77.668),
+add('thanisandra', 'Pink Line to the airport (via Thanisandra)', '#f78fc6', 'outward', spec([st('pinkug', 'Nagawara'), ('Thanisandra', 13.0522, 77.6316), ('RK Hegde Nagar', 13.0697, 77.628), ('Bellahalli', 13.094, 77.640), ('Bagalur', 13.133, 77.668),
     ('Aerospace Park', 13.165, 77.69), ('KIAL Terminals', 13.1982, 77.7129)], n=14, auto_prefix='Thanisandra Rd'),
-    km=25, cost=10000, costEst=False, costNote='2023 action plan figure.', requires='pinkug', through='pinkug', status='Announced in 2023, then dropped', target='Not set',
+    km=25, cost=10000, costEst=False, costNote='2023 action plan figure.', requires='pinkug', through='pinkug', origin='gov', status='Feasibility study tendered (Dec 2026). Dropped in 2023, now studied again', target='Not set',
     route='Nagawara, Thanisandra, RK Hegde Nagar, Bagalur, Airport', build='About 14 stations', proposedBy='Top choice in the 2016 public poll on airport routes',
     stationsNote='Station list not published. Positions are indicative.',
-    forText='A shorter way to the airport from the centre through the Pink Line. Dense new housing on Thanisandra Road.', againstText='Dropped for the Hebbal route. A petroleum pipeline was given as the reason.',
-    sources=[S+'swarajyamag.com/amp/story/insta/bengaluru-airport-metro-line-will-now-pass-through-hebbal', S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
+    note='BMRCL sought bids on 2 Dec 2026 for a feasibility study of a 25 km Pink Line extension from Nagawara to the airport. The MD says it is not an approved project yet.',
+    forText='A second way to the airport, straight from the centre on the Pink Line. Dense new housing on Thanisandra Road.', againstText='Dropped in 2023 for the Hebbal route; a petroleum pipeline was given as the reason. The new study will test whether it is viable.',
+    sources=[S+'www.moneycontrol.com/news/business/bengaluru-metro-plans-two-more-airport-links-seeks-bids-for-studies-on-four-88-km-corridors-14093584.html', S+'swarajyamag.com/amp/story/insta/bengaluru-airport-metro-line-will-now-pass-through-hebbal', S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
 
 # ------------------------------------------------------------------ suburban rail (K-RIDE). Shapes and stations: build_suburban.py. Facts: research/suburban-rail.md
 SUB = json.load(open(f'{B}/suburban_lines.json'))
