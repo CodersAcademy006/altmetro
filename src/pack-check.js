@@ -85,9 +85,9 @@ export function inspect(pack) {
   else warn('no ridership data: station constants cannot be fitted, all stations use 1');
   // ---- things in city.json that point at lines and roads
   for (const p of city.presets || []) if (!Array.isArray(p) || typeof p[0] !== 'string' || !(p[1] === '*' || (Array.isArray(p[1]) && p[1].every(x => typeof x === 'string')))) err('city.json: a preset must be [name, [line ids]] or [name, "*"]'); else if (p[1] !== '*') { const bad = p[1].filter(x => !ids.has(x)); if (bad.length) warn(`city.json: preset "${p[0]}" names unknown lines: ${bad.join(', ')}`); }
-  const METRICS = ['added', 'cost', 'costPerRider', 'count', 'pm', 'co2', 'share', 'suburban', 'year', 'maxLoad', 'weak'];
+  const METRICS = ['added', 'cost', 'costPerRider', 'count', 'pm', 'co2', 'share', 'suburban', 'year', 'maxLoad', 'weak', 'trees', 'lakes'];
   for (const ms of city.missions || []) { if (!ms || typeof ms.t !== 'string' || !ms.need || typeof ms.need !== 'object') { err('city.json: a mission needs a title "t" and a "need" object'); continue; } ms.t = text(ms.t, 80); ms.d = text(ms.d || '', 300);
-    for (const [k, c] of Object.entries(ms.need)) { if (k === 'lines') { if (!Array.isArray(c) || c.some(x => !ids.has(x))) err(`mission "${ms.t}": "lines" names a line that does not exist`); } else if (k.startsWith('relief:')) { if (!cids.has(k.slice(7))) err(`mission "${ms.t}": road "${k.slice(7)}" does not exist`); } else if (!METRICS.includes(k)) err(`mission "${ms.t}": unknown measure "${k}"`);
+    for (const [k, c] of Object.entries(ms.need)) { if (k === 'lines') { if (!Array.isArray(c) || c.some(x => !ids.has(x))) err(`mission "${ms.t}": "lines" names a line that does not exist`); } else if (k.startsWith('relief:')) { if (!cids.has(k.slice(7))) err(`mission "${ms.t}": road "${k.slice(7)}" does not exist`); } else if (!METRICS.includes(k)) err(`mission "${ms.t}": unknown measure "${k}"`); else if ((k === 'trees' || k === 'lakes') && !pack.nature) err(`mission "${ms.t}": "${k}" needs the file nature.json`);
       if (k !== 'lines' && (!c || typeof c !== 'object' || !Object.keys(c).every(o => ['min', 'max', 'below', 'above'].includes(o) && isNum(c[o])))) err(`mission "${ms.t}": "${k}" needs min, max, below or above with a number`); } }
   const cl = city.calibration; if (cl) { for (const id of cl.lines || []) if (!ids.has(id)) err(`city.json: calibration.lines names an unknown line: ${id}`); }
   const ab = city.about; if (ab && Array.isArray(ab.sources)) ab.sources = ab.sources.filter(s => Array.isArray(s) && s.length >= 3).map(s => [text(s[0], 200), text(s[1], 300), safeUrl(s[2])]).filter(s => s[2]);
@@ -109,7 +109,7 @@ export function inspect(pack) {
 export function cleanPack(pack) {
   const { errors } = inspect(pack);
   if (errors.length) throw new Error(`The city pack "${pack.id}" has ${errors.length} problem${errors.length > 1 ? 's' : ''}: ${errors.slice(0, 3).join('; ')}`);
-  pack.D.city = pack.city; pack.D.roadworks = cleanWorks(pack.works); return pack;
+  pack.D.city = pack.city; pack.D.roadworks = cleanWorks(pack.works); pack.D.nature = cleanNature(pack.nature, new Set(pack.D.lines.map(l => l.id))); return pack;
 }
 // Road works (optional file roadworks.json): flyovers and underpasses being built. Data only; texts cut, links made safe, numbers checked.
 const PHASES = ['building', 'stalled', 'planned', 'night', 'unknown', 'future'];
@@ -125,4 +125,24 @@ export function cleanWorks(R) {
   const past = (Array.isArray(R.past) ? R.past : []).filter(p => p && ID.test(String(p.id || ''))).slice(0, 40).map(p => ({ id: p.id, name: text(p.name || p.id, 120), opened: text(p.opened || '', 80), cost: p.cost ? text(p.cost, 80) : null,
     evidence: (Array.isArray(p.evidence) ? p.evidence : []).slice(0, 6).map(e => text(e, 400)), sources: links(p.sources), at: pt(p.at) ? p.at : null, path: paths(p.path) }));
   return { asOf: text(R.asOf || '', 10), works, past };
+}
+
+// Cost to nature of building each line (optional file nature.json): trees cut or moved, and the lakes, wetlands and drains it touches.
+// Data only; texts cut, links made safe, numbers checked. Lines that the pack does not know are dropped.
+const BASES = ['count', 'share', 'estimate'];
+export function cleanNature(N, ids) {
+  if (!N || typeof N !== 'object' || !N.lines || typeof N.lines !== 'object') return null;
+  const num = (v, max = 1e7) => (isNum(v) && v >= 0 ? Math.min(v, max) : 0), links = s => (Array.isArray(s) ? s : []).map(safeUrl).filter(Boolean).slice(0, 8);
+  const pt = q => Array.isArray(q) && q.length === 2 && q.every(isNum) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180 ? q : null;
+  const lines = {};
+  for (const [id, v] of Object.entries(N.lines)) {
+    if (!ids.has(id) || !v || typeof v !== 'object') continue;
+    lines[id] = { trees: Math.round(num(v.trees)), basis: BASES.includes(v.basis) ? v.basis : 'estimate', treesNote: v.treesNote ? text(v.treesNote, 600) : null, lakeNote: v.lakeNote ? text(v.lakeNote, 600) : null,
+      sources: links(v.sources), drains: Math.round(num(v.drains, 1000)), rough: !!v.rough,
+      build: v.build && typeof v.build === 'object' ? Object.fromEntries(['elev', 'ug', 'ground'].filter(k => isNum(v.build[k])).map(k => [k, num(v.build[k], 1000)])) : {},
+      lakes: (Array.isArray(v.lakes) ? v.lakes : []).filter(w => w && typeof w === 'object').slice(0, 40).map(w => ({ id: String(w.id || '').slice(0, 24), name: w.name ? text(w.name, LIMIT.name) : null, kind: w.kind === 'wetland' ? 'wetland' : 'lake',
+        ha: num(w.ha, 1e5), bufM: num(w.bufM, 500), over: Math.round(num(w.over, 1e5)), buffer: Math.round(num(w.buffer, 1e5)), near: Math.round(num(w.near, 1e5)), under: !!w.under, rough: !!w.rough, at: pt(w.at) })) };
+  }
+  return { asOf: text(N.asOf || '', 10), nearM: num(N.nearM, 500) || 30, rates: N.rates && typeof N.rates === 'object' ? Object.fromEntries(['elev', 'ug', 'ground'].map(k => [k, num(N.rates[k], 1e4)])) : {},
+    note: N.note ? text(N.note, 1200) : '', bufferNote: N.bufferNote ? text(N.bufferNote, 1200) : '', sources: (Array.isArray(N.sources) ? N.sources : []).filter(l => Array.isArray(l) && l.length >= 2).map(l => [text(l[0], 200), safeUrl(l[1])]).filter(l => l[1]).slice(0, 20), lines };
 }

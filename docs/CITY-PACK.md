@@ -28,6 +28,8 @@ Links must be `http` or `https`. Colours must be hex (`#rrggbb`). The site check
 | `skim.bin` | Road time, distance and main roads between all pairs of zones | your data pipeline |
 | `calibration.json` | Fitted constants and the table of checks | `scripts/calibrate.mjs` |
 
+Two more files are optional: `roadworks.json` (flyovers and underpasses being built) and `nature.json` (the cost to nature of building each line, below).
+
 ## city.json
 
 Only `format`, `map.center` and the keys of `par` that differ from the defaults are needed. The rest has a default.
@@ -72,7 +74,7 @@ The part before `:` is the format (`big`, `n`, `pct`, `money`, `cost`). The path
 `need` maps a measure to a limit (`min`, `max`, `below`, `above`). `"lines": ["a", "b"]` means: all these lines are in the plan.
 Measures: `added` (new journeys a day), `cost`, `costPerRider`, `count` (lines in the plan), `pm` (kg of exhaust PM2.5 cut), `co2` (net tonnes; below 0 = saved),
 `share` (rail share of motorised trips), `suburban` (journeys on the second system), `year`, `maxLoad` (fullest line, 1 = full), `weak` (lines rated "Weak"),
-`relief:<road id>` (share of vehicles taken off that road). `show` names the measures of the status line.
+`relief:<road id>` (share of vehicles taken off that road), `trees` (trees cut or moved for the lines in the plan), `lakes` (lakes and wetlands that the plan touches; needs `nature.json`). `show` names the measures of the status line.
 
 ## data.json
 
@@ -99,6 +101,27 @@ A line:
 | `requires`, `through`, `loop` | A line that must be built first; a line whose trains run through; `true` for a ring |
 | `origin` | Who stands behind it: `official`, `gov`, `citizen` (used by "What people chose") |
 | texts | `status`, `target`, `opened`, `route`, `note`, `forText`, `againstText`, `proposedBy`, `official` (forecast), `officialNote`, `sources` (links) |
+
+## nature.json (optional)
+
+The cost to nature of building each line that is not open: trees cut or moved, and the lakes, wetlands, streams and drains the track touches.
+Bengaluru's comes from `scripts/build_nature.py` (OpenStreetMap water + official tree counts in `research/nature.md`).
+
+```json
+{ "asOf": "2026-12-02", "bufferM": 30, "rates": { "elev": 100, "ug": 30, "ground": 100 }, "note": "…", "sources": [["label", "https://…"]],
+  "lines": { "red": { "trees": 3780, "official": false, "treesNote": "…", "sources": [], "build": { "elev": 23, "ug": 14 }, "drains": 12, "rough": false,
+    "lakes": [{ "id": "w123", "name": "Kaikondrahalli Lake", "kind": "lake", "ha": 16.9, "over": 0, "buffer": 270, "under": false, "rough": false, "at": [12.91, 77.67] }] } } }
+```
+
+| Field | Meaning |
+|---|---|
+| `bufferM` | The lake buffer zone in metres: no building this close to a lake, by city rule |
+| `rates` | Trees cut or moved for each km of track on a viaduct (`elev`), underground (`ug`) and at ground level (`ground`). Shown as the method of the estimate |
+| `trees`, `official` | Trees cut or moved for the line. `official: true` = a count from the builder or a court, else an estimate from `rates` |
+| `build` | km of the line by kind of track |
+| `lakes` | Each lake or wetland the track touches: metres `over` the water and in the `buffer` zone. `under: true` = in a tunnel (listed, not counted). `rough: true` = the line shape is a guess there. `at` = a point for the map |
+| `drains` | Streams, rivers and storm water drains crossed |
+| `rough` | The line shape is only a sketch |
 
 ## skim.bin
 

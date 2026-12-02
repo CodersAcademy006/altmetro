@@ -17,6 +17,7 @@ import { readCity } from './load.mjs';
 import { createModel } from '../src/model.js';
 import { makeFmt } from '../src/city.js';
 import { marginalOf } from '../src/marginal.js';
+import { lineNature, planNature, lakeName, touches, isClose, BASIS } from '../src/nature.js';
 
 export const MCP_VERSIONS = ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26'];
 export const MCP_TOOLS = [
@@ -54,6 +55,10 @@ export function agentData(cityId, site) {
       link: `${site}/#p=${L.cat === 'open' ? '' : L.id}` };
     if (L.cat === 'open') { o.ridersToday = rnd(today.lineStats[L.id].board); o.link = `${site}/`; }
     else { const m = marginalOf(M, OPEN, L, M.WORLD0, today, cache); o.onItsOwn = { newJourneysADay: rnd(m.dJ), ridersADay: rnd(m.board), newJourneysPerKm: rnd(m.rpk), costPerNewJourney: rnd(m.cpr), costPerNewJourneyText: fmt.rider(m.cpr, 1), rating: rating(m) }; }
+    const nat = L.cat === 'open' ? null : lineNature(D.nature, L.id);
+    if (nat) { const lake = w => ({ name: lakeName(w), kind: w.kind, hectares: w.ha, bufferZoneMetres: w.bufM, metresOverWater: w.over, metresInBufferZone: w.buffer, metresWithin30m: w.near, shapeIsGuessHere: w.rough, lat: w.at?.[0], lng: w.at?.[1] });
+      o.costToNature = { treesCutOrMoved: nat.trees, treesBasis: BASIS[nat.basis], treesNote: nat.treesNote || null, lakeNote: nat.lakeNote || null, drainsCrossed: nat.drains, shapeIsSketch: nat.rough,
+        lakesTouched: nat.lakes.filter(touches).map(lake), lakesWithin30m: nat.lakes.filter(isClose).map(lake), sources: nat.sources }; }
     return o; });
   const lineOf = Object.fromEntries(lines.map(l => [l.id, l]));
   const R = D.ridership || {}, stations = [];
@@ -67,7 +72,7 @@ export function agentData(cityId, site) {
     const sc = M.scenario([...OPEN, ...list], M.WORLD0, today), im = M.impact(sc, today);
     return { name, lines: list, journeysADay: rnd(sc.journeys), newJourneysADay: rnd(im.dJ), cost: im.cost, costUnit: `${cur} ${unit}`.trim(), costPerNewJourney: im.costPerRider ? rnd(im.costPerRider) : null,
       vehicleTripsOffTheRoadADay: rnd(im.vehTrips), exhaustPm25CutKgADay: +im.pmKg.toFixed(1), netCo2TonnesADay: +im.netCo2.toFixed(0), railShareOfMotorisedTrips: +sc.share.metro.toFixed(4),
-      networkKm: +sc.km.toFixed(1), link: `${site}/#p=${[...list].sort().join('.')}` }; });
+      networkKm: +sc.km.toFixed(1), ...(() => { const P = planNature(D.nature, list); return P ? { treesCutOrMoved: P.trees, lakesTouched: P.touched.length } : {}; })(), link: `${site}/#p=${[...list].sort().join('.')}` }; });
   const k = CAL?.checks || {};
   const works = (M.works || []).map(w => ({ id: w.id, name: w.name, kind: w.kind, road: w.road, status: w.status, start: w.start, target: w.target, cost: w.cost, lat: w.at[0], lng: w.at[1], approxPosition: w.approxPosition,
     delayMinutesPerVehicleMorningPeak: w.impact, note: w.note, sources: w.sources }));
@@ -99,6 +104,10 @@ function okfBundle(A, city, research, gen) {
     b += L.open ? `\n# Riders today (model fitted to real counts)\n\n${L.ridersToday.toLocaleString('en-IN')} boardings a day.\n` : `\n# What the model says\n\nBuilt on its own, in today's city: **+${m.newJourneysADay.toLocaleString('en-IN')} journeys a day**, ${m.ridersADay.toLocaleString('en-IN')} riders on the line, ${m.newJourneysPerKm.toLocaleString('en-IN')} new journeys per km, ${m.costPerNewJourneyText} per new daily journey. Rating: ${m.rating}.\n\nRough size, not a forecast. Simulate it with other lines: [open on the map](${L.link}).\n`;
     if (L.officialForecast) b += `\nOfficial forecast: ${L.officialForecast.toLocaleString('en-IN')} riders a day (${md(L.officialNote)}).\n`;
     if (L.note || L.costNote) b += `\n# Notes\n\n${[L.note, L.costNote].filter(Boolean).map(md).join('\n\n')}\n`;
+    if (L.costToNature) { const c = L.costToNature, row = w => `* ${md(w.name)}${w.hectares ? ` (${w.hectares} ha)` : ''}: ${w.metresOverWater} m over the water, ${w.metresInBufferZone} m in its ${w.bufferZoneMetres} m buffer zone, ${w.metresWithin30m} m within 30 m${w.shapeIsGuessHere ? ' (rough: line shape is a guess here)' : ''}`;
+      b += `\n# Cost to nature\n\nTrees cut or moved: ${c.treesCutOrMoved.toLocaleString('en-IN')} (${c.treesBasis}). Streams and drains crossed: ${c.drainsCrossed}.\n` + (c.treesNote ? `\n${md(c.treesNote)}\n` : '')
+        + (c.lakesTouched.length ? `\nLakes touched (track over the water or in the lake's buffer zone, Karnataka law of Feb 2026):\n\n${c.lakesTouched.map(row).join('\n')}\n` : '\nNo lake touched.\n')
+        + (c.lakesWithin30m.length ? `\nLakes within 30 m (outside the buffer zone):\n\n${c.lakesWithin30m.map(row).join('\n')}\n` : '') + (c.lakeNote ? `\n${md(c.lakeNote)}\n` : ''); }
     if (L.forText) b += `\n# The debate\n\n**For:** ${md(L.forText)}\n\n**Against:** ${md(L.againstText)}\n`;
     b += `\n# Stations\n\n${L.stations.map(s => `* ${md(s)}`).join('\n')}\n`;
     put(`lines/${L.id}.md`, b); lineRows.push(`* [${L.name}](${L.id}.md) - ${md(L.open ? 'Open' : L.group)}. ${L.km} km${L.cost != null ? `, ${L.costUnit} ${L.cost.toLocaleString('en-IN')}` : ''}`);

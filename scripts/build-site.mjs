@@ -27,7 +27,7 @@ for (const id of list('cities')) {
   let city; try { city = JSON.parse(read(`cities/${id}/city.json`)); } catch (e) { continue; }
   if (city.test) continue;   // a made-up test city
   cities.push(id);
-  for (const f of ['city.json', 'data.json', 'calibration.json', 'roadworks.json', 'skim.bin']) { const p = `cities/${id}/${f}`; if (fs.existsSync(path.join(ROOT, p))) files.set(p, f.endsWith('.json') ? Buffer.from(JSON.stringify(JSON.parse(read(p)))) : read(p)); }
+  for (const f of ['city.json', 'data.json', 'calibration.json', 'roadworks.json', 'nature.json', 'skim.bin']) { const p = `cities/${id}/${f}`; if (fs.existsSync(path.join(ROOT, p))) files.set(p, f.endsWith('.json') ? Buffer.from(JSON.stringify(JSON.parse(read(p)))) : read(p)); }
   files.set(`cities/${id}/skim.bin.gz`, zlib.gzipSync(read(`cities/${id}/skim.bin`), { level: 9 }));
 }
 if (!cities.includes(DEFAULT_CITY)) throw new Error(`The default city pack is missing: cities/${DEFAULT_CITY}`);

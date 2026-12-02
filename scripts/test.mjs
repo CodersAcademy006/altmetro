@@ -100,5 +100,28 @@ if (city.day) { const { dayFactors, cityNow, timeText } = await import('../src/c
   ok(Math.abs(dy.metro.reduce((s, v) => s + v, 0) - 100) < 2, 'clock: hourly metro shares add up to about 100%');
   const n = cityNow('Asia/Kolkata', new Date('2026-12-01T12:31:00Z')); ok(n.min === 18 * 60 + 1 && n.dow === 2 && n.date === 'Tue 1 Dec', `clock: Bengaluru time from UTC (${JSON.stringify(n)})`);
   ok(timeText(0) === '12:00 am' && timeText(13 * 60 + 5) === '1:05 pm', 'clock: time text'); }
+// ---- cost to nature (nature.json): pack cleaning and plan totals
+{ const { cleanNature } = await import('../src/pack-check.js'), { planNature, lineNature, touches, isClose } = await import('../src/nature.js');
+  const ids = new Set(['a', 'b']), raw = { nearM: 30, rates: { elev: 100 }, lines: {
+    a: { trees: 500, basis: 'count', drains: 2, sources: ['javascript:alert(1)', 'https://x.org/a'], lakes: [{ id: 'w1', name: 'L1', bufM: 12, over: 100, buffer: 40, near: 60, at: [12.9, 77.6] }, { id: 'w2', name: 'L2', over: 300, under: true }, { id: 'w3', name: 'L3', bufM: 6, near: 50 }] },
+    b: { trees: 300, basis: 'oops', drains: 1, lakes: [{ id: 'w1', name: 'L1', bufM: 12, buffer: 20, near: 20 }] }, zz: { trees: 9e9 } } };
+  const N = cleanNature(raw, ids);
+  ok(N && !N.lines.zz && N.lines.a.sources.length === 1 && N.lines.a.sources[0].startsWith('https:'), 'nature: unknown lines and unsafe links are dropped');
+  ok(N.lines.b.basis === 'estimate' && N.lines.a.basis === 'count', 'nature: an unknown basis becomes an estimate');
+  const P = planNature(N, ['a', 'b']);
+  ok(P.trees === 800 && P.drains === 3, 'nature: trees and drains add up over the plan');
+  ok(P.touched.length === 1 && P.touched[0].over === 100 && P.touched[0].buffer === 60 && P.touched[0].lines.length === 2, 'nature: a lake touched by two lines counts once; a lake over a tunnel is not counted');
+  ok(P.close.length === 1 && P.close[0].name === 'L3' && !touches(P.close[0]) && isClose(N.lines.a.lakes[2]), 'nature: a lake only within 30 m is "close", not "touched"');
+  ok(planNature(N, []) === null && planNature(null, ['a']) === null && lineNature(N, 'zz') === null, 'nature: no lines or no file gives nothing');
+  ok(cleanNature({ lines: 'x' }, ids) === null && cleanNature(null, ids) === null, 'nature: a broken file is ignored');
+  if (D.nature) { const NN = D.nature, miss = CAND.filter(L => !NN.lines[L.id]).map(L => L.id);
+    ok(!miss.length, 'nature: every line that is not open has numbers' + (miss.length ? ': missing ' + miss.join(', ') : ''));
+    ok(CAND.every(L => { const x = NN.lines[L.id]; return !x || (x.trees > 0 && x.lakes.every(w => w.over + w.near > 0 && w.buffer <= w.near + 1e-9)); }), 'nature: every line cuts some trees; every lake listed is reached; buffer metres are within the 30 m metres');
+    ok(CAND.every(L => { const x = NN.lines[L.id]; return !x || x.lakes.every(w => w.kind === 'wetland' ? w.bufM === 0 : [3, 6, 12, 24, 30].includes(w.bufM)); }), 'nature: lake buffer zones follow the size tiers of the law; wetlands have none');
+    ok(CAND.every(L => { const x = NN.lines[L.id]; return !x || x.basis !== 'estimate' || Object.entries(x.build).reduce((s, [k, v]) => s + v * (NN.rates[k] || 0), 0) > 0; }), 'nature: every estimate comes from km of track and a rate');
+    ok(CAND.every(L => { const x = NN.lines[L.id]; return !x || x.basis === 'estimate' || x.sources.length > 0; }), 'nature: every official count has a source');
+    ok(OPEN.every(id => !planNature(NN, [id])), 'nature: open lines are not counted');
+    ok(['pinkug', 'irr'].every(id => !NN.lines[id] || NN.lines[id].lakes.every(w => w.under)), 'nature: an underground line touches no lake (it passes under)');
+    if (extra && extra.natureTests) extra.natureTests({ M, ok, D, OPEN, WORLD0, today, planNature }); } }
 console.log(`${pass} passed, ${fail} failed. today: ${Math.round(today.journeys)} journeys in ${tToday} ms; official plan first years +${Math.round(i1.dJ)}, long run +${Math.round(i2.dJ)}; fare elasticity ${(eFare / 0.2).toFixed(2)}, frequency elasticity ${(eFreq / 0.25).toFixed(2)}`);
 process.exit(fail ? 1 : 0);

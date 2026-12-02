@@ -26,3 +26,17 @@ export function subTests({ M, ok, W, OPEN, WORLD0, today, core, s }) {
   if (M.lineById.tumakuru && M.lineById.sub_tumakuru) { const m = M.scenario([...OPEN, 'tumakuru'], WORLD0, today), r = M.scenario([...OPEN, 'mallige', 'sub_tumakuru'], WORLD0, today), base = M.scenario([...OPEN, 'mallige'], WORLD0, today);
     console.log(`  Tumakuru by metro: +${Math.round(m.journeys - today.journeys)} for Rs ${M.lineById.tumakuru.cost} cr. By suburban rail: +${Math.round(r.journeys - base.journeys)} for Rs ${M.lineById.sub_tumakuru.cost} cr.`); }
 }
+
+// Cost to nature (nature.json): the "Light footprint" mission can be won, and the numbers match the sources in research/nature.md
+export function natureTests({ M, ok, D, OPEN, WORLD0, today, planNature }) {
+  const N = D.nature; if (!N) { ok(false, 'nature: Bengaluru has nature.json'); return; }
+  const light = ['pinkug', 'orange', 'grey', 'irr', 'oar', 'hskmth'], sc = M.scenario([...OPEN, ...light], WORLD0, today), im = M.impact(sc, today), P = planNature(N, light);
+  ok(im.dJ >= 400000 && P.trees < 10000 && P.touched.length === 0, `nature: the "Light footprint" mission can be won (+${Math.round(im.dJ)} journeys, ${P.trees} trees, ${P.touched.length} lakes)`);
+  ok(N.lines.blue2a.basis === 'count' && N.lines.blue2a.trees === 1257 + 780, 'nature: Blue 2A = trees approved to cut (1,257) + to move (780)');
+  ok(N.lines.sampige.trees === 7198 + 17505 && N.lines.kanaka.trees === 2306 && N.lines.parijaata.trees === 2072 && N.lines.mallige.trees === 3469, 'nature: suburban counts are the K-RIDE report (2024)');
+  ok(Math.abs(N.lines.orange.trees + N.lines.grey.trees - 6868 * 0.8) < 15, 'nature: Orange + Grey = 80% of the 6,868 trees in the Phase 3 report');
+  ok(Math.abs(N.lines.red.build.ug - 14.28) < 0.01, 'nature: the Red Line has 14.28 km underground');
+  const iblur = N.lines.blue2a.lakes.find(w => w.name === 'Iblur Lake');
+  ok(iblur && iblur.near > 0 && iblur.over === 0, 'nature: Blue 2A runs beside Iblur Lake on the Outer Ring Road, not over its water');
+  ok(N.lines.pinkug.lakes.filter(w => !w.under).length === 0, 'nature: Pink underground: no lake near (as in its project report)');
+}

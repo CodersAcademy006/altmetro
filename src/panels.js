@@ -5,6 +5,8 @@ import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB,
 import { tagFor, ratingOf, toggle, select, setWorld, isToday, liveRoad } from './app.js';
 import { fill } from './city.js';
 import { stateOf, PAST } from './roadworks.js';
+import { lineNature, planNature, lakeName, touches, isClose, BASIS } from './nature.js';
+const NAT = D.nature;   // cost to nature of building lines (optional nature.json)
 
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
 const bars = (rows, max, color) => h`<div class="rows">${rows.map(r => h`<div class="row" data-sel="${r.sel || ''}"><span class="nm" title="${r.name}">${r.name}</span><span class="bx"><i style="width:${Math.max(1, r.v / max * 100)}%;background:${r.color || color}"></i>${r.mark ? h`<u style="left:${Math.min(100, r.mark / max * 100)}%" title="${r.markTitle}"></u>` : ''}</span><span class="vl">${r.label}</span></div>`)}</div>`;
@@ -24,6 +26,27 @@ export function grade() {
 }
 
 // ------------------------------------------------------------------ city tab
+// the cost to nature of the lines in the plan
+function natureCity(im) {
+  const P = planNature(NAT, S.chosen); if (!P) return '';
+  const per = im.dJ > 1000 ? P.trees / (im.dJ / 1000) : null, top = P.lines.filter(l => l.trees > 0).slice(0, 6), est = P.lines.some(l => l.basis !== 'count');
+  const ref = planRef(), same = ref && ref.ids.length === S.chosen.size && ref.ids.every(id => S.chosen.has(id));
+  const round = v => est ? Math.round(v / 100) * 100 : v;
+  return h`<div class="sec"><h3>Cost to nature</h3><div class="kv"><span>Trees cut or moved</span><b>${est ? 'about ' : ''}${fmt.n(round(P.trees))}</b>${per != null ? h`<span>For each 1,000 new daily journeys</span><b>${fmt.n(per)} trees</b>` : ''}
+      ${ref && !same ? h`<span>${ref.name}, for comparison</span><b>about ${fmt.n(Math.round(ref.trees / 100) * 100)} trees, ${ref.lakes} lake${ref.lakes === 1 ? '' : 's'}</b>` : ''}
+      <span>Lakes touched</span><b>${P.touched.length || 'none'}</b>${P.over ? h`<span>Track over water</span><b>${fmt.n(P.over)} m</b>` : ''}${P.buffer ? h`<span>Track in lake buffer zones</span><b>${fmt.n(P.buffer)} m</b>` : ''}
+      ${P.close.length ? h`<span>Lakes within ${NAT.nearM} m</span><b>${P.close.length} more</b>` : ''}<span>Streams and drains crossed</span><b>${P.drains}</b></div>
+    ${top.length ? bars(top.map(l => { const L = M.lineById[l.id]; return { name: L.name.replace(/ \(.*/, ''), v: l.trees, color: L.color, label: (l.basis === 'estimate' ? '~' : '') + fmt.n(l.trees), sel: 'line:' + l.id }; }), top[0].trees) : ''}
+    ${P.touched.length ? lakeList(P.touched.slice(0, 6), true) : ''}${P.touched.length > 6 ? h`<p class="note">And ${P.touched.length - 6} more. Click a line to see its lakes.</p>` : ''}
+    <p class="note">${NAT.note || ''} "~" marks an estimate. Lakes touched: the track runs over the water or inside the lake's buffer zone. ${NAT.bufferNote || ''}</p></div>`;
+}
+// the official plan, as a yardstick for the cost to nature (the preset that the city's budget is based on)
+let refCache;
+function planRef() {
+  if (refCache !== undefined) return refCache;
+  const name = CITY.budget?.basis, pre = (CITY.presets || []).find(p => p[0] === name), ids = pre && Array.isArray(pre[1]) ? pre[1].filter(id => M.lineById[id] && M.lineById[id].cat !== 'open') : null;
+  const P = ids && planNature(NAT, ids); return (refCache = P ? { name, ids, trees: P.trees, lakes: P.touched.length } : null);
+}
 const BUSC = CITY.buses || {};
 export function renderCity() {
   const sc = S.sc, im = S.imp, any = S.chosen.size > 0, gr = grade(), sh = sc.share;
@@ -36,6 +59,7 @@ export function renderCity() {
     ${sc.subUsers > 0 ? h`<div class="sec"><h3>${N.Sub}</h3><div class="kv"><span>Journeys that use ${an(N.subTrain)}</span><b>${fmt.lakh(sc.subUsers)} a day</b><span>Their average ride on it</span><b>${(sc.subPkm / sc.subUsers).toFixed(1)} km</b><span>Share of all rail journeys</span><b>${pc(sc.subUsers / sc.journeys)}</b></div><p class="note">A journey that uses both ${an(N.subTrain)} and the ${N.rail} is one journey. The rider pays two fares.</p></div>` : ''}
     ${(() => { const ws = [...S.chosen].flatMap(worksOf).filter(w => w.phase === 'future'); if (!ws.length) return ''; const vh = ws.reduce((s, w) => s + w.impact.vehicleHoursADay, 0), cr = ws.reduce((s, w) => s + w.impact.lostValueCrore, 0);
       return h`<div class="sec"><h3>Building your plan</h3><div class="kv"><span>Roads with works</span><b>${new Set(ws.map(w => w.corridor)).size}</b><span>Extra delay while built</span><b>${fmt.lakh(vh)} vehicle-hours a day</b><span>People's time, over the works</span><b>${fmt.cur}${fmt.n(cr)} crore</b></div><p class="note">If all lines were built at once, for about 4 to 5 years each. Rough: lanes lost are estimates. Lines being built today are not counted here: their works are already on the roads.</p></div>`; })()}
+    ${any ? natureCity(im) : ''}
     <div class="sec"><h3>Buses</h3><div class="kv"><span>Bus trips a day (model)</span><b>${fmt.lakh(sc.totals.bus)}</b>${S.ref !== sc ? h`<span>Change from no new lines</span><b>${fmt.sign(sc.totals.bus - S.ref.totals.bus)}${fmt.lakh(Math.abs(sc.totals.bus - S.ref.totals.bus))}</b>` : ''}${BUSC.boardings ? h`<span>Real count${BUSC.period ? ', ' + BUSC.period : ''}</span><b>${fmt.lakh(BUSC.boardings)} boardings</b>` : ''}</div>
       ${BUSC.boardings ? h`<p class="note">A trip with a change of bus is one trip but two boardings. Change the fleet, bus lanes and fares in the World tab.</p>` : ''}</div>
     <div class="sec"><h3>How people travel (motorised trips)</h3><div class="stack"><i style="width:${sh.metro * 100}%;background:#b04ad8"></i><i style="width:${sh.bus * 100}%;background:#4f8fe8"></i><i style="width:${sh.priv * 100}%;background:#8a93a3"></i></div>
@@ -120,10 +144,33 @@ export function renderDetail() {
       ${st && st.load > 1 ? h`<p class="note">Full at the peak. Crowding already puts some riders off in this number. The rest must spread over about ${(st.load * 1).toFixed(1)} hours of full trains in each peak. More trains per hour would carry them.</p>` : ''}
       ${L.official && m ? h`<p class="note">The model gives ${fmt.lakh(st ? st.board : m.board)} against the official ${fmt.lakh(L.official)}.${TEXT.forecastNote ? ' ' + TEXT.forecastNote : ''}</p>` : ''}</div>
     ${buildWorks(L)}
+    ${natureSec(L)}
     ${L.forText ? h`<div class="sec"><h3>The debate</h3><div class="fa"><b>For</b>${L.forText}</div><div class="fa ag"><b>Against</b>${L.againstText}</div></div>` : ''}
     ${st && hubs.length ? h`<div class="sec"><h3>Its busiest stations</h3>${bars(hubs.map(s => ({ name: short(s.name), v: s.board, color: L.color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), hubs[0].board)}</div>` : ''}
     <div class="sec">${sources(L)}</div>`);
   const b = $('#d-toggle'); if (b) b.onclick = () => toggle(L.id); wire(el);
+}
+
+// ------------------------------------------------------------------ the cost to nature of building a line (nature.json)
+const TRACK = [['elev', 'on a viaduct'], ['ug', 'underground'], ['ground', 'at ground level']];
+const trackText = b => TRACK.filter(([k]) => b[k] > 0).map(([k, t]) => `${(+b[k]).toFixed(1)} km ${t}`).join(', ');
+const haText = ha => ha ? ` (${ha < 1 ? ha.toFixed(1) : fmt.n(ha)} ha)` : '';
+const lakeHit = w => [w.over ? `${fmt.n(w.over)} m over the water` : '', w.buffer ? `${fmt.n(w.buffer)} m in its ${w.bufM} m buffer zone` : '',
+  w.near > w.buffer ? `${fmt.n(w.near)} m within ${NAT.nearM} m` : ''].filter(Boolean).join(', ');
+const lakeList = (ws, withLines) => h`<ul class="lakes">${ws.map(w => h`<li><b>${lakeName(w)}</b>${haText(w.ha)}${withLines && w.lines ? `, ${w.lines.map(id => M.lineById[id].name.replace(/ \(.*/, '')).join(' and ')}` : ''}: ${lakeHit(w)}${w.rough ? ' (rough: the line shape is a guess here)' : ''}.</li>`)}</ul>`;
+const rateText = () => { const r = NAT.rates || {}; return r.elev ? `Estimate: about ${fmt.n(r.elev)} trees for each km on a viaduct${r.ground ? `, ${fmt.n(r.ground)} at ground level` : ''}${r.ug ? `, ${fmt.n(r.ug)} underground (stations and shafts)` : ''}, worked out from the official counts of other lines.` : ''; };
+const srcLinks = us => us.length ? sources({ sources: us }) : '';
+function natureSec(L) {
+  const x = L.cat === 'open' ? null : lineNature(NAT, L.id); if (!x) return '';
+  const hits = x.lakes.filter(touches), close = x.lakes.filter(isClose), under = x.lakes.filter(w => w.under);
+  return h`<div class="sec"><h3>Cost to nature</h3><div class="kv"><span>Trees cut or moved</span><b>${x.basis === 'estimate' ? 'about ' : ''}${fmt.n(x.trees)}</b><span>Based on</span><b>${BASIS[x.basis]}</b>${trackText(x.build) ? h`<span>Track</span><b>${trackText(x.build)}</b>` : ''}
+      <span>Lakes touched</span><b>${hits.length || 'none'}</b>${close.length ? h`<span>Lakes within ${NAT.nearM} m</span><b>${close.length} more</b>` : ''}<span>Streams and drains crossed</span><b>${x.drains}</b></div>
+    ${hits.length || close.length ? lakeList([...hits, ...close]) : ''}
+    ${under.length ? h`<p class="note">In a tunnel under ${under.map(lakeName).join(', ')}: not counted.</p>` : ''}
+    ${x.treesNote ? h`<p class="note">${x.treesNote}</p>` : ''}${x.basis === 'estimate' ? h`<p class="note">${rateText()}</p>` : ''}${L.cat === 'uc' ? h`<p class="note">Being built: most of these trees are already gone.</p>` : ''}
+    ${x.lakeNote ? h`<p class="note">${x.lakeNote}</p>` : ''}
+    ${x.rough ? h`<p class="note">The shape of this line is mostly a sketch. The lakes it touches are a rough guess.</p>` : ''}
+    <p class="note">Lakes, wetlands and drains: OpenStreetMap, measured along the line. See "Data and model".</p>${srcLinks(x.sources)}</div>`;
 }
 
 // ------------------------------------------------------------------ the cost of building a line: road space lost while it is built
@@ -158,10 +205,11 @@ function renderWork(el, w) {
 // ({ min, max, below, above }), and "lines" lists lines that must all be in the plan. "show" names the measures of the status line.
 const relOf = id => S.imp.corridors.find(c => c.id === id)?.rel || 0, weakOf = i => ratingOf(S.marg[i]) === 'Weak';
 const fullest = () => Object.values(S.sc.lineStats).sort((a, b) => b.load - a.load)[0];
-const MEASURE = { added: () => S.imp.dJ, cost: () => S.imp.cost, costPerRider: () => S.imp.costPerRider || null, count: () => S.chosen.size, pm: () => S.imp.pmKg, co2: () => S.imp.netCo2,
+const natNow = () => planNature(NAT, S.chosen) || { trees: 0, touched: [] };
+const MEASURE = { trees: () => natNow().trees, lakes: () => natNow().touched.length, added: () => S.imp.dJ, cost: () => S.imp.cost, costPerRider: () => S.imp.costPerRider || null, count: () => S.chosen.size, pm: () => S.imp.pmKg, co2: () => S.imp.netCo2,
   share: () => S.sc.share.metro, suburban: () => S.sc.subUsers || 0, year: () => S.world.year, maxLoad: () => { const w = fullest(); return w ? w.load : 0; }, weak: () => [...S.chosen].filter(weakOf).length };
 const measure = k => k.startsWith('relief:') ? relOf(k.slice(7)) : Object.prototype.hasOwnProperty.call(MEASURE, k) ? MEASURE[k]() : null;
-const SHOW = { added: () => '+' + fmt.lakh(Math.max(0, S.imp.dJ)), cost: () => fmt.cr(S.imp.cost), count: () => `${S.chosen.size} lines`, costPerRider: () => S.imp.costPerRider ? fmt.rider(S.imp.costPerRider, 1) : 'no cost yet',
+const SHOW = { trees: () => `${fmt.n(natNow().trees)} trees cut or moved`, lakes: () => { const n = natNow().touched.length; return n ? `${n} lake${n > 1 ? 's' : ''} touched` : 'no lake touched'; }, added: () => '+' + fmt.lakh(Math.max(0, S.imp.dJ)), cost: () => fmt.cr(S.imp.cost), count: () => `${S.chosen.size} lines`, costPerRider: () => S.imp.costPerRider ? fmt.rider(S.imp.costPerRider, 1) : 'no cost yet',
   pm: () => `${S.imp.pmKg.toFixed(0)} kg now`, suburban: () => `${fmt.lakh(S.sc.subUsers || 0)} now`, share: () => `${pc(S.sc.share.metro, 1)} now`,
   co2: () => `Net CO₂ ${S.imp.netCo2 > 0 ? '+' : '−'}${Math.abs(S.imp.netCo2).toFixed(0)} t a day`,
   weak: () => { const w = [...S.chosen].filter(weakOf); return w.length ? 'Weak: ' + w.map(i => M.lineById[i].name).join(', ') : `${S.chosen.size} lines, none weak`; },

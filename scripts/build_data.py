@@ -156,7 +156,7 @@ add('grey', 'Grey Line (Magadi Road)', '#9aa4b2', 'approved', from_osm('orange2'
 RED_UG = ('Mekhri Circle', 'Palace Guttahalli', 'Bengaluru Golf Course', 'Basaveshwara Circle', 'KR Circle', 'Town Hall', 'Shanthi Nagar', 'NIMHANS', 'Dairy Circle', 'Koramangala 2nd Block', 'Koramangala 3rd Block')
 add('red', 'Red Line (Hebbal to Sarjapur)', '#e23d3d', 'approved', from_osm('red', ug=RED_UG), km=37.8, cost=25999, costEst=False,
     official=640000, officialNote='revised DPR 2026 (reported, not confirmed)',
-    status='Waiting for Union approval', target='2033', route='Hebbal to Sarjapur via the city centre and Koramangala', build='11 underground + 16 elevated stations',
+    status='Waiting for Union approval', target='2033', route='Hebbal to Sarjapur via the city centre and Koramangala', build='10 underground + 17 elevated stations (revised plan, 2026)',
     forText='The only new line through the city centre. Serves Koramangala and the Sarjapur Road tech belt.',
     againstText='The costliest line in Namma Metro history, about Rs 706 crore per km. The Centre sent the first DPR back over cost.',
     sources=[S+'en.wikipedia.org/wiki/Red_Line_(Namma_Metro)', S+'www.deccanherald.com/india/karnataka/bengaluru/bengaluru-metro-phase-3a-station-alignment-and-cost-tweaks-push-deadline-back-by-two-years-4074038'])

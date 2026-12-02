@@ -494,6 +494,26 @@
    "show": [
     "share"
    ]
+  },
+  {
+   "t": "Light footprint",
+   "d": "Add 4 lakh journeys a day. Touch no lake, and cut or move fewer than 10,000 trees. Hint: a tunnel passes under a lake.",
+   "need": {
+    "added": {
+     "min": 400000
+    },
+    "trees": {
+     "max": 10000
+    },
+    "lakes": {
+     "max": 0
+    }
+   },
+   "show": [
+    "added",
+    "trees",
+    "lakes"
+   ]
   }
  ],
  "shortNames": {
@@ -611,6 +631,10 @@
    [
     "Traffic by hour.",
     "Metro riders by hour come from BMRCL counts. Road traffic by hour is an assumed two-peak shape, because no hourly count for the whole city was found."
+   ],
+   [
+    "Cost to nature.",
+    "Trees: official counts for 9 lines (project reports, K-RIDE, court orders). The Orange and Grey lines share one Phase 3 count, split by each line's planting budget. Other lines: about 100 trees for each km on a viaduct, 55 at ground level, 20 underground, worked out from those counts; depots are only in the official counts. Lakes: OpenStreetMap water areas, measured every 10 m along each line. Where a line's shape is a straight guess, it is laid on the main road it follows. For 16 lakes that the project reports measure, the map gives a distance within 15 m for 12. The map's water edge is often inside the legal lake boundary, so the buffer numbers are low. Details: research/nature.md."
    ]
   ],
   "limits": [
@@ -718,6 +742,21 @@
     "Grid CO₂ per unit of power",
     "Central Electricity Authority, CO₂ Baseline Database v20 (FY 2023-24)",
     "https://github.com/sandeepkelvadi/altmetro/blob/main/research/model-parameters.md"
+   ],
+   [
+    "Lakes, wetlands, streams and drains (cost to nature)",
+    "OpenStreetMap contributors, measured along each line",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/nature.md"
+   ],
+   [
+    "Trees cut or moved for each line",
+    "BMRCL project reports (ADB, JICA, EIB copies), K-RIDE environment report (2024), court and tree-officer orders via Deccan Herald",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/nature.md"
+   ],
+   [
+    "Lake buffer zones",
+    "Karnataka Tank Conservation and Development Authority (Amendment) Act, Feb 2026; drain buffers: UDD notification, Oct 2025",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/nature.md"
    ]
   ],
   "footer": "Every source is in the research notes.",

@@ -76,8 +76,8 @@ Each open station has a fitted constant so the model matches its real count. New
 | Suburban rail, a train every 40 to 75 min | 832 riders per km | 500 to 670 (Hyderabad MMTS) | no |
 | Suburban rail, a train every 7 to 15 min | 2,145 riders per km | 2,300 to 4,900 (Chennai) | no |
 
-Tests: `node scripts/test.mjs` (235 logic checks: accounting, every line alone, every world lever, the city by year, suburban rail, extreme worlds),
-`node scripts/test.mjs demo` (the same checks on the made-up city) and `node scripts/test-plans.mjs` (66 checks of the plan box and both servers).
+Tests: `node scripts/test.mjs` (267 logic checks: accounting, every line alone, every world lever, the city by year, suburban rail, extreme worlds, the clock, the cost to nature),
+`node scripts/test.mjs demo` (the same checks on the made-up city) and `node scripts/test-plans.mjs` (81 checks of the plan box and both servers).
 
 ## Files
 
@@ -140,11 +140,13 @@ python3 build_pop.py            # people in 2026, growth shares, growth paths (n
 python3 build_data.py           # lines, corridors, ridership -> cities/bengaluru/data.json
 python3 build_zones.py          # jobs surface, zones, road skim -> research/zones.json, cities/bengaluru/skim.bin
 python3 build_data.py           # again, to add the zones to the data file
+python3 build_nature.py query && ./overpass.sh ../research/osm/water.overpass ../research/osm/water.json   # lakes, wetlands, drains near the lines
+python3 build_nature.py         # cost to nature: trees and lakes per line -> cities/bengaluru/nature.json (check: python3 build_nature.py check)
 cd .. && node scripts/calibrate.mjs && node scripts/test.mjs && node scripts/test-plans.mjs
 ```
 
 Run the Overpass downloads one at a time. Two at once overwrite each other's files.
-To add or change a future line, edit the `add(...)` calls in `scripts/build_data.py` (and `build_suburban.py` for a railway route), then run the last three steps.
+To add or change a future line, edit the `add(...)` calls in `scripts/build_data.py` (and `build_suburban.py` for a railway route), then run the last steps from `build_data.py` on, including `build_nature.py`. Official tree counts and lake reports live in `scripts/build_nature.py` (sources: `research/nature.md`).
 After any change to `src/model.js`, run `node scripts/calibrate.mjs` and `node scripts/test.mjs`.
 The large raw downloads are not in the repository (OpenStreetMap extracts in `research/osm/`, `routes.json`, `ways.json`, and the BMRCL files in `research/bmrcl/`, see `research/bmrcl/DATA.md`). The first lines above fetch the OpenStreetMap files again.
 

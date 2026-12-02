@@ -1,5 +1,6 @@
 import { havKm } from './model.js';
 import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap } from './core.js';
+import { lineNature, lakeName, touches, isClose } from './nature.js';
 import { h, put, $, esc } from './dom.js';
 import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld } from './panels.js';
 import { createFx } from './fx.js';
@@ -81,7 +82,7 @@ async function initMap() {
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
   map.setPadding(mapPad());
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('style.load', r));
-  for (const id of ['grid', 'homes', 'corridors', 'ghost', 'lines', 'links', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
+  for (const id of ['grid', 'homes', 'corridors', 'ghost', 'lines', 'links', 'lakehits', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
   const z = (a, b) => ['interpolate', ['linear'], ['zoom'], 9, a, 14, b];
   map.addLayer({ id: 'grid', type: 'fill', source: 'grid', paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'v'], 0, 'rgba(0,0,0,0)', 0.15, '#213a5c', 0.4, '#2f7f8f', 0.7, '#e2b93b', 1, '#ff6b4a'], 'fill-opacity': 0.55 } });
   map.addLayer({ id: 'corridors', type: 'line', source: 'corridors', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'rel'], 0, '#b8473f', 0.03, '#c9832e', 0.08, '#c9c13a', 0.15, '#39d98a'], 'line-width': z(['*', ['get', 'w'], 0.55], ['*', ['get', 'w'], 1.9]), 'line-opacity': 0.42 } });
@@ -95,6 +96,7 @@ async function initMap() {
   map.addLayer({ id: 'lines-ties', type: 'line', source: 'lines', filter: ['get', 'sub'], paint: { 'line-color': '#0b0f17', 'line-width': z(1.5, 3.6), 'line-dasharray': [0.7, 1.5] } });   // suburban rail is drawn like a railway on a map
   map.addLayer({ id: 'lines-hit', type: 'line', source: 'lines', paint: { 'line-width': 16, 'line-opacity': 0 } });
   map.addLayer({ id: 'links', type: 'line', source: 'links', layout: { visibility: 'none' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'load'], 0, '#3b82f6', 0.5, '#39d98a', 0.9, '#ffc857', 1.2, '#ff5a4d'], 'line-width': z(['+', 1.5, ['*', ['get', 'load'], 5]], ['+', 3, ['*', ['get', 'load'], 12]]) } });
+  map.addLayer({ id: 'lakehits', type: 'circle', source: 'lakehits', paint: { 'circle-radius': z(9, 20), 'circle-color': 'rgba(34,211,238,0.25)', 'circle-stroke-color': '#22d3ee', 'circle-stroke-width': ['case', ['get', 'hit'], 2.5, 1.2], 'circle-stroke-opacity': ['case', ['get', 'hit'], 1, 0.6] } });   // where the selected line touches a lake
   map.addLayer({ id: 'stations', type: 'circle', source: 'stations', paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['get', 'r9'], 13, ['get', 'r13']], 'circle-color': ['get', 'fill'],
     'circle-opacity': ['case', ['get', 'ghost'], 0, 0.92], 'circle-stroke-color': ['case', ['get', 'sel'], '#ffffff', ['get', 'color']], 'circle-stroke-width': ['case', ['get', 'sel'], 3, ['get', 'ghost'], 1, 1.6], 'circle-stroke-opacity': ['case', ['get', 'ghost'], 0.5, 1] } });
@@ -106,6 +108,7 @@ async function initMap() {
   hover('ghost-hit', p => h`${p.name}<small>${p.hint}</small>`);
   hover('corr-hit', p => h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
   hover('lines-hit', p => h`${p.name}<small>${p.hint}</small>`);
+  hover('lakehits', p => h`${p.name}<small>${p.text}</small>`);
   let handled = false; const pick = (layer, fn) => map.on('click', layer, e => { if (handled) return; handled = true; setTimeout(() => handled = false, 0); fn((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties); });
   hover('works-icon', p => h`${p.name}<small>${{ building: 'Being built', stalled: 'Stalled', open: 'Open', planned: 'Planned', night: 'Being built (night work)', past: 'Opened earlier', unknown: 'Status unclear' }[p.state] || ''} · ${S.world.year}</small>`);
   pick('works-icon', p => select({ type: p.type, id: p.id }, false, true)); pick('works-hit', p => select({ type: p.type, id: p.id }, false, true));
@@ -124,6 +127,9 @@ function drawLines() {
     if (!isOn(L) || L._prog < 1) ghost.push(feat(props, 'LineString', L.path.map(p => [p[1], p[0]])));
   }
   map.getSource('lines').setData(fc(on)); map.getSource('ghost').setData(fc(ghost));
+  const NL = S.sel?.type === 'line' && M.lineById[S.sel.id]?.cat !== 'open' ? lineNature(D.nature, S.sel.id) : null, near = D.nature?.nearM;   // the lakes that the selected line touches or passes close to
+  map.getSource('lakehits').setData(fc(NL ? NL.lakes.filter(w => w.at && (touches(w) || isClose(w))).map(w => feat({ name: lakeName(w), hit: touches(w),
+    text: [w.over ? `${fmt.n(w.over)} m over the water` : '', w.buffer ? `${fmt.n(w.buffer)} m in its ${w.bufM} m buffer zone` : '', !touches(w) ? `within ${near} m for ${fmt.n(w.near)} m` : ''].filter(Boolean).join(', ') }, 'Point', [w.at[1], w.at[0]])) : []));
 }
 function drawStations() {
   const f = [], maxB = VIEW.stationMax, showR = S.layers.riders;
@@ -173,6 +179,7 @@ function drawLegend() {
     ${L.jobs && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, 'Jobs per cell. An estimate, not a count.')}${row(h`${ico(ART.shop(), 14)}${ico(ART.office(), 10)}`, 'Some jobs, many jobs.')}`}
     ${L.works && h`${row(h`${['w-flyover-building', 'w-underpass-building', 'w-metro'].map(n => h`<img alt="" src="${workIcon(n)}" width="16" height="16">`)}`, `Being built in ${S.world.year}: flyover, underpass, metro or rail works.`)}${row(h`<img alt="" src="${workIcon('w-stalled')}" width="16" height="16"><img alt="" src="${workIcon('w-open')}" width="16" height="16"><img alt="" src="${workIcon('w-planned')}" width="16" height="16">`, 'Stalled, open by then, only planned.')}${row(h`<svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#ff9f1c" stroke-width="5"/><line x1="0" y1="4" x2="40" y2="4" stroke="#14171d" stroke-width="5" stroke-dasharray="3 4.5"/></svg>`, 'Striped: the stretch under works.')}${row(h`<img alt="" src="${workIcon('w-past')}" width="16" height="16">`, 'Past flyovers: click one to see what it did.')}`}
     ${row(h`<svg width="40" height="6"><line x1="0" y1="3" x2="40" y2="3" stroke="#aab" stroke-width="2" stroke-dasharray="3 5"/></svg>`, 'Not built yet. Click a line to inspect it.')}
+    ${D.nature ? row(h`<svg width="40" height="16"><circle cx="20" cy="8" r="6.5" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="2"/></svg>`, `Click a new line: a ring marks each lake it touches or passes within ${D.nature.nearM} m of.`) : ''}
     <div class="lg tl">Time runs 60 times faster: 1 second = 1 minute. Models are not to scale.</div></details>`);
   $('#legend details').addEventListener('toggle', e => { S.legendOpen = e.target.open; });
 }

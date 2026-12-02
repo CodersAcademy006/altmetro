@@ -12,7 +12,8 @@ if (!id) { console.log('Name the city:  node scripts/check-city.mjs <city>'); pr
 const json = name => JSON.parse(fs.readFileSync(cityUrl(id, name), 'utf8'));
 let pack;
 try { const b = fs.readFileSync(cityUrl(id, 'skim.bin'));
-  pack = { id, city: json('city.json'), D: json('data.json'), skim: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), CAL: fs.existsSync(cityUrl(id, 'calibration.json')) ? json('calibration.json') : null }; }
+  pack = { id, city: json('city.json'), D: json('data.json'), skim: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), CAL: fs.existsSync(cityUrl(id, 'calibration.json')) ? json('calibration.json') : null,
+    works: fs.existsSync(cityUrl(id, 'roadworks.json')) ? json('roadworks.json') : null, nature: fs.existsSync(cityUrl(id, 'nature.json')) ? json('nature.json') : null }; }
 catch (e) { console.log(`Cannot read cities/${id}/: ${e.message}`); process.exit(1); }
 
 const { errors, warnings } = inspect(pack);
