@@ -1,0 +1,56 @@
+// Checks that AI agents can learn everything the site shows.   Run:  node scripts/test-agent.mjs   (after node scripts/build-site.mjs)
+// 1. Every map layer, tab, top button and panel section is described in src/features.js, and every handle there exists.
+//    So a new feature cannot be published until it is described for agents (scripts/deploy.sh runs this).
+// 2. The built agent files (dist/llms.txt, dist/okf, dist/agent/<city>.json) hold the guide and the analyses.
+// 3. Every MCP tool answers, and the tool lists of the server and of the server card match.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { FEATURES } from '../src/features.js';
+import { MCP_TOOLS } from './build-agent.mjs';
+import { makeMcp } from '../server/mcp.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = path.join(ROOT, 'dist'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };
+
+// ---- 1. the screen against the feature list
+const html = read('index.html'), panels = read('src/panels.js');
+const all = k => [...html.matchAll(new RegExp(`${k}="([a-z-]+)"`, 'g'))].map(m => m[1]);
+const layers = [...new Set(all('data-layer'))], tabs = [...new Set([...all('data-tab'), ...all('data-pane'), ...all('data-sheet')])], buttons = [...new Set([...html.matchAll(/id="(btn-[a-z-]+)"/g)].map(m => m[1]))];
+const sections = [...new Set([...panels.matchAll(/<h3[^>]*>([A-Z][^<$]*)/g)].map(m => m[1].trim()).filter(Boolean))];
+const has = k => FEATURES.flatMap(f => (f.ui && f.ui[k]) || []);
+for (const l of layers) ok(has('layers').includes(l), `map layer "${l}" is described in src/features.js`);
+for (const t of tabs) ok(has('tabs').includes(t) || ['lines', 'world', 'city', 'detail', 'missions'].includes(t) && has('tabs').includes(t), `tab "${t}" is described in src/features.js`);
+for (const b of buttons) ok(has('buttons').includes(b), `button "${b}" is described in src/features.js`);
+for (const s of sections) ok(has('sections').some(x => s.startsWith(x) || x.startsWith(s)), `panel section "${s}" is described in src/features.js`);
+for (const f of FEATURES) { ok(f.id && f.name && f.where && f.what && Array.isArray(f.how) && f.how.length && f.agent, `feature "${f.id}" has name, where, what, how and agent`);
+  for (const l of f.ui?.layers || []) ok(layers.includes(l), `feature "${f.id}": layer "${l}" exists`);
+  for (const b of f.ui?.buttons || []) ok(buttons.includes(b), `feature "${f.id}": button "${b}" exists`);
+  for (const t of f.ui?.tabs || []) ok(tabs.includes(t), `feature "${f.id}": tab "${t}" exists`);
+  for (const s of f.ui?.sections || []) ok(sections.some(x => x.startsWith(s) || s.startsWith(x)), `feature "${f.id}": section "${s}" exists`); }
+ok(new Set(FEATURES.map(f => f.id)).size === FEATURES.length, 'feature ids are unique');
+
+// ---- 2. the built agent files
+if (!fs.existsSync(path.join(DIST, 'llms.txt'))) { console.log('no dist/: run node scripts/build-site.mjs first'); process.exit(1); }
+const llms = fs.readFileSync(path.join(DIST, 'llms.txt'), 'utf8'), guide = fs.readFileSync(path.join(DIST, 'okf', 'guide.md'), 'utf8'), full = fs.readFileSync(path.join(DIST, 'llms-full.txt'), 'utf8');
+for (const f of FEATURES) ok(llms.includes(f.name) && guide.includes(f.name) && full.includes(f.name), `feature "${f.name}" is in llms.txt, okf/guide.md and llms-full.txt`);
+const cityId = fs.readdirSync(path.join(DIST, 'agent'))[0].replace('.json', ''), A = JSON.parse(fs.readFileSync(path.join(DIST, 'agent', cityId + '.json'), 'utf8'));
+ok(A.features?.length === FEATURES.length && A.reading?.length > 0, 'agent data: the feature list and how to read the numbers');
+ok(A.lines.filter(l => l.open).every(l => l.throughTheDay?.busiest && l.throughTheDay.hourly.length === 19), 'agent data: every open line has its hours, busiest hour and advice');
+ok(A.lines.every(l => !l.trains || (l.trains.maker && l.trains.signal)), 'agent data: train facts have maker and signalling');
+ok(!fs.existsSync(path.join(ROOT, 'cities', cityId, 'stations.json')) || (A.stationAccess.length > 100 && A.stationAccess.every(s => s.name && Array.isArray(s.feederRoutes)) && A.feederGaps.length > 0), 'agent data: getting to every station, and where feeders would help');
+ok(A.gaps?.today?.corridors?.length > 0 && A.gaps.today.linesThatRunAlongTheMost.length > 0, 'agent data: gaps today, with lines');
+for (const f of ['guide.md', 'trains.md', 'gaps.md']) ok(fs.existsSync(path.join(DIST, 'okf', f)) && llms.includes(`okf/${f}`) || f === 'guide.md' && llms.includes('okf/guide.md'), `okf/${f} exists and llms.txt links it`);
+ok(fs.readFileSync(path.join(DIST, 'okf', 'lines', 'purple.md'), 'utf8').includes('# The trains'), 'okf: a line page has its trains');
+
+// ---- 3. the MCP server
+const card = JSON.parse(fs.readFileSync(path.join(DIST, '.well-known', 'mcp', 'server-card.json'), 'utf8'));
+const mod = await import('../server/agent-data.js'), handle = makeMcp(mod.default, async () => ({ n: 0, lines: {} }));
+const rpc = async (method, params) => (await (await handle(new Request('https://x.example/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }))).json());
+const list = (await rpc('tools/list', {})).result.tools.map(t => t.name);
+ok(list.join() === MCP_TOOLS.map(t => t[0]).join() && card.tools.map(t => t.name).join() === list.join(), 'mcp: the server, the build and the server card list the same tools');
+const ask = { get_line: { line: 'purple' }, get_station: { name: 'Majestic' }, make_plan_link: { lines: ['red'] }, search: { query: 'hebbal' }, get_trains: { line: 'purple' }, get_station_access: { name: 'Indiranagar' }, get_how_to: { feature: 'gaps' } };
+for (const t of list) { const r = await rpc('tools/call', { name: t, arguments: ask[t] || {} }); ok(r.result && !r.result.isError, `mcp: ${t} answers${r.result?.isError ? ': ' + r.result.content[0].text : ''}`); }
+const how = (await rpc('tools/call', { name: 'get_how_to', arguments: {} })).result.structuredContent; ok(how.features.length === FEATURES.length && !how.features.some(f => f.ui), 'mcp: get_how_to lists every feature');
+const tr = (await rpc('tools/call', { name: 'get_trains', arguments: { line: 'purple' } })).result.structuredContent; ok(tr.trains?.maker && tr.throughTheDay?.hourly?.length === 19, 'mcp: get_trains gives the maker and the hours of a line');
+console.log(`${pass} passed, ${fail} failed (agents)`); process.exit(fail ? 1 : 0);
