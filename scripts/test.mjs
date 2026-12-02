@@ -5,6 +5,9 @@ import { createModel } from '../src/model.js';
 import { makeFmt } from '../src/city.js';
 import { cleanAccess } from '../src/pack-check.js';
 import { measureMarginalOf } from '../src/marginal.js';
+import { lineDay, advise, gapAt, hoursText } from '../src/service.js';
+import { findGaps } from '../src/gaps.js';
+import { cleanHourly, cleanStations } from '../src/pack-check.js';
 const cityArg = process.argv[2] || 'bengaluru', { D, CAL, skim, city } = readCity(cityArg), M = createModel(D, skim, CAL), PAR = M.PAR, WORLD0 = M.WORLD0, fmt = makeFmt(city.units);
 let extra = null; try { extra = await import(`./city-checks/${cityArg}.mjs`); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
 const OPEN = M.lines.filter(l => l.cat === 'open').map(l => l.id), CAND = M.lines.filter(l => l.cat !== 'open');
@@ -140,7 +143,24 @@ if (city.day) { const { dayFactors, cityNow, timeText } = await import('../src/c
       let reach = 0; for (let k = i; k <= j; k++) reach = Math.max(reach, km(P[i], P[k])); if (reach >= 0.08 && len < 2.6 * reach) { spikes.push(L.id); break; } } }
   ok(!spikes.length, 'no line runs out and back along the same road' + (spikes.length ? ': ' + spikes.join(', ') : '')); }
 if (extra && extra.networkTests) extra.networkTests({ M, ok, D });
+// trains through the day (service.js): real counts where the pack has them, else the model; advice on more or fewer trains
+{ ok(hoursText([8, 9, 10, 17, 18]) === '8 to 11 am and 5 to 7 pm' && hoursText([11, 12]) === '11 am to 1 pm', 'service: hours read as text');
+  ok(gapAt({ peak: 5, off: 8, peakHours: [8], first: 6, last: 22 }, 8) === 5 && gapAt({ peak: 5, off: 8, peakHours: [8], first: 6, last: 22 }, 12) === 8 && gapAt({ peak: 5, off: 8, peakHours: [8], first: 6, last: 22 }, 3) === null, 'service: the gap by hour follows the timetable; no trains at night');
+  const fake = { trainCap: 2000, svc: null, hours: [...Array(24)].map((_, hh) => ({ h: hh, demand: hh === 9 ? 30000 : hh === 14 ? 2000 : 0, gap: hh >= 6 && hh <= 22 ? 6 : null, cap: hh >= 6 && hh <= 22 ? 20000 : 0, load: hh === 9 ? 1.5 : hh === 14 ? 0.1 : 0 })) };
+  const fa = advise(fake, { maxGap: 10 }); ok(fa.more.length === 1 && fa.more[0].h === 9 && fa.more[0].need < 6 && fa.fewer.some(x => x.h === 14 && x.could > 6 && x.could <= 10) && fa.peak.h === 9, 'service: over full asks for more trains (a shorter gap); under a third full allows fewer, never past the longest gap');
+  for (const id of OPEN) { const d = lineDay(M, today, today, D, id); ok(d && d.hours.length === 24 && d.hours.every(x => x.demand >= 0 && (x.gap == null || x.cap > 0)) && (d.real ? Math.abs(d.scale - 1) < 1e-9 : true), `service: ${id} has 24 hours of load, and real counts are not scaled today`); }
+  if (D.hourly) { const real = Object.keys(D.hourly.lines); ok(real.every(id => D.hourly.lines[id].hours.every(x => x.dirs.every(d => d.max >= 0 && d.sec.length === M.lineById[id].stations.length - 1 && Math.max(...d.sec) === d.max))), 'hourly: the busiest section is the largest of the sections, each hour and direction');
+    ok(!cleanHourly({ lines: { nope: D.hourly.lines[real[0]] } }, D.lines) && cleanHourly({ lines: { [real[0]]: { ...D.hourly.lines[real[0]], hours: [] } } }, D.lines) === null, 'hourly: unknown lines and wrong shapes are dropped'); }
+  { const r = cleanStations({ stations: { ['__proto__']: { walk: 1 }, constructor: { walk: 5 }, A: { walk: 50, grade: 'C' }, B: { walk: 60, grade: 'B', reach: 0.5, bigKm: 0, crossings: 2, pts: [20, 20, 20], ring: [[12.9, 77.6], [12.91, 77.61], [12.9, 77.62]] } } });
+    ok(r.stations.A.walk === undefined && r.stations.B.walk === 60 && r.stations.B.ring.length === 3 && Object.getPrototypeOf(r.stations) === null && !Object.keys(r.stations).includes('__proto__'), 'stations: an entry without all walking numbers loses its walking part; outlines survive; no prototype keys'); }
+  { const svcL = Object.keys((D.city.service || {}).lines || {}).find(id => OPEN.includes(id)); if (svcL) { const f2 = M.scenario(OPEN, W({ freq: 1.5 }), today), d2 = lineDay(M, f2, today, D, svcL), d1 = lineDay(M, today, today, D, svcL);
+    ok(d1.hours.every((x, hh) => !x.gap || Math.abs(d2.hours[hh].gap - x.gap / 1.5) < 1e-9), 'service: the timetable follows the World tab\'s train frequency'); } }
+  // gaps: road travel with no line along it
+  const g0 = findGaps(M, today, OPEN, 6); ok(g0.places.length === 6 && g0.places.every(p => p.v > 0) && g0.lines.every(x => !OPEN.includes(x.id)) && g0.lines.length === CAND.length, 'gaps: six busy places; every line not in the plan gets a score');
+  const pl = [...OPEN, ...PLAN], gp = findGaps(M, M.scenario(pl, WORLD0, today), pl, 6); ok(gp.grid.total < g0.grid.total && !gp.lines.some(x => PLAN.includes(x.id)), 'gaps: a plan leaves fewer road journeys, and its own lines are not suggested');
+}
 // ways to reach the stations (city.json access): measures that a plan holds next to its lines
+if (extra && extra.stationTests) extra.stationTests({ M, ok, D, today, lineDay, advise });
 if (M.access) { const AC = M.access, MS = AC.measures, line = AC.line, req = []; for (let r = line; r && !req.includes(r); r = M.lineById[r].requires) req.push(r);
   const M0 = createModel({ ...D, access: null }, skim, CAL), hardOpen = OPEN.some(id => M.lineById[id].stations.some(st => (D.access.hard.stations || []).includes(st.name) && id === line));
   if (!hardOpen) ok(M0.scenario(OPEN).journeys === today.journeys, 'access: today is the same with and without the access block (it touches no open station)');

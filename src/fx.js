@@ -47,6 +47,7 @@ export async function createFx(map, lines, opt = {}) {
   map.on('resize', resize); resize();
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;   // people who ask for less motion get a still picture
   let services = [], roads = [], crowds = [], show = { trains: true, traffic: true, people: true }, last = 0, tSim = 0, stats = { trains: 0, vehicles: 0, people: 0 };
+  const hits = [];   // x, y, service id, lng, lat, coach length: one entry per coach drawn
   // the hour of the day (clock.js): shares of the peak hour. Without a clock the map shows the peak hour.
   let day = { road: 1, speed: 1, metro: 1, trains: 1 }, live = null;   // live: road id -> speed now / the model's peak speed (TomTom)
   const fleet = sv => { sv.n = day.trains > 0 ? trainsNeeded({ ...sv, headway: sv.headway / day.trains }) : 0; };
@@ -120,6 +121,7 @@ export async function createFx(map, lines, opt = {}) {
         } }
     }
     // ---- trains. The number on each line follows from its length, speed and the gap between trains.
+    hits.length = 0;   // where each train is on screen this frame, for a click (trainNear)
     if (show.trains) {
       const coach = byZoom(z, COACH), nC = z < 11.2 ? 2 : z < 12.6 ? 3 : z < 14 ? 4 : 6, track = byZoom(z, TRACK), gapKm = coach * 1.02 * kmPx, half = (nC - 1) / 2 * gapKm;
       for (const sv of services) {
@@ -132,13 +134,16 @@ export async function createFx(map, lines, opt = {}) {
             const pt = map.project([q[0], q[1]]); let ux = (jxx * q[2] + jxy * q[3]) * dir, uy = (jyx * q[2] + jyy * q[3]) * dir; const nn = Math.hypot(ux, uy) || 1; ux /= nn; uy /= nn;
             const tail = cIdx === nC - 1, sp = cIdx === 0 || tail ? sv.sp.head : sv.sp.mid, f = tail ? -1 : 1;
             blit(sp, pt.x + uy * track, pt.y - ux * track, coach, ux * f, uy * f, 1);
+            if (hits.length < 4000) hits.push(pt.x + uy * track, pt.y - ux * track, sv.id, q[0], q[1], coach);
           }
         }
       }
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   }
-  return { SP, setScene, setShow: s => { show = s; },
+  // the train under a screen point (css pixels): { id: service id, lng, lat } or null
+  function trainNear(x, y) { let best = null; for (let i = 0; i < hits.length; i += 6) { const d = Math.hypot(hits[i] - x, hits[i + 1] - y); if (d <= Math.max(8, hits[i + 5] * 0.55) && (!best || d < best.d)) best = { d, id: hits[i + 2], lng: hits[i + 3], lat: hits[i + 4] }; } return best; }
+  return { SP, setScene, trainNear, setShow: s => { show = s; },
     setLive: m => { live = m; },
     setDay: d => { const t = day.trains; day = { road: d.road, speed: d.speed, metro: d.metro, trains: d.trains }; if (t !== day.trains) services.forEach(fleet); }, draw, canvas: cv, stats: () => ({ ...stats, tSim, services: services.map(s => ({ id: s.id, n: s.n, headway: s.headway, len: s.len })) }) };
 }

@@ -142,6 +142,10 @@ python3 build_zones.py          # jobs surface, zones, road skim -> research/zon
 python3 build_data.py           # again, to add the zones to the data file
 python3 build_nature.py query && ./overpass.sh ../research/osm/water.overpass ../research/osm/water.json   # lakes, wetlands, drains near the lines
 python3 build_nature.py         # cost to nature: trees and lakes per line -> cities/bengaluru/nature.json (check: python3 build_nature.py check)
+python3 -I build_hourly.py      # real loads by hour on Purple and Green (needs research/bmrcl/stationpair-hourly.csv.zip) -> cities/bengaluru/hourly.json
+python3 -I build_walk.py query && ./overpass.sh ../research/osm/walk.overpass ../research/osm/walk.json && ./overpass.sh ../research/osm/walkpoi.overpass ../research/osm/walkpoi.json   # streets, crossings, parking near stations
+python3 -I build_walk.py        # walking measures around each station -> research/station_walk.json
+python3 -I build_stations.py    # walking grade, feeder buses, parking, people beyond a walk -> cities/bengaluru/stations.json
 cd .. && node scripts/build_access.mjs   # ways to reach the Blue Line 2A ORR stations (skywalk, links, shuttles) -> city.json access
 node scripts/calibrate.mjs && node scripts/test.mjs && node scripts/test-plans.mjs
 ```

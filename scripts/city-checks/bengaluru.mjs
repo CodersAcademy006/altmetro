@@ -65,3 +65,18 @@ export function accessTests({ M, M0, ok, OPEN, WORLD0, today, base, runs, mg }) 
   const sh = by.orr_shuttle.R.acc, b = base.R.acc, sameHome = b.SA.every((x, z) => x.idx.length === sh.SA[z].idx.length && x.val.every((v, q) => Math.abs(v - sh.SA[z].val[q]) < 1e-12));
   ok(sameHome, 'access: shuttles serve the job end only: the home end of every zone is unchanged');
 }
+
+// Trains through the day, walking and feeders: Bengaluru facts that the data must keep
+export function stationTests({ M, ok, D, today, lineDay, advise }) {
+  const P = lineDay(M, today, today, D, 'purple'), a = advise(P, { ...D.city.service.rules, minGap: 3 });
+  ok(P.real && a.peak.demand > 15000 && a.peak.demand < 40000 && a.more.length > 0, 'trains: Purple Line real peak load 15,000 to 40,000 an hour one way, and over full in some hour');
+  const pk = a.peak; ok(/Majestic|Central College|Cubbon|Vidhana/.test((pk.from || '') + (pk.to || '')), 'trains: the busiest Purple section is in the centre, near Majestic');
+  const T = D.city.trains.lines; ok(['purple', 'green', 'yellow', 'pink'].every(id => T[id] && T[id].maker && T[id].signal), 'trains: every open line has its maker and signalling');
+  const S = D.stations && D.stations.stations; if (!S) { ok(false, 'stations.json is loaded'); return; }
+  const open = M.lines.filter(l => l.cat === 'open').flatMap(l => l.stations.map(s => s.name));
+  ok(open.every(n => S[n] && S[n].walk >= 0 && S[n].walk <= 100 && 'ABCDE'.includes(S[n].grade)), 'walking: every open station has a score of 0 to 100 and a grade');
+  ok(S['Chickpete'].walk > S['Pattandur Agrahara'].walk && S['Pattandur Agrahara'].grade === 'E', 'walking: old dense streets (Chickpete) score above the walled tech parks (Pattandur Agrahara, grade E)');
+  ok(Object.values(S).every(v => !v.ring || v.ring.length >= 30), 'walking: every walk area outline has its points');
+  ok(S['Whitefield (Kadugodi)'].feeders.length > 0 && !(S['Yeshwantpur'].feeders || []).length && (S['Jayadeva Hospital'].feeders || []).includes('MF-18J'), 'feeders: Whitefield has feeders, Yeshwantpur none, Jayadeva the new Pink Line feeder');
+  ok(S['Mysore Road'].parkTwBm === 790 && S['Mahatma Gandhi Road'].parkNone, 'parking: BMRCL figures and stations without parking are loaded');
+}

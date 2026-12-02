@@ -28,7 +28,7 @@ Links must be `http` or `https`. Colours must be hex (`#rrggbb`). The site check
 | `skim.bin` | Road time, distance and main roads between all pairs of zones | your data pipeline |
 | `calibration.json` | Fitted constants and the table of checks | `scripts/calibrate.mjs` |
 
-Two more files are optional: `roadworks.json` (flyovers and underpasses being built) and `nature.json` (the cost to nature of building each line, below).
+More files are optional: `roadworks.json` (flyovers and underpasses being built), `nature.json` (the cost to nature of building each line), `hourly.json` (real loads by hour) and `stations.json` (walking, parking and feeder buses at each station). All are described below.
 
 ## city.json
 
@@ -62,6 +62,8 @@ Only `format`, `map.center` and the keys of `par` that differ from the defaults 
 | `about` | The city part of "Data and model": `real` and `estimated` ([[title, text], …]), `limits`, `fitRows`, `settingSources`, `references`, `sources` ([[data, source, link], …]), `footer`, `links` |
 
 | `access` | Optional. Ways to reach the stations on one stretch of a line, as switches in that line's panel. See below |
+| `service` | Optional. Train gaps by line: `lines.<id>` with `peak` and `off` (minutes), `peakHours` (list of hours), `first`, `last`, `minGap` (the shortest gap the signals allow), `weak` (true when the figures are uncertain), or `hours` (24 gaps, null = no trains). Also `rules` (`full`, `low`, `target`, `maxGap`: when to ask for more or fewer trains), `trainCost` (one train, in the cost unit), `trainCostNote`, `note`, `sources` |
+| `trains` | Optional. Train facts by line, shown in the line's panel: `maker`, `built`, `fleet`, `cars`, `cap` (people in a full train), `speed`, `signal`, `auto`, `notes`, `sources` |
 
 A text in `about` can hold a value from the data: `{pop.base.year}`, `{big:checks.obsTotal}`, `{n:par.maxDensity}`, `{pct:checks.attraction.r2}`.
 The part before `:` is the format (`big`, `n`, `pct`, `money`, `cost`). The path reads `data.json`, `checks` (from `calibration.json`), `par` and `model.popTot`.
@@ -149,6 +151,23 @@ Bengaluru's comes from `scripts/build_nature.py` (OpenStreetMap water + official
 | `lakes` | Each lake or wetland the track touches: metres `over` the water and in the `buffer` zone. `under: true` = in a tunnel (listed, not counted). `rough: true` = the line shape is a guess there. `at` = a point for the map |
 | `drains` | Streams, rivers and storm water drains crossed |
 | `rough` | The line shape is only a sketch |
+
+## hourly.json (optional)
+
+Real loads by hour, for lines with station-to-station counts. Bengaluru's comes from `scripts/build_hourly.py` (BMRCL RTI counts, Aug 2025):
+every trip is put on its route and counted on each section it passes, in the hour it passes it.
+`lines.<id>`: `towards` (the end station of each direction) and `hours` (24 entries of `board` and `dirs`: for each direction, `max` people an hour on
+the busiest section, its `from` and `to` stations, and `sec`, the people on every section). The panel compares these with `service` (above).
+Lines without real loads use the model's busiest hour spread over the day with `day.metro`.
+
+## stations.json (optional)
+
+Walking, parking and feeder buses at each station, keyed by station name. Bengaluru's comes from `scripts/build_walk.py` (OpenStreetMap streets,
+paths, crossings and parking near each station) and `scripts/build_stations.py` (the grade, BMTC feeder routes, BMRCL parking facts, and the people
+who live 1 to 3.5 km away). Keys: `asOf`, `method`, `grades` ([letter, lowest score, words]), `notes`, `sources`, and `stations.<name>` with
+`walk` (0 to 100), `grade`, `reach`, `p90` (block faces), `bigKm`, `pts` (the points of the three parts), `crossings`, `sidewalk`, `ring` (the walk
+area outline as [lat, lng] points), `feeders`, `feederTrips`, `busTrips`, `needPop`, `needJobs`, `needCtx`, and parking facts. Method and sources:
+`research/station-access.md` and `research/feeders.md`.
 
 ## skim.bin
 

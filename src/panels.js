@@ -2,10 +2,11 @@
 // Words and numbers that belong to one city come from its pack (core.js: CITY, TEXT, NAMES). The rest is the same for every city.
 import { h, put, $ } from './dom.js';
 import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB, PATHS, YEARS, YEAR0, YEAR1, growthOf, peopleIn, cap, ACCESS, ACC, MEASURES, isMeasure, isLine } from './core.js';
-import { tagFor, ratingOf, toggle, select, setWorld, isToday, liveRoad } from './app.js';
+import { tagFor, ratingOf, toggle, select, setWorld, isToday, liveRoad, gapsNow, gapsReady, flyTo, showLayer } from './app.js';
 import { fill } from './city.js';
 import { stateOf, PAST } from './roadworks.js';
 import { lineNature, planNature, lakeName, touches, isClose, BASIS } from './nature.js';
+import { lineDay, advise, hoursText, HOURS } from './service.js';
 const NAT = D.nature;   // cost to nature of building lines (optional nature.json)
 
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
@@ -67,9 +68,12 @@ export function renderCity() {
       ${any && im.dJ > 0 ? h`<p class="note">Of the riders your lines add, ${pc(im.fromBus)} come from buses and ${pc(1 - im.fromBus)} from private vehicles.</p>` : h`<p class="note">All trips in the map area, about ${fmt.lakh(sc.totals.all)} a day.</p>`}</div>
     <div class="sec"><h3>Riders a day, by line</h3>${bars(ls.map(l => { const L = M.lineById[l.id]; return { name: L.name.replace(/ \(.*/, ''), v: l.board, color: L.color, label: fmt.lakh(l.board), sel: 'line:' + l.id, mark: L.official, markTitle: 'Official forecast: ' + fmt.lakh(L.official || 0) }; }), maxL)}
       <p class="note">A rider who changes lines is counted on both. White tick = the official forecast, where one exists.</p></div>
+    ${trainsCity()}
+    ${feederCity()}
     <div class="sec"><h3>Busiest stations in this plan</h3>${bars(top.map(s => ({ name: short(s.name), v: s.board, color: s.lines.length > 1 ? 'var(--interchange)' : M.lineById[s.lines[0]].color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), top[0].board)}</div>
     <div class="sec"><h3>Roads: fewer vehicles</h3>${roads.length ? h`${bars(roads.map(c => ({ name: roadName(c.name), v: c.rel, color: '#39d98a', label: '−' + (c.rel * 100).toFixed(1) + '%', sel: 'corridor:' + c.id })), Math.max(0.1, roads[0].rel))}<p class="note">${S.world.longRun ? `Long run: ${pc(PAR.inducedLong)} of the freed road space fills up again, and people change where they go.` : 'First years: people keep their homes and jobs. Switch to the long run in the World tab.'}</p>`
       : h`<p class="note">No change yet. Roads are drawn in red on the map. Width shows vehicles a day.</p>`}</div>
+    ${gapsSec()}
     <div class="sec"><h3>Air and climate, per day</h3><div class="kv">
       <span>Exhaust PM2.5 avoided</span><b>${im.pmKg.toFixed(0)} kg (${fmt.pct(im.pmKg / PAR.cityPmKgPerDay, 2)} of vehicle exhaust)</b>
       <span>NOx avoided</span><b>${fmt.n(im.noxKg)} kg (${fmt.pct(im.noxKg / PAR.cityNoxKgPerDay, 2)})</b>
@@ -82,6 +86,26 @@ export function renderCity() {
       <p class="note">Fare income is before discounts. Time saved is weighted: a minute in traffic or waiting counts more than a minute riding. It includes road users who get faster roads.</p></div>
     <p class="note" style="margin:14px 4px 0">${TEXT.cityFooter || (M.counted.size ? 'Open stations are fitted to real counts. ' : '') + 'New lines come from a transport model. Read them as rough sizes, not forecasts. See "Data and model".'}</p>`);
   wire($('#tab-city'));
+  wireGaps();
+}
+// where should the next line go: road travel that no line of the plan runs along (gaps.js)
+let gapsWait = 0;
+function gapsSec() {
+  if (!gapsReady() && !S.layers.gaps) {   // worked out just after the screen updates, so a click on a line stays quick
+    clearTimeout(gapsWait); gapsWait = setTimeout(() => { const w = $('#gaps-wrap'); if (!w) return; gapsNow(); put(w, gapsBody()); wireGaps(); }, 60);
+    return h`<div id="gaps-wrap"><div class="sec"><h3>Where should the next line go?</h3><p class="note">Working it out…</p></div></div>`; }
+  return h`<div id="gaps-wrap">${gapsBody()}</div>`;
+}
+function wireGaps() { const w = $('#gaps-wrap'); if (!w) return; wire(w); w.querySelectorAll('[data-fly]').forEach(b => { b.onclick = () => { const [la, lo] = b.dataset.fly.split(',').map(Number); flyTo(la, lo, 12.6); }; }); const gb = $('#gaps-show'); if (gb) gb.onclick = () => showLayer('gaps', !S.layers.gaps); }
+function gapsBody() {
+  const g = gapsNow(), top = g.lines.filter(x => M.lineById[x.id].cat !== 'open').slice(0, 6), mx = Math.max(1, ...top.map(x => x.per));
+  return h`<div class="sec" id="gaps-sec"><h3>Where should the next line go?</h3>
+    <p class="sub">Journeys of 5 km or more that go by road because no ${N.rail} line in your plan runs along them.</p>
+    <ol class="gaps">${g.places.map((p, i) => h`<li><button class="linkish" data-fly="${p.lat.toFixed(4)},${p.lng.toFixed(4)}"><b>${i + 1}.</b> Near ${short(p.near.name)}</button><span>${fmt.lakh(p.v)} a day, ${p.dir}</span></li>`)}</ol>
+    <button class="btn" id="gaps-show">${S.layers.gaps ? 'Hide the gaps on the map' : 'Show the gaps on the map'}</button>
+    <h3 style="margin-top:14px">Lines that run along the most of this travel</h3>
+    ${bars(top.map(x => { const L = M.lineById[x.id]; return { name: L.name.replace(/ \(.*/, ''), v: x.per, color: L.color, label: ratingOf(S.marg[x.id]) || '', sel: 'line:' + x.id }; }), mx)}
+    <p class="note">Each road journey is drawn as a straight line from where it starts to where it ends, and counted on a 1 km grid in its direction. A line scores on the travel within 1 km of its track that runs its way, for each km of line. Then check its numbers: some lines run along much travel but cost a lot for each new rider. From the model, not from live traffic.</p></div>`;
 }
 
 // ------------------------------------------------------------------ selected item
@@ -111,6 +135,7 @@ export function renderDetail() {
         ${hours ? h`<div class="sec"><h3>A weekday, hour by hour</h3>${hourChart(o)}<p class="note">${mb > me * 1.25 ? 'More people enter in the morning: mostly homes around here.' : me > mb * 1.25 ? 'More people arrive in the morning: mostly jobs around here.' : 'Morning flow is balanced: a mix of homes and jobs.'}</p></div>` : ''}
         ${top && top.length ? h`<div class="sec"><h3>Where its riders go (real${RD.odPeriod ? ', ' + RD.odPeriod : ''})</h3>${bars(top.map(([n, v]) => ({ name: short(n), v, color: '#8fa3c0', label: fmt.n(v) })), top[0][1])}<p class="note">Trips a day in both directions.</p></div>` : ''}`
         : h`<div class="sec"><p class="note">${s.approx ? 'No station list is published for this line. This position is indicative.' : 'No real count exists for this station yet.'} The numbers below come from the model.</p></div>`}
+      ${stationAccess(s.h)}
       <div class="sec"><h3>In your plan and world</h3><div class="kv"><span>Boardings a day (model)</span><b>${fmt.n(s.board)}</b>${was && was.board > 1 ? h`<span>Change from no new lines</span><b>${fmt.sign(s.board - was.board)}${fmt.n(Math.abs(s.board - was.board))} (${fmt.sign(s.board - was.board)}${Math.abs((s.board / was.board - 1) * 100).toFixed(0)}%)</b>` : ''}
         ${s.xfer > 50 ? h`<span>Change trains here</span><b>${fmt.n(s.xfer)}</b>` : ''}<span>Riders who start from home here</span><b>${pc(s.prod / Math.max(1, s.prod + s.attr))}</b><span>People within about 1 km</span><b>${fmt.lakh(s.pop)}</b><span>Jobs and other trip ends (estimate)</span><b>${fmt.lakh(s.jobs)}</b></div>
         ${o && TEXT.countNote && isToday() && !S.chosen.size ? h`<p class="note">${TEXT.countNote}</p>` : ''}</div>`);
@@ -144,14 +169,114 @@ export function renderDetail() {
       ${st && st.load > 1 ? h`<p class="note">Full at the peak. Crowding already puts some riders off in this number. The rest must spread over about ${(st.load * 1).toFixed(1)} hours of full trains in each peak. More trains per hour would carry them.</p>` : ''}
       ${L.official && m ? h`<p class="note">The model gives ${fmt.lakh(st ? st.board : m.board)} against the official ${fmt.lakh(L.official)}.${TEXT.forecastNote ? ' ' + TEXT.forecastNote : ''}</p>` : ''}</div>
     ${accessSec(L)}
+    ${trainsSec(L)}
+    ${lineAccess(L)}
     ${buildWorks(L)}
     ${natureSec(L)}
     ${L.forText ? h`<div class="sec"><h3>The debate</h3><div class="fa"><b>For</b>${L.forText}</div><div class="fa ag"><b>Against</b>${L.againstText}</div></div>` : ''}
     ${st && hubs.length ? h`<div class="sec"><h3>Its busiest stations</h3>${bars(hubs.map(s => ({ name: short(s.name), v: s.board, color: L.color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), hubs[0].board)}</div>` : ''}
     <div class="sec">${sources(L)}</div>`);
   const b = $('#d-toggle'); if (b) b.onclick = () => toggle(L.id); wire(el);
+  const tb = $('#trains-test'); if (tb) tb.onclick = () => testTrains(L.id);
   el.querySelectorAll('[data-acc]').forEach(r => { const id = r.dataset.acc; r.onclick = () => toggle(id);
     r.onkeydown = e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); toggle(id); document.querySelector(`[data-acc="${id}"]`)?.focus({ preventScroll: true }); }; });
+}
+
+// ------------------------------------------------------------------ getting to a station: street layout for walking, feeder buses, parking (stations.json)
+const ST = D.stations, GR_COL = { A: '#2fa84f', B: '#8bc34a', C: '#f2c029', D: '#f08a24', E: '#e0413b' };
+export const stationFacts = hid => { if (!ST) return null; const H = M.H[hid]; for (const n of [H.name, ...H.plats.map(x => M.P[x].name)]) if (ST.stations[n] && ST.stations[n].grade) return { name: n, ...ST.stations[n] }; return null; };   // stations with a walking grade
+const gradeTxt = g => (ST.grades.find(x => x[0] === g) || [])[2] || '';
+const terminalOrBig = hid => { const H = M.H[hid], ends = H.plats.some(x => { const p = M.P[x], L = M.lineById[p.line]; return p.k === 0 || p.k === L.stations.length - (L.loop ? 2 : 1); }); return ends || new Set(H.plats.map(x => M.P[x].line)).size > 1; };   // an end of a line, or an interchange
+function role(hid) { const H = M.H[hid], d = Math.hypot((H.lat - M.centre[0]) * 110.574, (H.lng - M.centre[1]) * 111.32 * Math.cos(M.centre[0] * Math.PI / 180));
+  return terminalOrBig(hid) || d > 14 ? 'Park-and-ride station: an end, an interchange or far from the centre' : 'City station: walk, bus or drop-off'; }
+function stationAccess(hid) {
+  const f = stationFacts(hid); if (!f) return '';
+  const lines = new Set(M.H[hid].plats.map(x => M.P[x].line)), openNow = [...lines].some(id => M.lineById[id].cat === 'open');
+  const park = f.parkNone ? `None${f.parkNoneSrc ? ` (${f.parkNoneSrc})` : ''}` : f.parkTwBm != null ? `${fmt.n(f.parkTwBm)} two-wheelers${f.parkCarBm >= 0 ? `, ${fmt.n(f.parkCarBm)} cars` : ''} (${f.parkSrc})` : f.parkTwProp != null ? `Proposed: ${fmt.n(f.parkTwProp)} two-wheelers${f.parkCarProp ? `, ${fmt.n(f.parkCarProp)} cars` : ''} ${f.parkPropSrc ? ` (${f.parkPropSrc})` : ' (proposed)'}` : openNow ? 'Not listed by BMRCL' : 'Not announced';
+  const osm = [f.parkCar ? `${f.parkCar} for cars` : '', f.parkTw ? `${f.parkTw} for two-wheelers` : '', f.parkBike ? `${f.parkBike} for cycles` : ''].filter(Boolean).join(', ');
+  return h`<div class="sec" id="access-st"><h3>Getting to the station</h3>
+    <div class="walkgrade"><b style="background:${GR_COL[f.grade]}">${f.grade}</b><div><div class="t">Street layout for walking: ${f.walk} of 100</div><div class="m">${gradeTxt(f.grade)}</div></div></div>
+    <div class="kv" style="margin-top:8px"><span>Reach on foot in 800 m</span><b>${Math.round(f.reach * 100)}% of the circle (${f.pts[0]} of 40)</b><span>Block size</span><b>${f.p90 ? `90% of street sides under ${f.p90} m` : 'no data'} (${f.pts[1]} of 40)</b><span>Wide fast roads within 300 m</span><b>${f.bigKm.toFixed(1)} km (${f.pts[2]} of 20)</b>
+      <span>Marked crossings within 500 m</span><b>${f.crossings} (as mapped)</b>${f.sidewalk != null ? h`<span>Main roads with a mapped footpath</span><b>${Math.round(f.sidewalk * 100)}% (as mapped)</b>` : ''}</div>
+    <div class="kv" style="margin-top:10px"><span>Feeder buses</span><b>${f.feeders && f.feeders.length ? h`${f.feeders.join(', ')}${f.feederTrips ? ` (${fmt.n(f.feederTrips)} trips a weekday)` : ''}` : 'None within 400 m'}</b>
+      ${f.busTrips != null ? h`<span>All bus trips stopping within 400 m</span><b>${fmt.n(f.busTrips)} a weekday</b>` : ''}
+      ${f.needPop != null ? h`<span>People 1 to 3.5 km away (beyond a walk)</span><b>${fmt.lakh(f.needPop)}${f.needCtx !== 'open' ? ' when its line opens' : ''}</b>` : ''}
+      <span>Parking</span><b>${park}</b>${osm ? h`<span>Parking places mapped within 400 m</span><b>${osm}</b>` : ''}${f.freeCycle ? h`<span>Cycles</span><b>Free cycle parking</b>` : ''}<span>Role</span><b>${role(hid)}</b></div>
+    <p class="note">${ST.method}</p><p class="note">${ST.notes.join(' ')}</p>${sources({ sources: ST.sources.map(x => x[1]) })}</div>`;
+}
+// for a line: the stations where a feeder bus would reach the most people beyond a walk, and the street layout of its stations
+function lineAccess(L) {
+  if (!ST) return ''; const rows = L.stations.map(st => ({ n: st.name, f: ST.stations[st.name] })).filter(r => r.f);
+  if (!rows.length) return ''; const cnt = {}; for (const r of rows) cnt[r.f.grade] = (cnt[r.f.grade] || 0) + 1;
+  const need = rows.filter(r => r.f.needPop != null && (L.cat !== 'open' || !(r.f.feeders && r.f.feeders.length))).sort((a, b) => b.f.needPop - a.f.needPop).slice(0, 4);
+  return h`<div class="sec"><h3>Getting to its stations</h3><div class="grades">${'ABCDE'.split('').map(g => h`<span title="${gradeTxt(g)}"><b style="background:${GR_COL[g]}">${g}</b>${cnt[g] || 0}</span>`)}</div>
+    <p class="sub" style="margin-top:4px">Street layout for walking around its ${rows.length} stations (OpenStreetMap). Click a station for the details.</p>
+    ${need.length ? h`<p class="note" style="color:var(--ink)"><b>${L.cat === 'open' ? 'Feeder buses would help most at' : 'Plan feeder buses first at'}:</b> ${need.map(r => `${short(r.n)} (${fmt.lakh(r.f.needPop)} people beyond a walk${r.f.busTrips != null && r.f.busTrips < 300 ? ', few buses' : ''})`).join('; ')}.</p>` : ''}</div>`;
+}
+// City tab: open stations with many people beyond a walk and no feeder bus
+function feederCity() {
+  if (!ST) return ''; const seen = new Set(), rows = [];
+  for (const hb of S.today.hubs) { const f = stationFacts(hb.h); if (!f || seen.has(f.name) || f.needCtx !== 'open' || (f.feeders && f.feeders.length)) continue; seen.add(f.name); rows.push({ h: hb.h, f }); }
+  rows.sort((a, b) => b.f.needPop - a.f.needPop); const top = rows.slice(0, 7); if (!top.length) return '';
+  return h`<div class="sec"><h3>Feeder buses: where they would help</h3>${bars(top.map(r => ({ name: short(r.f.name), v: r.f.needPop, color: '#4f8fe8', label: fmt.lakh(r.f.needPop), sel: 'station:' + r.h })), top[0].f.needPop)}
+    <p class="note">Open stations with no BMTC feeder route within 400 m, by the people who live 1 to 3.5 km away: too far to walk, a short bus ride. Some have many ordinary buses nearby; click a station to see.${ST.notes[1] ? ' ' + ST.notes[1] : ''}</p></div>`;
+}
+
+// ------------------------------------------------------------------ the trains of a line: how full through the day, more or fewer trains, what they are
+// service.js: real counts by hour where the pack has them (hourly.json), else the model; gaps from city.json service; facts from city.json trains
+const SV = CITY.service || {}, TRN = (CITY.trains && CITY.trains.lines) || {};
+const minText = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' min';
+function dayOf(id) { return S.sc.lineStats[id] ? lineDay(M, S.sc, S.today, D, id) : null; }
+function adviceOf(day) { return advise(day, { ...(SV.rules || {}), minGap: day.svc && day.svc.minGap || 2 }); }
+function loadChart(day) {
+  const W = 316, H = 118, x0 = 34, x1 = W - 4, y0 = 92, top = 1.6, hrs = HOURS, n = hrs.length, bw = (x1 - x0) / n, Y = v => y0 - Math.min(top, v) / top * 80, f1 = v => v.toFixed(1);
+  const col = l => l > 1 ? 'var(--bad)' : l > 0.8 ? 'var(--warn)' : l >= 0.33 ? 'var(--good)' : '#6b8fbf';
+  const rects = hrs.map((hh, i) => { const x = day.hours[hh]; if (!x.gap || !(x.demand > 0)) return ''; const v = x.load;
+    return h`<rect x="${f1(x0 + i * bw + 1)}" y="${f1(Y(v))}" width="${f1(bw - 2)}" height="${f1(y0 - Y(v))}" rx="1.5" fill="${col(v)}"><title>${hh}:00, ${Math.round(v * 100)}% full: ${fmt.n(x.demand)} people an hour, trains carry ${fmt.n(x.cap)} (every ${minText(x.gap)})</title></rect>`; });
+  const ticks = [6, 9, 12, 15, 18, 21].map(hh => h`<text x="${f1(x0 + (hh - hrs[0] + 0.5) * bw)}" y="${y0 + 14}" text-anchor="middle">${hh > 12 ? hh - 12 + 'p' : hh === 12 ? '12' : hh + 'a'}</text>`);
+  const grid = [0.5, 1, 1.5].map(v => h`<line x1="${x0}" x2="${x1}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" class="${v === 1 ? 'full' : 'grid'}"/><text x="${x0 - 4}" y="${f1(Y(v) + 3)}" text-anchor="end">${v * 100}%</text>`);
+  return h`<svg class="loadchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="How full the busiest part of the line is, hour by hour">${grid}${rects}${ticks}</svg>`;
+}
+function adviceText(L, day, a) {
+  const g = x => minText(x), now = xs => { const v = [...new Set(xs.map(x => x.gap))].sort((p, q) => p - q); return v.length > 1 ? `${+v[0].toFixed(1)} to ${g(v[v.length - 1])}` : g(v[0]); }, out = [];
+  if (a.more.length) { const need = Math.min(...a.more.map(x => x.need)), minG = day.svc && day.svc.minGap;
+    out.push(h`<p class="advice more"><b>More trains ${hoursText(a.more.map(x => x.h))}.</b> The busiest part is over full. A train every ${g(need)} would keep it under ${Math.round(a.rules.target * 100)}% full (now every ${now(a.more)}).${minG && need < minG ? ` The signals allow a train every ${g(minG)} at best: beyond that it needs more lines, or new signals.` : ''}</p>`); }
+  if (a.fewer.length) out.push(h`<p class="advice fewer"><b>${day.real ? 'Room for fewer trains' : 'The model sees room for fewer trains'} ${hoursText(a.fewer.map(x => x.h))}.</b> Under a third full. Trains could run every ${g(Math.min(...a.fewer.map(x => x.could)))} or so (now every ${now(a.fewer)}), and the trains saved could run where they are needed.</p>`);
+  if (!out.length) out.push(h`<p class="advice ok"><b>About right all day.</b> The busiest part stays under full at every hour, and is never nearly empty.</p>`);
+  return out;
+}
+function trainsSec(L) {
+  const day = dayOf(L.id), T = TRN[L.id], a = day ? adviceOf(day) : null;
+  if (!day && !T) return '';
+  const pk = a && a.peak, svc = day && day.svc, src = day && day.real ? `Real counts: ${D.hourly.asOf}, every trip put on its route.${Math.abs(day.scale - 1) > 0.02 ? ` In your plan the busiest part gets ${day.scale > 1 ? '+' : '−'}${Math.round(Math.abs(day.scale - 1) * 100)}% riders (model), so the bars are scaled.` : ''}` : 'From the model: its busiest hour, spread over the day as the city\'s hourly counts.';
+  return h`<div class="sec" id="trains-sec"><h3>The trains</h3>
+    ${day && pk ? h`<div class="sub">How full the busiest part is, hour by hour (100% = every train full, about 6 people standing per m²)</div>${loadChart(day)}
+      <p class="note" style="margin-top:2px">Busiest: ${pk.h}:00${pk.from ? `, ${short(pk.from)} to ${short(pk.to)}` : ''}: ${fmt.n(pk.demand)} people an hour one way. Trains carry ${fmt.n(pk.cap)} (every ${minText(pk.gap)}, ${fmt.n(day.trainCap)} a train).</p>
+      ${adviceText(L, day, a)}
+      <p class="note">${src} ${svc ? `Train gaps: ${svc.peak} min at the peak, ${svc.off} min at other times${svc.weak ? ' (from news; may be a minute off)' : ''}.` : `Train gaps: the model's, ${minText(S.sc.lineStats[L.id].headway)} on average.`}</p>
+      <button class="btn" id="trains-test">Test 25% more trains on this line</button><div id="trains-res" role="status"></div>` : ''}
+    ${T ? h`<div class="kv" style="margin-top:10px"><span>Made by</span><b>${T.maker || '?'}</b>${T.built ? h`<span>Built at</span><b>${T.built}</b>` : ''}${T.fleet ? h`<span>Trains</span><b>${T.fleet}</b>` : ''}${T.cars ? h`<span>Train</span><b>${T.cars}${T.cap ? `, ${fmt.n(T.cap)} people when full` : ''}</b>` : ''}${T.speed ? h`<span>Top speed</span><b>${T.speed}</b>` : ''}
+      ${T.signal ? h`<span>Signalling</span><b>${T.signal}</b>` : ''}${T.auto ? h`<span>Driving</span><b>${T.auto}</b>` : ''}</div>${T.notes ? h`<p class="note">${T.notes}</p>` : ''}${T.sources && T.sources.length ? sources({ sources: T.sources }) : ''}` : ''}</div>`;
+}
+// 25% more trains on one line in this plan: what the model says it adds, and what the trains cost
+function testTrains(id) {
+  const out = $('#trains-res'); if (!out) return; out.innerHTML = '<p class="note">Working it out…</p>';
+  setTimeout(() => {
+    const st = S.sc.lineStats[id], ids = S.sc.enabled, wf = st.sub ? S.world.subFreq : S.world.freq, sc2 = M.scenario(ids, S.world, S.ref, { headway: { [id]: st.headway * wf / 1.25 } }), im2 = M.impact(sc2, S.ref);   // opt.headway is the line's own gap: the model divides it by the World frequency
+    const dJ = sc2.journeys - S.sc.journeys, dV = im2.vehTrips - S.imp.vehTrips, L = M.lineById[id], svc = (SV.lines || {})[id], gap = svc ? svc.peak / wf : st.headway * M.PAR.peakHeadwayFactor;   // the timetable's peak gap in this world
+    const turn = 5, rt = 2 * L.km / st.kmh * 60 + 2 * turn, need = g => Math.ceil(rt / g), extra = need(gap / 1.25) - need(gap), cost = SV.trainCost ? extra * SV.trainCost : null;
+    put(out, h`<div class="kv" style="margin-top:8px"><span>New journeys a day</span><b>${dJ >= 0 ? '+' : '−'}${fmt.n(Math.abs(dJ))}</b><span>Vehicle trips off the road</span><b>${fmt.n(Math.max(0, dV))} a day</b>
+      <span>Peak gap</span><b>${minText(+gap.toFixed(1))} → ${minText(+(gap / 1.25).toFixed(1))}${svc && svc.minGap && gap / 1.25 < svc.minGap ? ` (the signals allow ${minText(svc.minGap)} at best)` : ''}</b><span>Extra trains at the peak</span><b>about ${extra}${cost ? ` (${fmt.cr(cost)} to buy)` : ''}</b></div>
+      <p class="note">Model run with trains every ${minText(+(st.headway / 1.25).toFixed(1))} instead of ${minText(+st.headway.toFixed(1))} on average, all day. Shorter waits win riders from roads and buses; full trains put some off. Trains needed: a round trip of about ${Math.round(rt)} min divided by the peak gap.${SV.trainCostNote ? ' ' + SV.trainCostNote : ''}</p>`);
+  }, 20);
+}
+// For the City tab: every line in the plan, how full at its busiest hour, and the advice
+function trainsCity() {
+  const rows = Object.keys(S.sc.lineStats).map(id => { const day = dayOf(id); if (!day) return null; const a = adviceOf(day); return a.peak ? { id, a, day } : null; }).filter(Boolean).sort((p, q) => q.a.peak.load - p.a.peak.load);
+  if (!rows.length) return '';
+  const tag = (a, real) => a.verdict === 'more' ? h`<span class="tag bad">More trains</span>` : a.verdict === 'fewer' && real ? h`<span class="tag ok">Could run fewer</span>` : h`<span class="tag good">About right</span>`;   // "fewer" only on real counts
+  return h`<div class="sec"><h3>Trains: more or fewer?</h3><div class="rows">${rows.map(r => { const L = M.lineById[r.id]; return h`<div class="row trow" data-sel="line:${r.id}"><span class="nm">${L.name.replace(/ \(.*/, '')}</span><span class="vl" style="min-width:auto">${Math.round(r.a.peak.load * 100)}% at ${r.a.peak.h}:00</span>${tag(r.a, r.day.real)}</div>`; })}</div>
+    <p class="note">How full the busiest part of each line gets at its busiest hour. ${D.hourly ? `Real counts (${D.hourly.asOf}): ${Object.keys(D.hourly.lines).map(id => M.lineById[id].name.replace(/ \(.*/, '')).join(', ')}. Others: the model.` : 'From the model.'} Click a line for the hours and the trains.</p></div>`;
 }
 
 // ------------------------------------------------------------------ ways to reach the stations of one line (city pack: access)

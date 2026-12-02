@@ -4,6 +4,7 @@
 //   data.json          lines, stations, roads, people and jobs grids, zones, real counts (made by a data pipeline)
 //   skim.bin           road time, distance and corridors between all zone pairs
 //   calibration.json   fitted constants and the fit table (made by scripts/calibrate.mjs)
+//   optional: roadworks.json, nature.json, hourly.json (real loads by hour), stations.json (walking, parking, feeders at each station)
 // The format is described in docs/CITY-PACK.md. scripts/check-city.mjs checks a pack.
 // A pack is data only. It is read as JSON, never run as code, and every text from it is escaped on the page.
 import { cleanPack } from './pack-check.js';
@@ -22,11 +23,12 @@ export async function loadCity(id, root = '', opt = {}) {
   if (!ID.test(id)) throw new Error('Bad city name');
   // a file that does not load is tried again twice (a build that was just published can take a minute to reach every server)
   const fetchRetry = async u => { for (let i = 0; ; i++) { try { const r = await fetch(u, i ? { cache: 'reload' } : undefined); if (r.ok || r.status !== 404 || i >= 2) return r; } catch (e) { if (i >= 2) throw e; } await new Promise(res => setTimeout(res, 1500 * (i + 1))); } };
-  const base = `${root}cities/${id}/`, get = async (f, kind) => { const r = await fetchRetry(base + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return kind === 'bin' ? r.arrayBuffer() : r.json(); };
+  // once: an optional file that may not exist, so it is asked for once, with no waiting
+  const base = `${root}cities/${id}/`, get = async (f, kind, once) => { const r = once ? await fetch(base + f) : await fetchRetry(base + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return kind === 'bin' ? r.arrayBuffer() : r.json(); };
   const unpack = async () => { const r = await fetch(base + 'skim.bin.gz'); if (!r.ok || !r.body) throw new Error('no gzip copy'); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
   const skimP = opt.gzip && typeof DecompressionStream !== 'undefined' ? unpack().catch(() => get('skim.bin', 'bin')) : get('skim.bin', 'bin');
-  const [city, D, skim, CAL, works, nature] = await Promise.all([get('city.json'), get('data.json'), skimP, get('calibration.json').catch(() => null), get('roadworks.json').catch(() => null), get('nature.json').catch(() => null)]);
-  return cleanPack({ id, city, D, skim, CAL, works, nature });
+  const [city, D, skim, CAL, works, nature, hourly, stations] = await Promise.all([get('city.json'), get('data.json'), skimP, get('calibration.json').catch(() => null), get('roadworks.json', 'json', true).catch(() => null), get('nature.json', 'json', true).catch(() => null), get('hourly.json', 'json', true).catch(() => null), get('stations.json', 'json', true).catch(() => null)]);
+  return cleanPack({ id, city, D, skim, CAL, works, nature, hourly, stations });
 }
 
 // ---- numbers and money, the way the city writes them

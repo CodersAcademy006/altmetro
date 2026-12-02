@@ -99,6 +99,21 @@ export function inspect(pack) {
     else { const w = dy.weekend && typeof dy.weekend === 'object' ? dy.weekend : {}; dy.weekend = { metro: isNum(w.metro) && w.metro > 0 && w.metro <= 2 ? w.metro : 1, road: isNum(w.road) && w.road > 0 && w.road <= 2 ? w.road : 1 }; dy.notes = text(dy.notes || '', 600); } }
   if (ab && ab.links != null) ab.links = (Array.isArray(ab.links) ? ab.links : []).filter(l => Array.isArray(l) && l.length >= 2).map(l => [text(l[0], 200), safeUrl(l[1])]).filter(l => l[1]).slice(0, 8);
   if (ab && ab.fitRows != null && !Array.isArray(ab.fitRows)) { warn('city.json: about.fitRows must be a list'); ab.fitRows = []; }
+  // train gaps by line (service) and train facts (trains): numbers checked, texts cut, links made safe; a line the pack does not know is dropped
+  if (city.service != null) { const v = city.service, out = {}; if (typeof v !== 'object') { warn('city.json: service must be an object; it is left out'); delete city.service; }
+    else { for (const [id, x] of Object.entries(v.lines || {})) { if (!ids.has(id) || !x || typeof x !== 'object') { warn(`city.json: service names an unknown line: ${id}`); continue; }
+        const g = k => (isNum(x[k]) && x[k] > 0 && x[k] <= 120 ? x[k] : null), hrs = Array.isArray(x.peakHours) ? x.peakHours.filter(h => Number.isInteger(h) && h >= 0 && h < 24) : [];
+        if (!g('peak') || !g('off')) { warn(`city.json: service.${id} needs peak and off (minutes between trains)`); continue; }
+        out[id] = { peak: g('peak'), off: g('off'), peakHours: hrs, first: Number.isInteger(x.first) ? x.first : 5, last: Number.isInteger(x.last) ? x.last : 23, minGap: g('minGap'), weak: !!x.weak,
+          hours: Array.isArray(x.hours) && x.hours.length === 24 && x.hours.every(h => h == null || (isNum(h) && h >= 0)) ? x.hours : undefined }; }
+      const r = v.rules || {}; v.rules = Object.fromEntries(['full', 'low', 'target', 'maxGap'].filter(k => isNum(r[k]) && r[k] > 0).map(k => [k, r[k]]));
+      v.lines = out; v.note = text(v.note || '', 600); v.trainCost = isNum(v.trainCost) && v.trainCost > 0 ? v.trainCost : null; v.trainCostNote = text(v.trainCostNote || '', 400);
+      v.sources = (Array.isArray(v.sources) ? v.sources : []).filter(x => Array.isArray(x) && x.length >= 2).map(x => [text(x[0], 200), safeUrl(x[1])]).filter(x => x[1]).slice(0, 12); } }
+  if (city.trains != null) { const v = city.trains, out = {}; if (typeof v !== 'object') { warn('city.json: trains must be an object; it is left out'); delete city.trains; }
+    else { for (const [id, x] of Object.entries(v.lines || {})) { if (!ids.has(id) || !x || typeof x !== 'object') continue;
+        out[id] = Object.fromEntries(['maker', 'built', 'cars', 'speed', 'fleet', 'signal', 'auto', 'notes'].filter(k => typeof x[k] === 'string').map(k => [k, text(x[k], 400)]));
+        out[id].cap = isNum(x.cap) && x.cap > 0 ? x.cap : null; out[id].sources = (Array.isArray(x.sources) ? x.sources : []).map(safeUrl).filter(Boolean).slice(0, 8); }
+      v.lines = out; v.note = text(v.note || '', 600); } }
   if (city.access != null) { const r = cleanAccess(city.access, lines); r.problems.forEach(m => warn('city.json: access: ' + m)); if (!r.access) warn('city.json: access is left out'); }
   // ---- fitted constants
   if (CAL) { if (!isNum(CAL.beta) || !CAL.par || typeof CAL.par !== 'object' || !Object.values(CAL.par).every(isNum)) err('calibration.json: beta and par must be numbers'); if (CAL.k && !Object.values(CAL.k).every(v => isNum(v) && v > 0)) err('calibration.json: station constants must be positive numbers'); }
@@ -110,7 +125,7 @@ export function inspect(pack) {
 export function cleanPack(pack) {
   const { errors } = inspect(pack);
   if (errors.length) throw new Error(`The city pack "${pack.id}" has ${errors.length} problem${errors.length > 1 ? 's' : ''}: ${errors.slice(0, 3).join('; ')}`);
-  pack.D.city = pack.city; pack.D.access = cleanAccess(pack.city.access, pack.D.lines).access; pack.D.roadworks = cleanWorks(pack.works); pack.D.nature = cleanNature(pack.nature, new Set(pack.D.lines.map(l => l.id))); return pack;
+  pack.D.city = pack.city; pack.D.access = cleanAccess(pack.city.access, pack.D.lines).access; pack.D.hourly = cleanHourly(pack.hourly, pack.D.lines); pack.D.stations = cleanStations(pack.stations); pack.D.roadworks = cleanWorks(pack.works); pack.D.nature = cleanNature(pack.nature, new Set(pack.D.lines.map(l => l.id))); return pack;
 }
 // Road works (optional file roadworks.json): flyovers and underpasses being built. Data only; texts cut, links made safe, numbers checked.
 const PHASES = ['building', 'stalled', 'planned', 'night', 'unknown', 'future'];
@@ -184,4 +199,30 @@ export function cleanAccess(A, lines) {
     shuttle: { kmh: sh.kmh, fixMin: sh.fixMin, reachKm: sh.reachKm, crStation: sh.crStation, rsKm: tri(sh.rsKm) ? sh.rsKm : null, years: num(sh.years, 0, 60) ? sh.years : null, kmADay: num(sh.kmADay, 0, 1e7) ? sh.kmADay : null, days: num(sh.days, 0, 366) ? sh.days : null },
     links, measures, notes: (Array.isArray(A.notes) ? A.notes : []).slice(0, 8).map(t => text(t, 600)),
     sources: (Array.isArray(A.sources) ? A.sources : []).filter(x => Array.isArray(x) && x.length >= 2).map(x => [text(x[0], 200), safeUrl(x[1])]).filter(x => x[1]).slice(0, 16) } };
+}
+
+// Real loads by hour (optional file hourly.json, scripts/build_hourly.py): for each line, 24 hours of the busiest section in each direction.
+// Data only; numbers checked, texts cut. Lines that the pack does not know, or with a wrong shape, are dropped.
+export function cleanHourly(Hh, lines) {
+  if (!Hh || typeof Hh !== 'object' || !Hh.lines || typeof Hh.lines !== 'object') return null;
+  const ids = new Map((lines || []).map(L => [L.id, L])), num = v => (isNum(v) && v >= 0 ? Math.min(v, 1e7) : 0), out = {};
+  for (const [id, v] of Object.entries(Hh.lines)) { const L = ids.get(id); if (!L || !v || !Array.isArray(v.hours) || v.hours.length !== 24) continue; const nSec = (L.stations || []).length - 1;
+    const hours = v.hours.map(x => ({ board: num(x && x.board), dirs: [0, 1].map(k => { const d = (x && Array.isArray(x.dirs) && x.dirs[k]) || {}; return { max: num(d.max), from: text(d.from || '', LIMIT.name), to: text(d.to || '', LIMIT.name), sec: Array.isArray(d.sec) && d.sec.length === nSec ? d.sec.map(num) : [] }; }) }));
+    out[id] = { towards: (Array.isArray(v.towards) ? v.towards : []).slice(0, 2).map(t => text(t, LIMIT.name)), hours }; }
+  return Object.keys(out).length ? { asOf: text(Hh.asOf || '', 120), days: num(Hh.days), source: text(Hh.source || '', 300), note: text(Hh.note || '', 600), lines: out } : null;
+}
+// Walking, parking and feeder buses at each station (optional file stations.json, scripts/build_stations.py). Data only.
+export function cleanStations(St) {
+  if (!St || typeof St !== 'object' || !St.stations || typeof St.stations !== 'object') return null;
+  const num = (v, max = 1e7) => (isNum(v) && v >= 0 ? Math.min(v, max) : null), out = Object.create(null);
+  for (const [name, v] of Object.entries(St.stations).slice(0, 6000)) { if (!v || typeof v !== 'object' || name.startsWith('__')) continue; const o = Object.create(null);
+    for (const [k, x] of Object.entries(v)) { if (typeof x === 'number') { const n = num(x); if (n != null) o[k] = n; } else if (typeof x === 'boolean') o[k] = x; else if (typeof x === 'string') o[k] = text(x, 300);
+      else if (Array.isArray(x)) {   // a list of texts or numbers, or of [lat, lng] points (an outline)
+        const pt = y => Array.isArray(y) && y.length === 2 && y.every(isNum) && Math.abs(y[0]) <= 90 && Math.abs(y[1]) <= 180;
+        o[k] = x.length && x.every(pt) ? x.slice(0, 400).map(y => [y[0], y[1]]) : x.slice(0, 40).map(y => typeof y === 'string' ? text(y, 160) : isNum(y) ? y : null).filter(y => y != null); } }
+    // the walking part needs all its numbers; without them the station keeps only its other facts
+    if (!(isNum(o.walk) && isNum(o.reach) && isNum(o.bigKm) && isNum(o.crossings) && Array.isArray(o.pts) && o.pts.length === 3 && 'ABCDE'.includes(o.grade || '-') && o.grade)) for (const k of ['walk', 'grade', 'pts', 'reach', 'bigKm', 'crossings', 'ring', 'p90']) delete o[k];
+    out[text(name, LIMIT.name)] = o; }
+  const links = s => (Array.isArray(s) ? s : []).filter(x => Array.isArray(x) && x.length >= 2).map(x => [text(x[0], 200), safeUrl(x[1])]).filter(x => x[1]).slice(0, 20);
+  return { asOf: text(St.asOf || '', 40), method: text(St.method || '', 2000), grades: Array.isArray(St.grades) ? St.grades.slice(0, 6).map(g => [text(String(g[0]), 4), isNum(g[1]) ? g[1] : 0, text(g[2] || '', 120)]) : [], notes: (Array.isArray(St.notes) ? St.notes : []).slice(0, 10).map(t => text(t, 600)), sources: links(St.sources), stations: out };
 }

@@ -375,9 +375,9 @@ export function createModel(D, skimBuf, CAL = null) {
     // trip distribution on the composite cost of all modes (the logsum), so a fast metro link also changes where people go
     let Dm = opt.D;
     if (!Dm) { const F = new Float32Array(Z * Z), e = beta / A.phi; for (let i = 0; i < Z * Z; i++) F[i] = Math.pow(Um[i] + Up[i] + Ub[i], e); Dm = distribute(zP, zJ, F, W); }
-    const Gm = new Float32Array(Z * Z), Vp = new Float32Array(Z * Z), LS = new Float32Array(Z * Z); let tM = 0, tB = 0, tP = 0, pkmP = 0, pkmB = 0, tAll = 0, pkmAll = 0;
+    const Gm = new Float32Array(Z * Z), Vp = new Float32Array(Z * Z), LS = new Float32Array(Z * Z), PM = new Float32Array(Z * Z), PB = new Float32Array(Z * Z); let tM = 0, tB = 0, tP = 0, pkmP = 0, pkmB = 0, tAll = 0, pkmAll = 0;
     for (let i = 0; i < Z * Z; i++) { const d = Dm[i]; if (!(d > 0)) continue; const km = DK[i], den = Um[i] + Up[i] + Ub[i], pm = Um[i] / den, pp = Up[i] / den;
-      tAll += d; pkmAll += d * km; LS[i] = Math.log(den) / A.phi; tM += d * pm; tP += d * pp; tB += d * (1 - pm - pp); pkmP += d * pp * km; pkmB += d * (1 - pm - pp) * km;
+      tAll += d; pkmAll += d * km; LS[i] = Math.log(den) / A.phi; PM[i] = pm; PB[i] = 1 - pm - pp; tM += d * pm; tP += d * pp; tB += d * (1 - pm - pp); pkmP += d * pp * km; pkmB += d * (1 - pm - pp) * km;
       if (pm > 0) Gm[i] = d * pm / Ev[i]; Vp[i] = d * pp; }
     const Hm = new Float64Array(Z * nH);  // Hm[z,t] = sum over w of Gm[z,w] e[w,t]
     for (let w = 0; w < Z; w++) { const { idx, val } = SE[w]; if (!idx.length) continue; for (let z = 0; z < Z; z++) { const g = Gm[z * Z + w]; if (g) { const row = z * nH; for (let q = 0; q < idx.length; q++) Hm[row + idx[q]] += g * val[q]; } } }
@@ -387,7 +387,7 @@ export function createModel(D, skimBuf, CAL = null) {
     const vehPer = A.vehicles.reduce((t, v) => t + v.share / v.occ, 0), cv = new Float64Array(C.length);   // vehicles for each private person-trip
     for (let i = 0; i < Z * Z; i++) { const v = Vp[i]; if (!v) continue; const a = C1[i]; if (a !== 0xFFFF) { cv[a >> 11] += v * (a & 2047); const b = C2[i]; if (b !== 0xFFFF) cv[b >> 11] += v * (b & 2047); } }
     for (let c = 0; c < C.length; c++) cv[c] *= 2 * vehPer / 20 / C[c].km;   // vehicle-km on the corridor / its length = average vehicles a day along it
-    return { acc: X, on, W, actH, hIdx, nH, ks, hubPop, hubJobs, cellP, cellJ, GT, KM, KMS, MIN, IVT, fareAt, prevAll, actLinks, flow, Dm, LS, Ev, Fst, cv, zP, zJ, slow, headway, vehPer, sub, kmhOf,
+    return { acc: X, on, W, actH, hIdx, nH, ks, hubPop, hubJobs, cellP, cellJ, GT, KM, KMS, MIN, IVT, fareAt, prevAll, actLinks, flow, Dm, LS, Ev, Fst, cv, zP, zJ, slow, headway, vehPer, sub, kmhOf, PM, PB, T,   // PM, PB: metro and bus share of each zone pair; T: road minutes
       totals: { all: tAll * 2, metro: tM * 2, bus: tB * 2, priv: tP * 2, pkmP: pkmP * 2, pkmB: pkmB * 2, meanKm: pkmAll / tAll } };
   }
 

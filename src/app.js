@@ -2,7 +2,7 @@ import { havKm } from './model.js';
 import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap, ACCESS, ACC, MEASURES, isMeasure, isLine } from './core.js';
 import { lineNature, lakeName, touches, isClose } from './nature.js';
 import { h, put, $, esc } from './dom.js';
-import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld } from './panels.js';
+import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld, stationFacts } from './panels.js';
 import { createFx } from './fx.js';
 import { createClock, timeText, cityNow } from './clock.js';
 const cityMin = ms => cityNow(CITY.day.tz, new Date(ms)).min;
@@ -11,6 +11,7 @@ import { initSubmit, drawSendState, syncHash, readHash, planHash, API } from './
 import { marginalOf, measureMarginalOf } from './marginal.js';
 import { registerWebMcp } from './webmcp.js';
 import { addPortals } from './blackhole.js';
+import { findGaps, DIRS } from './gaps.js';
 import { addWorksLayers, drawWorks, workIcon } from './roadworks.js';
 import { maybeStartTour, startTour } from './tour.js';
 export { fmt, S, M, D, OPEN, CAND, PAR, WORLD0, CITY, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short };
@@ -84,12 +85,16 @@ async function initMap() {
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
   map.setPadding(mapPad());
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('style.load', r));
-  for (const id of ['grid', 'homes', 'corridors', 'ghost', 'lines', 'links', 'lakehits', 'access', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
+  for (const id of ['grid', 'homes', 'corridors', 'gaps', 'ghost', 'lines', 'links', 'lakehits', 'access', 'walkarea', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
   const z = (a, b) => ['interpolate', ['linear'], ['zoom'], 9, a, 14, b];
   map.addLayer({ id: 'grid', type: 'fill', source: 'grid', paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'v'], 0, 'rgba(0,0,0,0)', 0.15, '#213a5c', 0.4, '#2f7f8f', 0.7, '#e2b93b', 1, '#ff6b4a'], 'fill-opacity': 0.55 } });
   map.addLayer({ id: 'corridors', type: 'line', source: 'corridors', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'rel'], 0, '#b8473f', 0.03, '#c9832e', 0.08, '#c9c13a', 0.15, '#39d98a'], 'line-width': z(['*', ['get', 'w'], 0.55], ['*', ['get', 'w'], 1.9]), 'line-opacity': 0.42 } });
   map.addLayer({ id: 'corr-hit', type: 'line', source: 'corridors', paint: { 'line-width': 18, 'line-opacity': 0 } });
   addWorksLayers(map);
+  // gaps: road travel with no metro along it. One short stroke per 1 km cell, in the main direction of that travel; the top corridors get a number.
+  map.addLayer({ id: 'gaps', type: 'line', source: 'gaps', filter: ['==', ['get', 'kind'], 'cell'], layout: { 'line-cap': 'round', visibility: 'none' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'v'], 0, '#f6c453', 0.5, '#f08a24', 1, '#e0413b'], 'line-width': z(['+', 1, ['*', ['get', 'v'], 3.5]], ['+', 2.5, ['*', ['get', 'v'], 9]]), 'line-opacity': ['interpolate', ['linear'], ['get', 'v'], 0, 0.25, 0.6, 0.85] } });
+  map.addLayer({ id: 'gaps-n', type: 'circle', source: 'gaps', filter: ['==', ['get', 'kind'], 'top'], layout: { visibility: 'none' }, paint: { 'circle-radius': z(9, 13), 'circle-color': '#e0413b', 'circle-stroke-width': 2, 'circle-stroke-color': '#ffffff' } });
+  map.addLayer({ id: 'gaps-t', type: 'symbol', source: 'gaps', filter: ['==', ['get', 'kind'], 'top'], layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#ffffff' } });
   map.addLayer({ id: 'ghost', type: 'line', source: 'ghost', filter: ['!', ['get', 'sub']], layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 3.8, 2.4], 'line-dasharray': [1.2, 1.8], 'line-opacity': ['case', ['get', 'sel'], 1, 0.6] } });
   map.addLayer({ id: 'ghost-sub', type: 'line', source: 'ghost', filter: ['get', 'sub'], paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 3.8, 2.4], 'line-dasharray': [4, 1.2, 0.5, 1.2], 'line-opacity': ['case', ['get', 'sel'], 1, 0.6] } });
   map.addLayer({ id: 'ghost-hit', type: 'line', source: 'ghost', paint: { 'line-width': 16, 'line-opacity': 0 } });
@@ -108,20 +113,31 @@ async function initMap() {
   map.addLayer({ id: 'acc-label', type: 'symbol', source: 'access', minzoom: 12.3, filter: isK('end'), layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': MARK().text, 'text-halo-color': MARK().halo, 'text-halo-width': 1.4, 'text-opacity': ghostOp(0.7, 1) } });
   map.addLayer({ id: 'acc-hit', type: 'line', source: 'access', filter: ['!=', ['get', 'kind'], 'end'], paint: { 'line-width': 14, 'line-opacity': 0 } });
   map.addLayer({ id: 'lakehits', type: 'circle', source: 'lakehits', paint: { 'circle-radius': z(9, 20), 'circle-color': 'rgba(34,211,238,0.25)', 'circle-stroke-color': '#22d3ee', 'circle-stroke-width': ['case', ['get', 'hit'], 2.5, 1.2], 'circle-stroke-opacity': ['case', ['get', 'hit'], 1, 0.6] } });   // where the selected line touches a lake
+  // walking: the selected station's 800 m circle and the area reachable on foot (stations.json), and a ring in each station's grade colour
+  map.addLayer({ id: 'walk-area', type: 'fill', source: 'walkarea', filter: ['==', ['get', 'kind'], 'reach'], layout: { visibility: 'none' }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.22 } });
+  map.addLayer({ id: 'walk-line', type: 'line', source: 'walkarea', layout: { visibility: 'none' }, paint: { 'line-color': ['case', ['==', ['get', 'kind'], 'reach'], ['get', 'color'], '#9aa4b2'], 'line-width': 2, 'line-dasharray': ['case', ['==', ['get', 'kind'], 'reach'], ['literal', [1, 0]], ['literal', [2, 2]]] } });
   map.addLayer({ id: 'stations', type: 'circle', source: 'stations', paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['get', 'r9'], 13, ['get', 'r13']], 'circle-color': ['get', 'fill'],
-    'circle-opacity': ['case', ['get', 'ghost'], 0, 0.92], 'circle-stroke-color': ['case', ['get', 'sel'], MARK().ring, ['get', 'color']], 'circle-stroke-width': ['case', ['get', 'sel'], 3, ['get', 'ghost'], 1, 1.6], 'circle-stroke-opacity': ['case', ['get', 'ghost'], 0.5, 1] } });
+    'circle-opacity': ['case', ['get', 'ghost'], 0, 0.92], 'circle-stroke-color': ['case', ['get', 'sel'], MARK().ring, ['get', 'color']], 'circle-stroke-width': ['case', ['get', 'sel'], 3, ['get', 'ghost'], 1, ['has', 'wk'], 3.5, 1.6], 'circle-stroke-opacity': ['case', ['get', 'ghost'], 0.5, 1] } });
   map.addLayer({ id: 'station-labels', type: 'symbol', source: 'stations', minzoom: 11.6, filter: ['!', ['get', 'ghost']], layout: { 'text-field': ['get', 'short'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'symbol-sort-key': ['-', 0, ['get', 'board']] }, paint: { 'text-color': '#e8edf5', 'text-halo-color': '#0b0f17', 'text-halo-width': 1.4 } });
 
   const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
   const hover = (layer, tpl) => { map.on('mousemove', layer, e => { map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(tpl((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties).s).addTo(map); }); map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; pop.remove(); }); };
-  hover('stations', p => h`${p.name}<small>${p.ghost ? 'Not built. Switch the line on to simulate it.' : fmt.n(p.board) + ' boardings a day (model)'}</small>`);
+  hover('stations', p => h`${p.name}<small>${p.ghost ? 'Not built. Switch the line on to simulate it.' : fmt.n(p.board) + ' boardings a day (model)'}${p.wk ? ` · walking: ${p.wk}` : ''}</small>`);
   hover('ghost-hit', p => h`${p.name}<small>${p.hint}</small>`);
   hover('corr-hit', p => h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
   hover('lines-hit', p => h`${p.name}<small>${p.hint}</small>`);
   hover('lakehits', p => h`${p.name}<small>${p.text}</small>`);
+
+  hover('gaps-n', p => h`Gap ${p.n}: ${p.dir}<small>${p.text}</small>`);
   hover('acc-hit', p => h`${p.name}<small>${p.hint}</small>`); hover('acc-end', p => h`${p.name}<small>${p.hint}</small>`);
   let handled = false; const pick = (layer, fn) => map.on('click', layer, e => { if (handled) return; handled = true; setTimeout(() => handled = false, 0); fn((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties); });
+  map.on('mousemove', e => { if (!fx || !S.layers.trains) return; const c = map.getCanvas(); if (fx.trainNear(e.point.x, e.point.y)) c.style.cursor = 'pointer'; else if (c.style.cursor === 'pointer' && !map.queryRenderedFeatures(e.point).some(f => /hit|stations|works-icon|acc-|gaps-n|lakehits/.test(f.layer.id))) c.style.cursor = ''; });   // a train can be clicked
+  // a click on a moving train: its line, opened at "The trains" (maker, signalling, how full through the day). Before the layer clicks, so it wins.
+  map.on('click', e => { if (handled || !fx || !S.layers.trains) return; if (map.queryRenderedFeatures(e.point, { layers: ['stations', 'acc-end', 'gaps-n'] }).length) return; const t = fx.trainNear(e.point.x, e.point.y); if (!t) return;   // a station under the click wins handled = true; setTimeout(() => handled = false, 0);
+    const ids = String(t.id).split('+').map(x => x.replace(/:.*$/, '')).filter(x => M.lineById[x]), dist = id => Math.min(...M.lineById[id].path.map(p => havKm(p[0], p[1], t.lat, t.lng)));
+    const id = ids.length > 1 ? ids.reduce((a, b) => (dist(b) < dist(a) ? b : a)) : ids[0]; if (!id) return;
+    select({ type: 'line', id }, false, true); requestAnimationFrame(() => document.querySelector('#trains-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); });
   hover('works-icon', p => h`${p.name}<small>${{ building: 'Being built', stalled: 'Stalled', open: 'Open', planned: 'Planned', night: 'Being built (night work)', past: 'Opened earlier', unknown: 'Status unclear' }[p.state] || ''} · ${S.world.year}</small>`);
   pick('works-icon', p => select({ type: p.type, id: p.id }, false, true)); pick('works-hit', p => select({ type: p.type, id: p.id }, false, true));
   pick('stations', p => select(p.ghost ? { type: 'line', id: p.line } : { type: 'station', id: p.h }, false, true));
@@ -150,7 +166,9 @@ function drawStations() {
   const f = [], maxB = VIEW.stationMax, showR = S.layers.riders;
   for (const hb of S.sc.hubs) {
     const L = M.lineById[hb.lines[0]], r = showR ? 2.2 + 13 * Math.sqrt(Math.min(1, hb.board / maxB)) : 3.2, sel = S.sel?.type === 'station' && S.sel.id === hb.h, multi = hb.lines.length > 1;
-    f.push(feat({ h: hb.h, name: hb.name, short: short(hb.name), board: Math.round(hb.board), color: multi ? MARK().ring : L.color, fill: multi ? MARK().fill : L.color, r9: r * 0.55, r13: r * 1.5, ghost: false, sel }, 'Point', [hb.lng, hb.lat]));
+    const wf = S.layers.walk && D.stations ? stationFacts(hb.h) : null, p = { h: hb.h, name: hb.name, short: short(hb.name), board: Math.round(hb.board), color: multi ? MARK().ring : L.color, fill: multi ? MARK().fill : L.color, r9: r * 0.55, r13: r * 1.5, ghost: false, sel };
+    if (wf) { p.color = GR_COL[wf.grade]; p.wk = wf.grade; }   // walking layer: the outline shows the station's walking grade
+    f.push(feat(p, 'Point', [hb.lng, hb.lat]));
   }
   for (const L of CAND) if (!S.chosen.has(L.id)) for (const s of L.stations) f.push(feat({ name: s.name, line: L.id, color: L.color, fill: L.color, r9: 1.2, r13: 4, ghost: true, sel: false, board: 0 }, 'Point', [s.lng, s.lat]));
   map.getSource('stations').setData(fc(f));
@@ -176,6 +194,33 @@ function drawAccess() {
   for (const q of places) { let best = null; for (const n of sh) { const s = stD(n), d = havKm(s.lat, s.lng, q.lat, q.lng); if (d <= reach && d > 0.25 && (!best || d < best.d)) best = { s, n, d }; } if (!best) continue;
     const ghost = !uOn.shuttle.has(best.n); f.push(feat({ kind: 'shuttle', ghost, color: colorOf('shuttle'), name: 'Station shuttle' + (ghost ? ' (not in your plan)' : ''), hint: `${short(best.n)} to ${q.name.replace(/ \(.*/, '')}, ${best.d.toFixed(1)} km` }, 'LineString', [[best.s.lng, best.s.lat], [q.lng, q.lat]])); }
   map.getSource('access').setData(fc(f));
+}
+// Gaps: road travel that no metro line in the plan runs along (gaps.js). Worked out from the plan's model run, once for each run.
+let gapsFor = null, gapsRes = null;
+export function flyTo(lat, lng, zoom = 12.5) { if (!wide() && snap === 'full') setSnap('half'); if (map) map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), zoom), duration: 900 }); }
+export function showLayer(k, on) { S.layers[k] = on; document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer])); if (!map) return; drawGaps(); drawWalk(); drawStations(); drawLegend(); if (k === 'gaps') renderCity(); }
+export const gapsReady = () => gapsFor === S.sc;
+export function gapsNow() { if (gapsFor !== S.sc) { gapsFor = S.sc; gapsRes = findGaps(M, S.sc, [...OPEN, ...[...S.chosen].filter(isLine)], 6); } return gapsRes; }
+function drawGaps() {
+  const vis = S.layers.gaps ? 'visible' : 'none'; for (const l of ['gaps', 'gaps-n', 'gaps-t']) map.setLayoutProperty(l, 'visibility', vis);
+  if (!S.layers.gaps) { map.getSource('gaps').setData(fc([])); return; }
+  const g = gapsNow(), G = g.grid, f = [], half = G.C * 0.42, dirV = [[1, 0], [Math.SQRT1_2, Math.SQRT1_2], [0, 1], [-Math.SQRT1_2, Math.SQRT1_2]];   // x east, y north
+  for (const c of G.cells) { const v = c.h[c.top] / g.max; if (v < 0.08 || g.served.has(((c.gx + 2048) * 4096 + c.gy + 2048) * 4 + c.top)) continue;
+    const [ux, uy] = dirV[c.top], dl = half * ux / G.kx, dp = half * uy / G.ky;
+    f.push(feat({ kind: 'cell', v: Math.min(1, v) }, 'LineString', [[c.lng - dl, c.lat - dp], [c.lng + dl, c.lat + dp]])); }
+  g.places.forEach((p, i) => f.push(feat({ kind: 'top', n: String(i + 1), dir: p.dir, text: `${fmt.lakh(p.v)} road journeys a day pass here, ${p.dir}. Near ${short(p.near.name)}.` }, 'Point', [p.lng, p.lat])));
+  map.getSource('gaps').setData(fc(f));
+}
+const GR_COL = { A: '#2fa84f', B: '#8bc34a', C: '#f2c029', D: '#f08a24', E: '#e0413b' };
+if (!D.stations) document.querySelector('#layers [data-layer="walk"]')?.remove();   // a city pack without stations.json has no walking layer
+function drawWalk() {
+  const vis = S.layers.walk ? 'visible' : 'none'; for (const l of ['walk-area', 'walk-line']) map.setLayoutProperty(l, 'visibility', vis);
+  if (!S.layers.walk || !D.stations) { map.getSource('walkarea').setData(fc([])); return; }
+  const area = [];
+  if (S.sel?.type === 'station') { const hb = S.sc.hubs.find(x => x.h === S.sel.id), f = hb && stationFacts(hb.h);
+    if (f && f.ring && f.ring.length > 2) { const ring = f.ring.map(q => [q[1], q[0]]); ring.push(ring[0]); area.push(feat({ kind: 'reach', color: GR_COL[f.grade] }, 'Polygon', [ring]));
+      const c = [], kx = 111.32 * Math.cos(hb.lat * Math.PI / 180); for (let a = 0; a <= 360; a += 6) c.push([hb.lng + 0.8 * Math.cos(a * Math.PI / 180) / kx, hb.lat + 0.8 * Math.sin(a * Math.PI / 180) / 110.574]); area.push(feat({ kind: 'circle' }, 'LineString', c)); } }
+  map.getSource('walkarea').setData(fc(area));
 }
 function drawCorridors() {
   map.getSource('corridors').setData(fc(S.imp.corridors.map((c, i) => feat({ id: c.id, name: c.name, vol: c.vol, rel: c.rel, w: 2 + 7 * Math.sqrt(c.vol / VIEW.roadMax) }, 'LineString', M.C[i].path.map(p => [p[1], p[0]])))));
@@ -214,6 +259,8 @@ function drawLegend() {
     ${L.crowd && row(h`<span class="ramp" style="background:linear-gradient(90deg,#3b82f6,#39d98a,#ffc857,#ff5a4d)"></span>`, 'Peak load: blue = empty, red = over capacity.')}
     ${L.people && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, `People per cell (${VIEW.cellLabel}) in ${S.world.year}.`)}${row(h`${ico(ART.house(), 12)}${ico(ART.block(), 11)}${ico(ART.tower(), 10)}`, 'Low, medium, high density.')}`}
     ${L.jobs && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, 'Jobs per cell. An estimate, not a count.')}${row(h`${ico(ART.shop(), 14)}${ico(ART.office(), 10)}`, 'Some jobs, many jobs.')}`}
+    ${L.walk && D.stations ? row(h`<svg width="40" height="14">${'ABCDE'.split('').map((g, i) => h`<circle cx="${4 + i * 8}" cy="7" r="3" fill="none" stroke="${GR_COL[g]}" stroke-width="2"/>`)}</svg>`, 'Street layout for walking around each station, A (green) to E (red). Click a station: its 800 m circle (dashed) and the area people can reach on foot in 800 m.') : ''}
+    ${L.gaps && row(h`<svg width="40" height="12"><line x1="3" y1="9" x2="13" y2="3" stroke="#f6c453" stroke-width="2" stroke-linecap="round"/><line x1="17" y1="9" x2="27" y2="3" stroke="#f08a24" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="10" x2="39" y2="2" stroke="#e0413b" stroke-width="4.5" stroke-linecap="round"/></svg>`, 'Gaps: road journeys of 5 km or more that no metro line runs along. Each stroke points the way people travel. Thicker and redder = more.')}
     ${L.works && h`${row(h`${['w-flyover-building', 'w-underpass-building', 'w-metro'].map(n => h`<img alt="" src="${workIcon(n)}" width="16" height="16">`)}`, `Being built in ${S.world.year}: flyover, underpass, metro or rail works.`)}${row(h`<img alt="" src="${workIcon('w-stalled')}" width="16" height="16"><img alt="" src="${workIcon('w-open')}" width="16" height="16"><img alt="" src="${workIcon('w-planned')}" width="16" height="16">`, 'Stalled, open by then, only planned.')}${row(h`<svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#ff9f1c" stroke-width="5"/><line x1="0" y1="4" x2="40" y2="4" stroke="#14171d" stroke-width="5" stroke-dasharray="3 4.5"/></svg>`, 'Striped: the stretch under works.')}${row(h`<img alt="" src="${workIcon('w-past')}" width="16" height="16">`, 'Past flyovers: click one to see what it did.')}`}
     ${row(h`<svg width="40" height="6"><line x1="0" y1="3" x2="40" y2="3" stroke="#aab" stroke-width="2" stroke-dasharray="3 5"/></svg>`, 'Not built yet. Click a line to inspect it.')}
     ${D.nature ? row(h`<svg width="40" height="16"><circle cx="20" cy="8" r="6.5" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="2"/></svg>`, `Click a new line: a ring marks each lake it touches or passes within ${D.nature.nearM} m of.`) : ''}
@@ -323,14 +370,14 @@ export function toggle(id) {
 }
 export function select(sel, fly = true, show = fly) {
   if (show && !wide() && snap === 'peek') { snap = 'half'; if (map) map.setPadding(mapPad()); springTo(snapY('half')); }   // phone: open the sheet half way; the map makes room at once, so the fly below fits the free part
-  S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations(); drawAccess(); drawWorks(map);
+  S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations(); drawAccess(); drawWalk(); drawWorks(map);
   if (fly && (sel.type === 'work' || sel.type === 'pastwork')) { const w = sel.type === 'work' ? M.works.find(x => x.id === sel.id) : null; if (w) map.easeTo({ center: [w.at[1], w.at[0]], zoom: Math.max(map.getZoom(), 13.2), duration: 900 }); }
   if (fly && sel.type === 'line') { const L = M.lineById[sel.id], b = new maplibregl.LngLatBounds(); L.path.forEach(p => b.extend([p[1], p[0]])); map.fitBounds(b, { duration: 900, maxZoom: 12.5, padding: 40 }); }
 }
 function recompute() {
   S.sc = S.chosen.size ? M.scenario([...OPEN, ...S.chosen], S.world, S.ref) : S.ref; S.imp = M.impact(S.sc, S.ref);
   renderCards(); renderBudget(); renderKpis(); renderCity(); renderDetail(); renderMissions(); renderWorld();
-  if (map) { drawLines(); drawStations(); drawAccess(); drawCorridors(); drawLinks(); drawGrid(); drawWorks(map); if (S.layers.works) drawLegend(); buildScene(); }
+  if (map) { drawLines(); drawStations(); drawAccess(); drawGaps(); drawWalk(); drawCorridors(); drawLinks(); drawGrid(); drawWorks(map); if (S.layers.works) drawLegend(); buildScene(); }
   drawSendState(); syncHash();   // the page address always holds the plan, so a copied link opens the same plan
 }
 // Set a whole plan at once (from a shared link or from "the people's plan"): the lines, and the world.
@@ -460,7 +507,7 @@ $('#layers').addEventListener('click', e => { const b = e.target.closest('button
   if (b.id === 'btn-tilt') { const p = map.getPitch() > 5; map.easeTo({ pitch: p ? 0 : 52, bearing: p ? 0 : -18, duration: 900 }); b.classList.toggle('on', !p); return; }
   const k = b.dataset.layer; S.layers[k] = !S.layers[k]; if (k === 'people' && S.layers[k]) S.layers.jobs = false; if (k === 'jobs' && S.layers[k]) S.layers.people = false;
   document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer]));
-  drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawWorks(map); drawLegend(); buildScene(); });
+  drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawGaps(); drawWalk(); drawWorks(map); drawLegend(); buildScene(); if (k === 'gaps') renderCity(); });
 
 // The same world with no metro at all. One extra model run, kept until the world changes.
 let noMetroFor = null, noMetroImp = null;

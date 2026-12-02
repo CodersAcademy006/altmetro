@@ -22,3 +22,5 @@ research/osm/*.json
 research/bmrcl/*.zip
 research/routes.json
 research/ways.json
+# third-party documents: kept locally, linked from the research notes
+research/feeders/*.pdf

@@ -22,7 +22,7 @@ const B = CITY.brand || {};
 export const NAMES = { rail: B.railName || 'metro', sub: B.subName || 'regional rail', subTrain: B.subTrain || 'regional train' };
 NAMES.Rail = cap(NAMES.rail); NAMES.Sub = cap(NAMES.sub); NAMES.SubTrain = cap(NAMES.subTrain);
 export const TEXT = CITY.text || {}, HAS_SUB = M.lines.some(l => l.mode === 'sub');
-export const S = { chosen: new Set(), sel: null, layers: { riders: true, traffic: true, trains: true, people: false, jobs: false, crowd: false, works: false }, budget: (CITY.budget && CITY.budget.start) || 0, playing: false, marg: {}, ref: null, sc: null, imp: null, world: { ...WORLD0 }, today: null };
+export const S = { chosen: new Set(), sel: null, layers: { riders: true, traffic: true, trains: true, people: false, jobs: false, crowd: false, works: false, gaps: false, walk: false }, budget: (CITY.budget && CITY.budget.start) || 0, playing: false, marg: {}, ref: null, sc: null, imp: null, world: { ...WORLD0 }, today: null };
 S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; S.today = S.ref;
 // The city by year. D.pop.proj holds three growth paths (low, central, high): [year, growth against the base year] (scripts/build_pop.py).
 const PROJ = D.pop.proj && D.pop.proj.central ? D.pop.proj : { central: [[WORLD0.year, 0]] };

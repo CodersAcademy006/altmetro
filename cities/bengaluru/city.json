@@ -643,7 +643,10 @@
    "The climate number uses Delhi Metro's energy use per km of line, because BMRCL does not publish its own.",
    "Indian Railways commuter trains that run today (about 2 lakh riders a day in 2020, with gaps of up to 3 hours) are not in the model.",
    "Growth after {pop.base.year} follows the trend since 2011. Planned new towns, for example near the airport, are not added. Roads slow down by the same share everywhere.",
-   "Ways to reach the stations: only the Blue Line 2A tech-park stretch has them. A short auto or bike-taxi ride is priced by the km with no minimum fare, so walking and skywalks may count for too little."
+   "Ways to reach the stations: only the Blue Line 2A tech-park stretch has them. A short auto or bike-taxi ride is priced by the km with no minimum fare, so walking and skywalks may count for too little.",
+   "Trains through the day: real hourly loads exist only for the Purple and Green lines (Aug 2025). The other lines use the model's busiest hour, spread over the day. BMRCL publishes no timetable: the Purple and Green gaps come from news and the off-peak gap is a guess.",
+   "Gaps (where the next line should go) come from the model's trips, drawn as straight lines from start to end. Real routes bend, and the model has no live traffic.",
+   "Walking: OpenStreetMap misses many footpaths and crossings in Bengaluru, so the grade rates how the streets connect, not footpath quality."
   ],
   "settingSources": {
    "vot": "Fitted to the 2025 fare hike. Studies give ₹48 (Mumbai) to ₹240 (Bengaluru)",
@@ -764,6 +767,31 @@
     "Ways to reach the ORR stations: skywalk, campus links, shuttles",
     "Deccan Herald (Dec 2026, Jan 2026, Dec 2024), BMTC e-bus contract rates, Indian skywalk costs, a Singapore MRT study of walking effort; campus shapes from OpenStreetMap",
     "https://github.com/sandeepkelvadi/altmetro/blob/main/research/orr-skywalk.md"
+   ],
+   [
+    "Real loads by hour on the Purple and Green lines",
+    "BMRCL station-to-station hourly counts (RTI), via Vonter/bmrcl-ridership-hourly (ODbL), weekdays 11 to 18 Aug 2025; every trip put on its route",
+    "https://github.com/Vonter/bmrcl-ridership-hourly"
+   ],
+   [
+    "Train gaps, train makers and signalling",
+    "BMRCL statements in the news, maker and contract reports, Wikipedia (late 2026)",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/trains.md"
+   ],
+   [
+    "Metro feeder buses at each station",
+    "Community BMTC GTFS by Vonter (ODbL), 9 Nov 2026; BMTC feeder table; Pink Line feeders, Nov 2026",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/feeders.md"
+   ],
+   [
+    "Street layout for walking around each station",
+    "OpenStreetMap contributors (streets, paths, crossings, parking); method from the ITDP TOD Standard and the RMIT Urban Liveability Checklist",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/station-access.md"
+   ],
+   [
+    "Parking at stations",
+    "BMRCL figures (Nov 2024), stations without parking (Feb 2025), BMRCL parking tender (Oct 2026)",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/station-access.md"
    ]
   ],
   "footer": "Every source is in the research notes.",
@@ -1174,6 +1202,220 @@
     "https://github.com/sandeepkelvadi/altmetro/blob/main/research/orr-skywalk.md"
    ]
   ]
+ },
+ "service": {
+  "note": "Gaps between trains, late 2026. Purple and Green: BMRCL publishes no timetable. Peak gaps are from news and Wikipedia; the off-peak gap (6 min) is a guess. Peak hours: 8 to 11 am and 5 to 8 pm (Purple and Green: 4 to 8 pm, as their short-loop trains).",
+  "rules": {
+   "full": 1,
+   "low": 0.33,
+   "target": 0.85,
+   "maxGap": 10
+  },
+  "trainCost": 69,
+  "trainCostNote": "Rs 69 crore for one 6-car train: BEML, Dec 2025 (6 Yellow Line trains for Rs 414 crore). Signalling, depot space and staff are extra.",
+  "lines": {
+   "purple": {
+    "peak": 5,
+    "off": 6,
+    "peakHours": [
+     8,
+     9,
+     10,
+     16,
+     17,
+     18,
+     19
+    ],
+    "first": 5,
+    "last": 23,
+    "minGap": 3,
+    "weak": true
+   },
+   "green": {
+    "peak": 5,
+    "off": 6,
+    "peakHours": [
+     8,
+     9,
+     10,
+     16,
+     17,
+     18,
+     19
+    ],
+    "first": 5,
+    "last": 23,
+    "minGap": 3,
+    "weak": true
+   },
+   "yellow": {
+    "peak": 7,
+    "off": 10,
+    "peakHours": [
+     8,
+     9,
+     10,
+     17,
+     18,
+     19
+    ],
+    "first": 5,
+    "last": 23,
+    "minGap": 1.5
+   },
+   "pink": {
+    "peak": 8,
+    "off": 10,
+    "peakHours": [
+     8,
+     9,
+     10,
+     17,
+     18,
+     19
+    ],
+    "first": 6,
+    "last": 23,
+    "minGap": 1.5
+   }
+  },
+  "sources": [
+   [
+    "Wikipedia: Namma Metro (gaps on Purple and Green, read 2 Dec 2026)",
+    "https://en.wikipedia.org/wiki/Namma_Metro"
+   ],
+   [
+    "Goodreturns, 3 Jun 2026: Yellow Line every 7 minutes",
+    "https://www.goodreturns.in/news/bengaluru-metro-commuters-get-big-relief-namma-metro-yellow-line-wait-time-cut-to-just-7-minutes-1512853.html"
+   ],
+   [
+    "Oneindia, 13 Nov 2026: Pink Line timetable",
+    "https://www.oneindia.com/bengaluru/namma-metro-pink-line-timetable-check-first-train-last-train-and-weekend-service-timings-8258983.html"
+   ],
+   [
+    "NativePlanet, 4 Sep 2026: the Purple and Green signals allow a train every 3 minutes at best",
+    "https://www.nativeplanet.com/news/bengaluru-metro-green-line-bengaluru-metro-will-add-two-new-trains-to-its-green-line-after-receivi-024073.html"
+   ],
+   [
+    "PSU Watch, 3 Dec 2025: 6 BEML trains for Rs 414 crore",
+    "https://psuwatch.com/newsupdates/beml-secures-additional-rs-414-crore-order-from-bmrcl-for-driverless-metro-trainsets"
+   ],
+   [
+    "All facts and gaps in the research",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/trains.md"
+   ]
+  ]
+ },
+ "trains": {
+  "note": "Train facts by line. Sources disagree on some numbers; see research/trains.md.",
+  "lines": {
+   "purple": {
+    "maker": "BEML (Bengaluru), with Hyundai Rotem as technology partner",
+    "built": "BEML Rail complex, Bengaluru",
+    "cars": "6 cars, 2.88 m wide",
+    "cap": 2004,
+    "speed": "80 km/h design (about 67 km/h in service)",
+    "signal": "Alstom Urbalis 200: fixed blocks, distance-to-go. Not CBTC. A train every 3 minutes at best",
+    "auto": "Driver on board",
+    "fleet": "33 trains (Jul 2026). About 50 after the 17 Green Line BEML trains move over (2027)",
+    "notes": "Phase 1 cars built 2010 to 2014 as 3-car trains, lengthened to 6 cars by Jan 2020.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Purple_Line_(Namma_Metro)",
+     "https://themetrorailguy.com/2017/03/28/beml-wins-contract-to-convert-bangalore-metro-trains-into-6-coaches/",
+     "https://newsable.asianetnews.com/karnataka-news/bmrcl-green-line-plan-21-new-namma-metro-trains-to-arrive-by-2027-articleshow-7z45gm2"
+    ]
+   },
+   "green": {
+    "maker": "BEML (Bengaluru); new trains from CRRC Nanjing Puzhen with Titagarh",
+    "built": "BEML Bengaluru; new trains assembled by Titagarh at Uttarpara, West Bengal",
+    "cars": "6 cars, 2.88 m wide",
+    "cap": 2004,
+    "speed": "80 km/h design (about 67 km/h in service)",
+    "signal": "Alstom Urbalis 200: fixed blocks, distance-to-go. Not CBTC. A train every 3 minutes at best",
+    "auto": "Driver on board",
+    "fleet": "24 trains (Jul 2026). 21 new CRRC-Titagarh trains coming, all for Green (4 delivered by Sep 2026, all by mid-2027)",
+    "notes": "The first new train entered service in Sep 2026. BMRCL says the new trains first let old ones go for repairs, so waits do not fall at once.",
+    "sources": [
+     "https://www.nativeplanet.com/news/bengaluru-metros-green-line-addition-of-new-trains-to-help-the-metro-withdraw-older-trains-for-re-024393.html",
+     "https://themetrorailguy.com/2020/02/20/crrc-awarded-bangalore-metro-phase-2s-216-rolling-stock-contract/"
+    ]
+   },
+   "yellow": {
+    "maker": "CRRC Nanjing Puzhen with Titagarh Rail Systems",
+    "built": "First train in Nanjing, China; the rest at Uttarpara, West Bengal",
+    "cars": "6 cars, stainless steel",
+    "cap": null,
+    "speed": null,
+    "fleet": "15 delivered by Jul 2026 (13 in daily use). 6 more from BEML ordered Dec 2025",
+    "signal": "Siemens CBTC (moving block). India's first CBTC built for driverless running; a train every 90 seconds possible",
+    "auto": "Built for driverless running (GoA4). Whether a driver rides today: sources differ",
+    "notes": "The line opened Aug 2025 with 3 trains, every 25 minutes, because the trains came 5 years late.",
+    "sources": [
+     "https://www.railwaygazette.com/metro/modi-inaugurates-bengalurus-yellow-line-driverless-metro/69371.article",
+     "https://themetrorailguy.com/2025/01/06/bangalore-metro-yellow-lines-1st-titagarh-built-train-rolls-out/"
+    ]
+   },
+   "pink": {
+    "maker": "BEML, its own design",
+    "built": "BEML Rail complex, CV Raman Nagar, Bengaluru",
+    "cars": "6 cars, 2.76 m wide, stainless steel",
+    "cap": 2008,
+    "speed": "90 km/h (sources say 85 to 95)",
+    "fleet": "5 at opening (4 running, 1 spare); 23 on order for the whole line",
+    "signal": "Alstom Urbalis CBTC (moving block), with platform screen doors underground",
+    "auto": "Automatic driving with a driver (GoA2) since opening; bought for driverless running (GoA4)",
+    "notes": "Every 8 minutes at the peak: BMRCL cites the turnaround time at the two end stations.",
+    "sources": [
+     "https://www.globalrailwayreview.com/alstom-cbtc-signalling-enters-revenue-service-on-bengaluru-metro-pink-line-reach-6-priority-section/2136996.article",
+     "https://bemlindia.in/wp-content/uploads/2025/03/28032025.pdf"
+    ]
+   },
+   "blue2a": {
+    "maker": "BEML",
+    "built": "BEML Rail complex, Bengaluru",
+    "cars": "6 cars, 2.76 m wide",
+    "cap": 2008,
+    "speed": "90 km/h (sources say 85 to 95)",
+    "fleet": "16 trains on order for Blue 2A (first Blue train delivered Jun 2026)",
+    "signal": "Alstom Urbalis CBTC (moving block), platform screen doors",
+    "auto": "Driverless (GoA4) contract",
+    "notes": "Main-line trials began Nov 2026.",
+    "sources": [
+     "https://themetrorailguy.com/2023/08/08/beml-awarded-bangalore-metros-318-coach-rolling-stock-contract-5rs-dm/",
+     "https://curlytales.com/india/travel/bengaluru-metro-gets-st-blue-line-train-with-driverless-tech-lcd-route-maps-more/"
+    ]
+   },
+   "blue2b": {
+    "maker": "BEML",
+    "built": "BEML Rail complex, Bengaluru",
+    "cars": "6 cars, 2.76 m wide",
+    "cap": 2008,
+    "speed": "90 km/h (sources say 85 to 95)",
+    "fleet": "21 trains on order for Blue 2B (airport)",
+    "signal": "Alstom Urbalis CBTC (moving block), platform screen doors",
+    "auto": "Driverless (GoA4) contract",
+    "notes": "Main-line trials began Nov 2026.",
+    "sources": [
+     "https://themetrorailguy.com/2023/08/08/beml-awarded-bangalore-metros-318-coach-rolling-stock-contract-5rs-dm/",
+     "https://curlytales.com/india/travel/bengaluru-metro-gets-st-blue-line-train-with-driverless-tech-lcd-route-maps-more/"
+    ]
+   },
+   "pinkug": {
+    "maker": "BEML, its own design",
+    "built": "BEML Rail complex, CV Raman Nagar, Bengaluru",
+    "cars": "6 cars, 2.76 m wide, stainless steel",
+    "cap": 2008,
+    "speed": "90 km/h (sources say 85 to 95)",
+    "fleet": "Shares the 23 Pink Line trains",
+    "signal": "Alstom Urbalis CBTC (moving block), with platform screen doors underground",
+    "auto": "Automatic driving with a driver (GoA2) since opening; bought for driverless running (GoA4)",
+    "notes": "Underground stations get full-height platform screen doors.",
+    "sources": [
+     "https://www.globalrailwayreview.com/alstom-cbtc-signalling-enters-revenue-service-on-bengaluru-metro-pink-line-reach-6-priority-section/2136996.article",
+     "https://bemlindia.in/wp-content/uploads/2025/03/28032025.pdf"
+    ]
+   }
+  }
  },
  "buses": {
   "fleet": 6955,
