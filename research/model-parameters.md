@@ -229,7 +229,7 @@ Not financial or engineering advice for a real DPR. These are sketch-level defau
 9. IRC 106-1990 lane capacities and Indo-HCM 2017 PCU tables not read (scanned or not online); PCU values are secondary.
 10. No calibrated BPR alpha/beta for Indian roads (Delhi 2025 paper exists, values not seen).
 11. Cervero 2002 induced demand elasticities and Ewing and Cervero 2010 transit elasticities not verified.
-12. CAG Report 7 of 2026 PDF could not be downloaded; figures are from press summaries.
+12. CAG Report 7 of 2026: first only press summaries; the full PDF was later read from cag.gov.in (2 Dec 2026). See research/finance.md section 5.
 13. No year-by-year ramp-up curve for an Indian metro.
 14. Karnataka TOD final FAR table and any population-within-500 m target not found.
 15. BMRCL official energy use, renewable purchase share, and design signalling headway not found.

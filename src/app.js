@@ -1,5 +1,5 @@
 import { havKm } from './model.js';
-import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap, ACCESS, ACC, MEASURES, isMeasure, isLine } from './core.js';
+import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap, ACCESS, ACC, MEASURES, isMeasure, isLine, basisCost, budgetOptions, budgetStart, budgetLabel } from './core.js';
 import { lineNature, lakeName, touches, isClose } from './nature.js';
 import { h, put, $, esc } from './dom.js';
 import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld, stationFacts } from './panels.js';
@@ -78,7 +78,7 @@ async function setBaseMap(t) {
 async function initMap() {
   const base = await baseStyle(); baseIds = new Set(base.layers.map(l => l.id)); baseTheme = theme();
   map = new maplibregl.Map({ container: 'map', style: base, center: MAPV.center, zoom: MAPV.zoom ?? 10.5, minZoom: MAPV.minZoom ?? 8, maxZoom: MAPV.maxZoom ?? 16, maxPitch: 60, attributionControl: false });
-  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: [BRAND.attribution ? esc(BRAND.attribution) : '', 'Built by <a href="https://sandeepkelvadi.com" target="_blank" rel="author">Sandeep Kelvadi</a>'].filter(Boolean) }), 'bottom-right');   // the map shows this as HTML: escape it
+  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: [BRAND.attribution ? esc(BRAND.attribution) : '', 'Built by <a href="https://sandeepkelvadi.com/?utm_source=altmetro&amp;utm_medium=referral&amp;utm_campaign=altmetro&amp;utm_content=map-credit" target="_blank" rel="author">Sandeep Kelvadi</a>'].filter(Boolean) }), 'bottom-right');   // the map shows this as HTML: escape it
   if (DEBUG) window._map = map;
   const foldCredits = () => { const at = document.querySelector('.maplibregl-ctrl-attrib'); if (at && !wide()) { at.removeAttribute('open'); at.classList.remove('maplibregl-compact-show'); } };   // phone: credits behind the (i) button, not over the map
   map.once('load', foldCredits); map.on('resize', () => setTimeout(foldCredits, 0));
@@ -324,10 +324,12 @@ function frame(t) {
 // The cost limits are money, so they come from the city pack ("rating"; Bengaluru: Rs 10 lakh and Rs 25 lakh for each new rider).
 export function ratingOf(m) { if (!m) return null; const r = m.rpk / S.refRpk; return r >= RATE.strongRpk || m.cpr <= RATE.strongCost ? 'Strong' : r < RATE.weakRpk && m.cpr > RATE.weakCost ? 'Weak' : 'Fair'; }
 export function tagFor(m) { const r = ratingOf(m); return !r ? '' : h`<span class="tag ${r === 'Strong' ? 'good' : r === 'Fair' ? 'ok' : 'bad'}">${r}</span>`; }
-function cardHint(L) { const m = S.marg[L.id]; return m ? `On its own: +${fmt.lakh(m.dJ)} journeys a day · ${fmt.cr(L.cost)}` : `${L.km} km · ${fmt.cr(L.cost)}`; }
+// the cost on a card: the likely cost (or the official one, World › Count costs as)
+export const costTag = L => M.costBasis() === 'likely' && L.costLikely != null ? `${fmt.cr(L.cost)} likely` : `${fmt.cr(L.cost)}${L.costEst ? ' (est.)' : ''}`;
+function cardHint(L) { const m = S.marg[L.id]; return m ? `On its own: +${fmt.lakh(m.dJ)} journeys a day · ${costTag(L)}` : `${L.km} km · ${costTag(L)}`; }
 const accHint = L => { if (!ACCESS || L.id !== ACCESS.line) return ''; const n = [...S.chosen].filter(isMeasure).length;   // the ways to reach its stations are in its panel
   return h`<div class="acc-hint">${n ? `${n} way${n > 1 ? 's' : ''} to reach the stations in your plan` : `${MEASURES.length} ways to reach the stations`} ›</div>`; };
-const cardInner = (L, m, on) => h`<i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}${tagFor(m)}</div><div class="m">${L.km} km · ${fmt.cr(L.cost)}${L.costEst ? ' (est.)' : ''}</div><div class="p">${m ? h`<b>+${fmt.lakh(m.dJ)}</b> journeys a day · <b>${fmt.rider(m.cpr, 0)}</b> per new rider` : 'Working out the numbers…'}</div>${accHint(L)}</div><button class="sw-toggle" aria-label="Switch ${L.name} ${on ? 'off' : 'on'}"></button>`;
+const cardInner = (L, m, on) => h`<i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}${tagFor(m)}</div><div class="m">${L.km} km · ${costTag(L)}</div><div class="p">${m ? h`<b>+${fmt.lakh(m.dJ)}</b> journeys a day · <b>${fmt.rider(m.cpr, 0)}</b> per new rider` : 'Working out the numbers…'}</div>${accHint(L)}</div><button class="sw-toggle" aria-label="Switch ${L.name} ${on ? 'off' : 'on'}"></button>`;
 // The list is long, so its groups open and close. Open at the start: today's lines and the first group. A group also opens when one of
 // its lines goes into the plan or is selected. The search box finds lines by name, station or status; while it has text, every group
 // with a match is open and the other cards are hidden.
@@ -365,10 +367,10 @@ $('#cards').addEventListener('click', e => { const g = e.target.closest('.gbtn')
   const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id;
   if (e.target.closest('.sw-toggle') && !c.classList.contains('fixed')) toggle(id); else select({ type: 'line', id }); });
 // where the starting budget comes from: the cost of one of the ready-made plans (city.json budget.basis)
-const BASIS = (() => { const b = CITY.budget, p = b && b.basis && (CITY.presets || []).find(x => x[0] === b.basis); if (!p || !b.start) return null; const ids = p[1] === '*' ? CAND.map(l => l.id) : p[1]; return { name: p[0], cost: ids.reduce((t, id) => t + ((M.lineById[id] && M.lineById[id].cat !== 'open' && M.lineById[id].cost) || 0), 0) }; })();
+const BASIS = (() => { const b = CITY.budget, p = b && b.basis && (CITY.presets || []).find(x => x[0] === b.basis); return p && b.start ? { name: p[0] } : null; })();
 function renderBudget() {
   const spent = S.imp.cost, cap = S.budget, over = cap && spent > cap;
-  put($('#budget'), h`<div class="budget-row"><span>Spent <b class="num" style="color:var(--ink)">${fmt.cr(spent)}</b>${cap ? ' of ' + fmt.cr(cap) : ''}</span><select id="budget-sel" aria-label="Budget">${((CITY.budget && CITY.budget.options) || [[0, 'No limit']]).map(([v, t]) => v === cap ? h`<option value="${v}" selected>${t}</option>` : h`<option value="${v}">${t}</option>`)}</select></div><div class="bar${over ? ' over' : ''}"><i style="width:${cap ? Math.min(100, spent / cap * 100) : 0}%"></i></div>${over && h`<span style="color:var(--bad)">Over budget. Switch a line off.</span>`}${BASIS ? h`<p class="budget-why">One budget for metro and suburban rail. ${fmt.cr(CITY.budget.start)} is about the cost of the ${BASIS.name.toLowerCase()} (${fmt.cr(BASIS.cost)}).</p>` : ''}`);
+  put($('#budget'), h`<div class="budget-row"><span>Spent <b class="num" style="color:var(--ink)">${fmt.cr(spent)}</b>${cap ? ' of' : ''}</span><select id="budget-sel" aria-label="Budget">${budgetOptions().map(([v, t]) => v === cap ? h`<option value="${v}" selected>${t}</option>` : h`<option value="${v}">${t}</option>`)}</select></div><div class="bar${over ? ' over' : ''}"><i style="width:${cap ? Math.min(100, spent / cap * 100) : 0}%"></i></div>${over && h`<span style="color:var(--bad)">Over budget. Switch a line off.</span>`}${BASIS ? h`<p class="budget-why">One budget for metro and suburban rail. ${budgetLabel(budgetStart())} is about the ${M.costBasis() === 'likely' ? 'likely ' : ''}cost of the ${BASIS.name.toLowerCase()} (${fmt.cr(basisCost())}${M.costBasis() === 'likely' ? `; official ${fmt.cr(basisCost('official'))}` : ''}).</p>` : ''}`);
   $('#budget-sel').onchange = e => { S.budget = +e.target.value; renderBudget(); renderMissions(); };
 }
 // ready-made plans: [name, [line ids]], or [name, '*'] for all lines
@@ -415,6 +417,11 @@ export function setPlan(ids, world) {
   if (world) { const next = { ...WORLD0, ...world }; next.growth = growthOf(next.year, next.path); if (Object.keys(next).some(k => next[k] !== S.world[k])) { S.world = next; S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; computeMarginals(true); } }
   setChosen([...set]);
 }
+// count the likely or the official cost of each line: the budget, the cards, the cost per new rider and the plan total follow
+export function setCostBasis(b) { const before = budgetOptions(), was = M.costBasis(); if (M.setCostBasis(b) === was) return;
+  const i = before.findIndex(o => o[0] === S.budget); S.budget = i >= 0 ? budgetOptions()[i][0] : budgetStart();   // the same choice in the new money
+  for (const [id, m] of Object.entries(S.marg)) { const L = M.lineById[id]; if (L && m) m.cpr = L.cost * M.costUnit / Math.max(1, m.dJ); }
+  recompute(); }
 export function setWorld(w) { S.world = { ...S.world, ...w }; if ('year' in w || 'path' in w) S.world.growth = growthOf(S.world.year, S.world.path);   // the year and the growth path set how much the city has grown
   S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; computeMarginals(true); recompute(); }
 // room that the panels take from the map, so that the city stays in the free part of the screen
@@ -562,7 +569,8 @@ let toastT; export function toast(msg, ms = 2600) { const t = $('#toast'); t.tex
 // 30 or more model runs after each change of the world. A background worker does them, so the map keeps moving.
 // Without a worker (old browser, small phone, blocked script) the page does them itself in small steps.
 let margRun = 0, worker = null, workerOff = false;
-function gotMarginal(id, m) { S.marg[id] = m; updateCard(id); if (S.sel?.type === 'line' && (S.sel.id === id || (isMeasure(id) && S.sel.id === ACCESS.line))) renderDetail(); if (isMeasure(id) && map) drawAccess(); }
+function gotMarginal(id, m) { const L = M.lineById[id]; if (L) m.cpr = L.cost * M.costUnit / Math.max(1, m.dJ); S.marg[id] = m;   // the worker counts the likely cost: follow the basis of the page
+  updateCard(id); if (S.sel?.type === 'line' && (S.sel.id === id || (isMeasure(id) && S.sel.id === ACCESS.line))) renderDetail(); if (isMeasure(id) && map) drawAccess(); }
 function marginalsDone() { renderCards(); if (map) drawLines(); renderMissions(); }
 function startWorker() {
   if (worker || workerOff) return;

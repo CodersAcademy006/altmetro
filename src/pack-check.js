@@ -31,6 +31,14 @@ export function inspect(pack) {
   if (!fm || !Array.isArray(fm.slabs) || !fm.slabs.length || !fm.slabs.every(s => Array.isArray(s) && (s[0] === null || isNum(s[0])) && isNum(s[1]) && s[1] >= 0)) err('city.json: fares.metro.slabs must be a list of [up to km, fare]; the last km may be null');
   const fs = city.fares && city.fares.sub; if (fs && (!isNum(fs.stepKm) || fs.stepKm <= 0 || !Array.isArray(fs.steps) || !fs.steps.every(isNum))) err('city.json: fares.sub needs stepKm and a list of fares in steps');
   const u = city.units || {}; if (u.numbers && !['indian', 'intl'].includes(u.numbers)) err('city.json: units.numbers must be "indian" or "intl"'); if (u.costUnitValue != null && !(isNum(u.costUnitValue) && u.costUnitValue > 0)) err('city.json: units.costUnitValue must be a positive number');
+  // ---- likely cost (costRisk) and the money of the running network (money): both are optional
+  if (city.costRisk != null) { const R = city.costRisk, st = R && R.stages;
+    if (!st || typeof st !== 'object' || !Object.keys(st).length) { err('city.json: costRisk.stages must be a list of stages, each with "up": [likely rise, high rise]'); city.costRisk = null; }
+    else { for (const [k, v] of Object.entries(st)) { if (!ID.test(k) || !v || !Array.isArray(v.up) || v.up.length !== 2 || !v.up.every(x => isNum(x) && x >= 0 && x <= 5) || v.up[1] < v.up[0]) { err(`city.json: costRisk.stages.${k} needs "up": [likely rise, high rise], each 0 to 5, the second not smaller`); delete st[k]; continue; } v.name = text(v.name || k, 120); v.why = text(v.why || '', 400); }
+      if (R.default != null && !['likely', 'official'].includes(R.default)) { warn('city.json: costRisk.default must be "likely" or "official"; "likely" is used'); R.default = 'likely'; } R.note = text(R.note || '', 600); } }
+  if (city.money != null) { const m = city.money; if (!m || typeof m !== 'object') { err('city.json: money must be an object'); city.money = null; }
+    else { for (const k of ['fare', 'nonFare', 'running', 'interest', 'fx', 'depreciation', 'loss', 'runPerKm', 'borrow', 'rate', 'years']) if (m[k] != null && !isNum(m[k])) { err(`city.json: money.${k} must be a number`); m[k] = null; }
+      for (const k of ['year', 'fareRise', 'runPerKmNote', 'loanNote', 'source']) if (m[k] != null) m[k] = text(m[k], 600); } }
   if (city.brand) { const b = city.brand; for (const k of Object.keys(b)) if (typeof b[k] === 'string') b[k] = text(b[k], 300); if (Array.isArray(b.logo)) b.logo = b.logo.slice(0, 4).map(c => safeColor(c)); }
   // ---- lines
   const lines = Array.isArray(D.lines) ? D.lines : []; if (!lines.length) err('data.json: no lines'); if (lines.length > LIMIT.lines) err(`data.json: more than ${LIMIT.lines} lines`);
@@ -47,8 +55,12 @@ export function inspect(pack) {
     for (const k of ['kmh', 'headway', 'trainCap', 'cost', 'official']) if (L[k] != null && !(isNum(L[k]) && L[k] >= 0)) err(`${tag}: "${k}" must be a number`);
     for (const k of ['kmh', 'headway']) if (L[k] != null && !(L[k] > 0)) err(`${tag}: "${k}" must be more than 0`);
     if (L.cat !== 'open' && !isNum(L.cost)) warn(`${tag}: no cost; it counts as 0`);
+    if (L.cat !== 'open' && city.costRisk && city.costRisk.stages && !(L.costStage && city.costRisk.stages[L.costStage])) warn(`${tag}: costStage "${L.costStage}" is not in city.json costRisk.stages; its likely cost is its official cost`);
     if (L.origin != null && !['open', 'official', 'gov', 'citizen'].includes(L.origin)) { warn(`${tag}: unknown "origin"; "gov" is used`); L.origin = 'gov'; }
-    for (const k of ['status', 'target', 'opened', 'route', 'build', 'note', 'costNote', 'stationsNote', 'forText', 'againstText', 'proposedBy', 'officialNote']) if (L[k] != null) L[k] = text(L[k]);
+    for (const k of ['status', 'target', 'opened', 'route', 'build', 'note', 'costNote', 'stationsNote', 'forText', 'againstText', 'proposedBy', 'officialNote', 'contractsNote']) if (L[k] != null) L[k] = text(L[k]);
+    if (L.contracts != null) { const ok = (Array.isArray(L.contracts) ? L.contracts : []).filter(c => c && typeof c === 'object' && c.w && (c.cr == null || (isNum(c.cr) && c.cr >= 0)));
+      if (ok.length !== (Array.isArray(L.contracts) ? L.contracts.length : -1)) warn(`${tag}: a contract is not valid (it needs "w", and "cr" must be a number or null); it was dropped`);
+      L.contracts = ok.slice(0, 20).map(c => ({ w: text(c.w, 200), by: text(c.by || '', 120), cr: c.cr ?? null, when: text(c.when || '', 40), src: safeUrl(c.src) || null, gst: c.gst === 'excl' || c.gst === 'incl' ? c.gst : null, ended: !!c.ended })); }
     if (L.sources != null) { const ok = (Array.isArray(L.sources) ? L.sources : []).map(safeUrl).filter(Boolean); if (ok.length !== (L.sources.length || 0)) warn(`${tag}: a source link is not http or https and was dropped`); L.sources = ok.slice(0, 12); }
     const st = Array.isArray(L.stations) ? L.stations : [], path = Array.isArray(L.path) ? L.path : [];
     if (st.length < 2) err(`${tag}: needs 2 stations or more`); if (path.length < 2) err(`${tag}: needs a path of 2 points or more`);

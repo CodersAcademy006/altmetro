@@ -51,6 +51,8 @@ Only `format`, `map.center` and the keys of `par` that differ from the defaults 
 | `groups` | Groups of line cards: [[key, title], …]. A line's `cat` names its group |
 | `presets` | Ready-made plans: [[name, [line ids]], …]. `"*"` means all lines |
 | `budget` | `options` [[amount, label], …] and `start`. 0 = no limit. Optional `basis`: the name of a preset; the site says the start budget is about the cost of that plan |
+| `costRisk` | Optional. `stages`: {key: {`name`, `up`: [likely rise, high rise], `why`}}, for example `up: [0.4, 0.75]` = likely +40%, high +75%. `default`: `likely` or `official` (the basis the site counts at the start). `note`. Without it, the site counts the official cost and shows no switch. Missions and sent plans always count the official cost |
+| `money` | Optional. The real accounts of the running network for one year (in the cost unit): `year`, `fare`, `nonFare`, `running`, `interest`, `fx`, `loss`; and for new lines `runPerKm` (running cost a year for each km), `borrow` (share of cost borrowed), `rate`, `years`; texts `fareRise`, `runPerKmNote`, `loanNote`, `source`. Shown in City › Money › Running costs and loans |
 | `rating`, `grade` | Money limits for "Strong / Weak" lines and for the plan grade: `strongCost`, `weakCost`, `valueCost` (cost for each new rider) |
 | `world` | `parking`: `max` and `step` of the parking charge slider, in the city's money |
 | `missions` | See below |
@@ -123,6 +125,7 @@ A line:
 | `headway`, `kmh`, `trainCap` | Minutes between trains (all-day average), speed with stops, people in a train. The defaults come from `par` |
 | `counted` | `true` if `ridership` has real counts for its stations |
 | `cost`, `costEst` | Cost in the pack's cost unit; `true` if it is an estimate |
+| `costStage` | Optional. A key of city.json `costRisk.stages` (Bengaluru: `building`, `sanctioned`, `dpr`, `study`). It sets the likely cost |
 | `requires`, `through`, `loop` | A line that must be built first; a line whose trains run through; `true` for a ring |
 | `origin` | Who stands behind it: `official`, `gov`, `citizen` (used by "What people chose") |
 | texts | `status`, `target`, `opened`, `route`, `note`, `forText`, `againstText`, `proposedBy`, `official` (forecast), `officialNote`, `sources` (links) |

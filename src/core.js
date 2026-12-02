@@ -22,7 +22,7 @@ const B = CITY.brand || {};
 export const NAMES = { rail: B.railName || 'metro', sub: B.subName || 'regional rail', subTrain: B.subTrain || 'regional train' };
 NAMES.Rail = cap(NAMES.rail); NAMES.Sub = cap(NAMES.sub); NAMES.SubTrain = cap(NAMES.subTrain);
 export const TEXT = CITY.text || {}, HAS_SUB = M.lines.some(l => l.mode === 'sub');
-export const S = { chosen: new Set(), sel: null, layers: { riders: true, traffic: true, trains: true, people: false, jobs: false, crowd: false, works: false, gaps: false, walk: false }, budget: (CITY.budget && CITY.budget.start) || 0, playing: false, marg: {}, ref: null, sc: null, imp: null, world: { ...WORLD0 }, today: null };
+export const S = { chosen: new Set(), sel: null, layers: { riders: true, traffic: true, trains: true, people: false, jobs: false, crowd: false, works: false, gaps: false, walk: false }, budget: 0, playing: false, marg: {}, ref: null, sc: null, imp: null, world: { ...WORLD0 }, today: null };
 S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; S.today = S.ref;
 // The city by year. D.pop.proj holds three growth paths (low, central, high): [year, growth against the base year] (scripts/build_pop.py).
 const PROJ = D.pop.proj && D.pop.proj.central ? D.pop.proj : { central: [[WORLD0.year, 0]] };
@@ -32,3 +32,16 @@ export function growthOf(year, path = 'central') { const T = PROJ[path] || PROJ.
 export const peopleIn = g => M.landUse(g).popTot;
 const SHORT = CITY.shortNames || {};
 export const short = n => (Object.prototype.hasOwnProperty.call(SHORT, n) ? SHORT[n] : n);   // a short name of a station, for the map and the charts
+
+// ---- cost basis: count the likely cost of each line (city.json costRisk) or its official cost. The budget follows the basis:
+// it is the city's budget times (cost of the plan the budget is based on, likely / official), rounded to the step.
+const BUD = CITY.budget || {}, basisIds = (() => { const p = (CITY.presets || []).find(x => x[0] === BUD.basis); if (!p) return null; return (p[1] === '*' ? CAND.map(l => l.id) : p[1]).filter(id => M.lineById[id] && M.lineById[id].cat !== 'open'); })();
+export const basisCost = (kind = M.costBasis()) => basisIds ? basisIds.reduce((t, id) => { const L = M.lineById[id]; return t + ((kind === 'official' ? L.costOfficial : kind === 'likely' ? L.costLikely : L.cost) || 0); }, 0) : 0;
+const budgetFactor = () => M.costBasis() === 'likely' && basisIds && basisCost('official') > 0 ? basisCost('likely') / basisCost('official') : 1, STEP = BUD.step || 5000;
+const roundStep = v => Math.round(v / STEP) * STEP;
+const U = CITY.units || {};
+export const budgetLabel = v => U.numbers === 'indian' && U.costUnit === 'cr' && v >= 1e5 ? `${fmt.cur}${+(v / 1e5).toFixed(2)} lakh cr` : fmt.cr(v);   // like the pack's own labels: ₹1.3 lakh cr
+export function budgetOptions() { const k = budgetFactor(); return (BUD.options || [[0, 'No limit']]).map(([v, t]) => (k === 1 || !v ? [v, t] : [roundStep(v * k), budgetLabel(roundStep(v * k))])); }
+export const budgetStart = () => { const k = budgetFactor(); return BUD.start ? (k === 1 ? BUD.start : roundStep(BUD.start * k)) : 0; };
+S.budget = budgetStart();
+

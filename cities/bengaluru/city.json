@@ -151,9 +151,9 @@
      90
     ]
    ],
-   "index": 1.05,
-   "label": "₹11 to ₹95",
-   "note": "BMRCL slabs of Feb 2025, plus the 5% rise of 9 Feb 2026 (the first automatic yearly rise)."
+   "index": 1,
+   "label": "₹10 to ₹90",
+   "note": "BMRCL slabs of 9 Feb 2025. The automatic yearly rise is on hold: BMRCL made no fare rise in 2025-26 (BMRCL Annual Report 2025-26)."
   },
   "sub": {
    "stepKm": 3,
@@ -342,6 +342,62 @@
   "start": 100000,
   "basis": "Official plan"
  },
+ "costRisk": {
+  "default": "likely",
+  "note": "Likely cost = official cost plus the rise that projects at the same stage saw in Bengaluru and in rail projects elsewhere. About half of such projects end above the likely cost; about 1 in 5 ends above the high cost. Costs are in money of the year it is paid, as in Bengaluru's own records.",
+  "stages": {
+   "building": {
+    "name": "Under construction",
+    "up": [
+     0.15,
+     0.35
+    ],
+    "why": "Phase 2 cost ₹30,695 crore once building was under way (2017) and ₹40,425 crore now: +32%. Phase 2A and 2B: +2% so far, about half built."
+   },
+   "sanctioned": {
+    "name": "Approved by the Union government",
+    "up": [
+     0.4,
+     0.75
+    ],
+    "why": "Phase 2 rose 53% after approval (₹26,405 to ₹40,425 crore). Phase 1 rose 73% after its 2010 approval (₹8,158 to ₹14,133 crore). Rail projects worldwide: +45% on average."
+   },
+   "dpr": {
+    "name": "Project report done, not yet approved",
+    "up": [
+     0.5,
+     1.0
+    ],
+    "why": "Costs grow most before approval. The Pink Line now costs about twice its first estimate. UK guidance for rail at this stage: plan for up to +77%."
+   },
+   "study": {
+    "name": "Study or idea. The cost is our estimate",
+    "up": [
+     0.6,
+     1.2
+    ],
+    "why": "Phase 1 cost more than twice its first project reports (₹6,258 to ₹14,133 crore). UK guidance for rail at this stage: plan for up to +121%."
+   }
+  }
+ },
+ "money": {
+  "year": "2025-26",
+  "fare": 1125.58,
+  "nonFare": 88.51,
+  "running": 823.69,
+  "interest": 116.63,
+  "fx": 1443.94,
+  "depreciation": 725.36,
+  "loss": -1717.46,
+  "fareRise": "No fare rise in 2025-26: the automatic yearly rise is on hold.",
+  "runPerKm": 9.2,
+  "runPerKmNote": "That is ₹823.69 crore over about 89 km, the average length open in 2025-26. Suburban lines are counted at the same rate, which is probably too high: they run fewer trains.",
+  "borrow": 0.4,
+  "rate": 0.025,
+  "years": 20,
+  "loanNote": "About 40% of a phase is borrowed from banks abroad (Phase 1: 41%, Phase 2A and 2B: 47%). Repaid over about 20 years after a grace period, at about 2.5% (JICA 1.15% to 1.4%; other banks a market rate plus 0.6% to 1.5%). Exchange-rate changes come on top: ₹1,444 crore in 2025-26.",
+  "source": "BMRCL Annual Report 2025-26"
+ },
  "rating": {
   "strongRpk": 0.4,
   "strongCost": 1000000,
@@ -373,7 +429,7 @@
   },
   {
    "t": "Beat the official plan",
-   "d": "Add 6.2 lakh journeys a day for less than ₹90,000 crore. The official plan adds about 6 lakh for ₹94,000 crore.",
+   "d": "Add 6.2 lakh journeys a day for less than ₹90,000 crore of official cost. The official plan adds about 6 lakh for ₹94,000 crore.",
    "need": {
     "added": {
      "min": 620000
@@ -389,7 +445,7 @@
   },
   {
    "t": "Value hunter",
-   "d": "Pick 6 or more lines. Keep the cost under ₹12 lakh per new daily journey.",
+   "d": "Pick 6 or more lines. Keep the official cost under ₹12 lakh per new daily journey.",
    "need": {
     "count": {
      "min": 6
@@ -673,9 +729,24 @@
   ],
   "sources": [
    [
-    "Rail boardings a year, 2025-26 (BMRCL 20th annual report)",
-    "Asianet Newsable, 24 Nov 2026",
-    "https://newsable.asianetnews.com/gallery/karnataka-news/bengaluru-namma-metro-ridership-rises-12-bmrcl-loss-widens-1717-crore-tvzw5g1"
+    "Rail boardings a year, fare income, running cost, and no fare rise in 2025-26 (BMRCL 20th Annual Report 2025-26)",
+    "BMRCL",
+    "https://english.bmrc.co.in/annual-reports/"
+   ],
+   [
+    "Project costs, who paid (shares and loans), loan terms and interest rates (BMRCL annual reports 2018-19 to 2025-26)",
+    "BMRCL",
+    "https://english.bmrc.co.in/annual-reports/"
+   ],
+   [
+    "Likely cost: how much rail project costs rise (reference class)",
+    "UK Department for Transport, optimism bias update (2021)",
+    "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/983759/updating-the-evidence-behind-the-optimism-bias-uplifts-for-transport-appraisals.pdf"
+   ],
+   [
+    "Suburban rail: project cost and contracts awarded (K-RIDE annual report 2024-25; K-RIDE newsletter Samparka, July 2026)",
+    "K-RIDE",
+    "https://kride.in/annual-report/"
    ],
    [
     "Station and station-pair ridership, riders by hour (clock)",

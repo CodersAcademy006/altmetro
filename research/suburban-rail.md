@@ -49,7 +49,7 @@ Main primary sources: the RITES DPR ("Feasibility Study for Bengaluru Suburban R
 | Physical progress | none on main works (some works at Yeshwanthpur, Lottegollahalli, Hebbal) | about 30% (Jan 2026) | none | about 10% (Jan 2026) | [dh-int] [dh-cost] |
 | Land | joint survey under way (Sep 2026), acquisition about 1 year | complete | joint survey under way (Sep 2026) | 43 of 57 acres (Jul 2026), "final stages" | [ua] [dh-int] [samparka] [nk-c4] |
 | Target opening | Mar 2030 | Dec 2028 (Chikkabanavara - Yeshwanthpur first) | Mar 2030 | Mar or Jun 2029 | [dh-int] [ua] |
-| Cost per corridor | not found (airport link Rs 4,100 cr) | not found | not found | not found | [dh-air] |
+| Cost per corridor | not published (airport link Rs 4,100 cr) | not published | not published | not published | [dh-air] [kride-ar25] |
 
 Whole project progress: 19.95% physical, 20.66% financial (Jul 2026). [samparka]
 
@@ -453,3 +453,19 @@ Not found:
 [oi-tum]: https://www.oneindia.com/bengaluru/bengaluru-tumakuru-metro-project-advances-56-6-km-green-line-to-serve-nelamangala-dobbspet-7920071.html
 
 Source dates: dpr Jul 2019; eia24 Mar 2024; samparka Jul 2026 (published Aug 2026); kride-rs May 2026; dh-int 25 Jan 2026; dh-air 23 Jan 2026; dh-cost 3 Jan 2026; oi-c2 2 Nov 2026; nk-c4 1 Nov 2026; mrn-icf 2 Sep 2026; ua 7 Sep 2026; tmrg page updated 30 Jun 2025; oi-feb26 7 Feb 2026; nk-19 28 Feb 2026; bs-rvnl 19 Feb 2025; dh-lt 3 Aug 2025; ie-c3 27 Nov 2024; dh-2020 7 Oct 2020; swa-15767 29 Jun 2020; cm-fare 14 Mar 2025; dh-mfare 4 Feb 2026; ir-fare 30 Jun 2025; bs-min10 17 Nov 2015; wire-fare 27 Feb 2024; asianet-memu 2 Sep 2025; dh-ph2 8 Jan 2025; dh-287 27 Nov 2023; swa-23k 1 Jul 2024; dh-271 7 Jun 2025; oi-oct25 31 Oct 2025; iih 1 Feb 2020; dh-memu3 26 Sep 2024; dh-memu12 31 Jan 2025; tt-mmts 7 Apr 2024; dte-chn 21 May 2025; dh-tejasvi 17 Nov 2025; oi-tum 18 Nov 2025. Wikipedia pages read 1 Dec 2026.
+
+## Official K-RIDE papers on cost (checked 2026-12-02)
+
+Read: K-RIDE 24th Annual Report 2024-25 [kride-ar25], Bi-RIDE 4th Annual Report 2024-25 [biride-ar25], the DPR cost chapter (Tables 0.16, 0.17, 11.2, 11.3) [dpr], and the K-RIDE newsletter Samparka, July 2026 [samparka].
+
+- **No cost for each corridor is published.** The annual report, the newsletter and the DPR give only the whole project. The DPR gives unit rates (for example Rs 39.60 crore per route km of viaduct and Rs 10 crore per route km at ground level for alignment and formation; per station, track, power and signal rates) but no corridor table.
+- **K-RIDE annual report 2024-25:** "Original Cost: 15,767 Cr + additional cost for Rolling stock (on PPP)"; "The total cost of the BSRP project is Rs.15767 Crore". The leasing tender for trains failed; on 04.12.2024 GoK gave in-principle approval to buy them on equity: Rs 4,270 crore, GoK share Rs 2,135 crore. Sanctioned by GoI through the Ministry of Railways on 21.10.2020. Physical progress 16.5% (30.04.2025), financial 10.85%, spent Rs 1,711.31 crore. Loans: KfW EUR 500 million (15.12.2023), EIB EUR 300 million (14.06.2024).
+- **K-RIDE newsletter, July 2026:** "Approved by the Ministry of Railways on 21st October, 2020 at an estimated cost of Rs. 23,342 crore". This does not match the annual report (Rs 15,767 crore plus trains, about Rs 20,037 crore with the Rs 4,270 crore trains). Neither paper says what its figure covers. The app still splits Rs 23,342 crore across the four lines; the line note says the two totals do not match.
+- **DPR (June 2019 prices):** Rs 13,572 crore without trains (land and R&R Rs 1,470 crore, infrastructure Rs 10,759 crore, GST Rs 1,343 crore); trains Rs 2,418 crore; completion cost Rs 15,415 crore plus Rs 2,785 crore for trains, at 5% a year escalation.
+- **Bi-RIDE** (Bengaluru Integrated Rail Infrastructure Development Enterprise Ltd) is the SPV formed by K-RIDE for the project. Its accounts are small (share capital Rs 1,000 lakh) and give no project cost.
+- **Contracts awarded per the annual report** (Rs crore): general consultant EGIS-AECOM-LBCPL JV 196.98 (03.03.2022); C2 civil L&T 859.97 (26.08.2022, later ended); C4 civil 1,040.51 (LoA 30.12.2023, L&T, later ended); C2A stations NCC 501.25 (31.12.2024); C4A stations RVNL-Rithwik JV 554.51 (18.02.2025); C2B stations ITD Cem 525.7 (26.03.2025); C4B stations NCC 580.75 (24.04.2025). Total awarded per the report: Rs 4,617.85 crore. Later awards (Oct 2026) are in section 1b. The C1A tender (2024) was dropped: no bidder qualified.
+- The app now shows these contracts in the Mallige and Kanaka line panels (folded), as a check on the cost. Line costs did not change.
+
+[kride-ar25]: https://kride.in/wp-content/uploads/2026/04/24th-ANNUAL-REPORT-KRIDE-ENGLISH.pdf
+[biride-ar25]: https://kride.in/wp-content/uploads/2026/04/4th-ANNUAL-REPORT-Bi-RIDEENGLISH.pdf
+

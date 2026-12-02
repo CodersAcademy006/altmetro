@@ -223,7 +223,7 @@ RTI station-entry series (different measure: entries only, no interchange; secti
 | 2022-23 | 17,73,90,000 | (≈4.86 lakh, my calc) | Rs 422.61 cr | Rs 784.55 cr | −641.86 cr | Wikipedia Revenues table |
 | 2023-24 | 23,27,76,000 | 6.36 lakh | Rs 573.91 cr | Rs 990.02 cr | −349.07 cr | Wikipedia Revenues table |
 | 2024-25 | 27,66,70,000 | 7.58 lakh | Rs 753.59 cr | Rs 1,190.99 cr | −623.93 cr | Wikipedia table; DH 17 Dec 2025 citing BMRCL 2024-25 annual report: https://www.deccanherald.com/india/karnataka/bengaluru/namma-metro-revenue-crosses-rs-1-000-cr-but-losses-widen-3833477 |
-| Calendar 2023 | 310.49 million | – | – | – | – | Wikipedia infobox, citing New Indian Express 22 Apr 2024 |
+| FY 2025-26 (BMRCL Annual Report 2025-26: 310.49 million boardings, 8.51 lakh a day; the Wikipedia "calendar 2023" label is wrong) | 310.49 million | – | – | – | – | Wikipedia infobox, citing New Indian Express 22 Apr 2024 |
 | 2025-26 | not found | | | | | |
 
 ### 3c. Single-day records (BMRCL headline figure)

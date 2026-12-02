@@ -409,3 +409,13 @@ body.zen #clock{right:12px;top:12px}
 @media (max-width:860px){#clock{top:var(--pt);left:8px;right:auto;justify-content:flex-start;max-width:calc(100% - 110px)}#clock>button{min-height:34px}}
 @media (max-width:860px) and (orientation:landscape) and (max-height:499px){#clock{left:calc(min(380px,52vw) + 8px)}}
 @media (pointer:coarse){.line-find input{font-size:16px}}   /* 16px or more: iPhone Safari does not zoom in when the box gets focus */
+/* folded detail inside a panel section (likely cost, running costs and loans): closed at the start */
+.fold{margin-top:10px;border-top:1px solid var(--line);padding-top:2px}
+.fold summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:32px;font-size:12px;font-weight:600;color:var(--dim)}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.fold[open] summary::before{transform:rotate(45deg)}
+.fold .kv{margin-top:6px}
+@media (pointer:coarse){.fold summary{min-height:40px}}
+@media (prefers-reduced-motion:reduce){.fold summary::before{transition:none}}
+@media (pointer:coarse){.seg button{min-height:40px}}

@@ -54,4 +54,16 @@ const ask = { get_line: { line: 'purple' }, get_station: { name: 'Majestic' }, m
 for (const t of list) { const r = await rpc('tools/call', { name: t, arguments: ask[t] || {} }); ok(r.result && !r.result.isError, `mcp: ${t} answers${r.result?.isError ? ': ' + r.result.content[0].text : ''}`); }
 const how = (await rpc('tools/call', { name: 'get_how_to', arguments: {} })).result.structuredContent; ok(how.features.length === FEATURES.length && !how.features.some(f => f.ui), 'mcp: get_how_to lists every feature');
 const tr = (await rpc('tools/call', { name: 'get_trains', arguments: { line: 'purple' } })).result.structuredContent; ok(tr.trains?.maker && tr.throughTheDay?.hourly?.length === 19, 'mcp: get_trains gives the maker and the hours of a line');
+// a station ranking in one call, and a page for anyone who opens the MCP address without an MCP client
+const call = async (args) => (await rpc('tools/call', { name: 'get_station_access', arguments: args })).result;
+const best = (await call({ sort: 'best_walking', open: true, limit: 5 })).structuredContent, worst = (await call({ sort: 'worst_walking', open: true, limit: 3 })).structuredContent;
+const sorted = a => a.every((s, i) => i === 0 || a[i - 1].walking.score >= s.walking.score);
+ok(best.stations.length === 5 && best.stations.every(s => s.open && s.rank) && sorted(best.stations) && best.matched === mod.default[Object.keys(mod.default)[0]].stationAccess.filter(s => s.open && s.walking).length, 'mcp: get_station_access ranks open stations by walking score');
+ok(worst.stations[0].walking.score === Math.min(...mod.default[Object.keys(mod.default)[0]].stationAccess.filter(s => s.open && s.walking).map(s => s.walking.score)) && worst.stations.every((s, i) => i === 0 || worst.stations[i - 1].walking.score <= s.walking.score), 'mcp: worst_walking puts the lowest score first');
+const onLine = (await call({ sort: 'best_walking', line: 'purple' })).structuredContent; ok(onLine.stations.length === 10 && onLine.stations.every(s => s.lines.includes('Purple Line')), 'mcp: a ranking can be kept to one line');
+ok((await call({})).isError && (await call({ sort: 'nope' })).isError, 'mcp: get_station_access without a name or a ranking, or with an unknown sort, is an error');
+const page = await handle(new Request('https://x.example/mcp', { method: 'GET', headers: { Accept: 'text/html' } })), body = await page.text();
+ok(page.status === 200 && /text\/markdown/.test(page.headers.get('content-type')) && body.includes('/okf/stations/access.md') && body.includes('/llms.txt') && body.includes('get_station_access'), 'mcp: a plain GET gets a page with the plain-page routes and the tools');
+ok((await handle(new Request('https://x.example/mcp', { method: 'GET', headers: { Accept: 'text/event-stream' } }))).status === 405, 'mcp: a GET for an event stream still gets 405');
+ok(fs.readFileSync(path.join(DIST, 'okf', 'stations', 'access.md'), 'utf8').includes('# Most walkable open stations'), 'okf: the station page starts with the most walkable open stations');
 console.log(`${pass} passed, ${fail} failed (agents)`); process.exit(fail ? 1 : 0);

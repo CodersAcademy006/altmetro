@@ -44,7 +44,8 @@ export function syncHash() { try { history.replaceState(null, '', location.pathn
 function payload(extra) {
   const im = S.imp, g = grade();
   return { v: 1, build: D.built, city: CITY_ID, client: clientId(), lines: [...S.chosen].sort(), world: worldDiff(),
-    stats: { journeys: S.sc.journeys, added: im.dJ, cost: im.cost, costPerRider: im.costPerRider || 0, km: im.newKm, share: S.sc.share.metro, suburban: S.sc.subUsers || 0, missions: MISSIONS.filter(m => m.ok()).length, ...(g ? { grade: g.g } : {}) }, ...extra };
+    stats: { journeys: S.sc.journeys, added: im.dJ, cost: im.costOfficial, costPerRider: im.costPerRiderOfficial || 0,   // official cost, so that plans compare across time and cost basis
+      km: im.newKm, share: S.sc.share.metro, suburban: S.sc.subUsers || 0, missions: MISSIONS.filter(m => m.ok()).length, ...(g ? { grade: g.g } : {}) }, ...extra };
 }
 
 // ---- dialog

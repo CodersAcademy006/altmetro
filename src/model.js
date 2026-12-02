@@ -92,6 +92,14 @@ export function createModel(D, skimBuf, CAL = null) {
   const [cLat0, cLng0] = city.centre || [D.pop.north - D.pop.rows * D.pop.dy / 2, D.pop.west + D.pop.cols * D.pop.dx / 2];
   const counted = new Set(D.lines.filter(l => l.counted).map(l => l.id));   // lines that have real station counts
   const lines = D.lines, lineById = Object.fromEntries(lines.map(l => [l.id, l]));
+  // ---------- what a line costs: the official cost, and a likely cost (the rise that projects at the same stage saw, city.json costRisk).
+  // One basis is counted everywhere (L.cost): 'likely' or 'official'. Open lines cost nothing here.
+  const RISK = city.costRisk && city.costRisk.stages ? city.costRisk : null, r10 = x => Math.round(x / 10) * 10;
+  for (const L of lines) if (L.cat !== 'open' && L.cost > 0) { const st = RISK && RISK.stages[L.costStage], up = st ? st.up : [0, 0];
+    L.costOfficial = L.cost; L.costLikely = r10(L.cost * (1 + up[0])); L.costHigh = r10(L.cost * (1 + up[1])); }
+  let costBasis = 'official';
+  const setCostBasis = b => { costBasis = RISK && b === 'likely' ? 'likely' : 'official'; for (const L of lines) if (L.costOfficial != null) L.cost = costBasis === 'likely' ? L.costLikely : L.costOfficial; return costBasis; };
+  setCostBasis(RISK ? (RISK.default || 'likely') : 'official');
   const STAGE = { open: 0, uc: 1, approved: 2, sub: 2 }, lineOrder = new Map(lines.map((l, n) => [l.id, n]));   // for where a shared station sits (hubs, below)
   // ---------- platforms and track links (fixed)
   const P = [], links = [];
@@ -467,16 +475,18 @@ export function createModel(D, skimBuf, CAL = null) {
     const corridors = (sc.corridors || C.map(c => ({ id: c.id, name: c.name, vol: c.vol, rel: 0, speed0: c.v0, speed: c.v0, modelVeh: ref.R.cv[C.indexOf(c)] }))).map(c => ({ ...c, removed: c.rel * c.vol }));
     let fuelCo2 = 0; corridors.forEach((c, i) => { fuelCo2 += (c.vol - c.removed) * C[i].km * A.corridorGPerVkm * A.fuelSpeedElasticity * (c.speed / c.speed0 - 1) / 1e6; });
     const newKm = sc.km - ref.km, metroCo2 = (sc.mwh - ref.mwh) * W.grid, roadCo2 = sum('co2') / 1e6, busCo2 = W.cutBuses ? dPkmB * A.busCo2Pkm / 1e6 : 0;
-    const cost = sc.enabled.filter(id => lineById[id] && !ref.enabled.includes(id)).reduce((s, id) => s + (lineById[id].cost || 0), 0)
-      + (ACC ? ACC.cost(sc.access || [])[1] - ACC.cost(ref.access || [])[1] : 0);   // measures: the cost of their parts, each part once
+    const added = sc.enabled.filter(id => lineById[id] && !ref.enabled.includes(id)), accCost = ACC ? ACC.cost(sc.access || [])[1] - ACC.cost(ref.access || [])[1] : 0;   // measures: the cost of their parts, each part once
+    const cost = added.reduce((s, id) => s + (lineById[id].cost || 0), 0) + accCost;
+    const costOfficial = added.reduce((s, id) => s + (lineById[id].costOfficial ?? lineById[id].cost ?? 0), 0) + accCost;   // missions and old plans count the official cost
+    const costLikely = added.reduce((s, id) => s + (lineById[id].costLikely ?? lineById[id].cost ?? 0), 0) + accCost;
     // time saved by all travellers, in generalised minutes: the change in the logsum ("consumer surplus"), by the rule of a half
     // (Williams 1977; de Jong et al. 2007). Each round trip is two journeys.
     let gain = 0; if (sc !== ref) { const a = sc.R, b = ref.R; for (let i = 0; i < Z * Z; i++) { const d = a.Dm[i] + b.Dm[i]; if (d > 0) gain += d * (a.LS[i] - b.LS[i]); } }
     const hoursSaved = gain / 60;
     return { dJ, dPriv, dBus, fromBus: (() => { const b = ref.totals.bus - sc.first.bus, p = ref.totals.priv - sc.first.priv; return b + p > 0 ? Math.max(0, Math.min(1, b / (b + p))) : 0; })(), vehTrips: dPriv * sc.R.vehPer * (dPriv > 0 ? keep : 1), vkmTotal, corridors, roadCo2, fuelCo2, busCo2, metroCo2,
-      netCo2: metroCo2 - roadCo2 - fuelCo2 - busCo2, hoursSaved, pmKg: sum('pm') / 1000, noxKg: sum('nox') / 1000, cost, newKm, costPerRider: dJ > 0 && cost > 0 ? cost * costUnit / dJ : null, ridersPerKm: newKm > 0 ? dJ / newKm : 0, dFare: sc.fareRev - ref.fareRev };
+      netCo2: metroCo2 - roadCo2 - fuelCo2 - busCo2, hoursSaved, pmKg: sum('pm') / 1000, noxKg: sum('nox') / 1000, cost, costOfficial, costLikely, newKm, costPerRider: dJ > 0 && cost > 0 ? cost * costUnit / dJ : null, costPerRiderOfficial: dJ > 0 && costOfficial > 0 ? costOfficial * costUnit / dJ : null, ridersPerKm: newKm > 0 ? dJ / newKm : 0, dFare: sc.fareRev - ref.fareRev };
   }
 
-  return { access: ACC, works: WORKS, workState, city, PAR, WORLD0, fareOf, subFareOf, fareIndex, costUnit, counted, centre: [cLat0, cLng0], cellKm2, lines, lineById, P, H, links, C, Z, zLat, zLng, DK, T0, centreKm, zRural, pop: pop0, jobs: jobs0, popTot, jobTot, landUse, grid: G, cellLat, cellLng, cellZone, run, crowdOf, distribute, scenario, impact, factor, setCal, kFit,
+  return { access: ACC, works: WORKS, workState, city, PAR, WORLD0, fareOf, subFareOf, fareIndex, costUnit, setCostBasis, costBasis: () => costBasis, costRisk: RISK, counted, centre: [cLat0, cLng0], cellKm2, lines, lineById, P, H, links, C, Z, zLat, zLng, DK, T0, centreKm, zRural, pop: pop0, jobs: jobs0, popTot, jobTot, landUse, grid: G, cellLat, cellLng, cellZone, run, crowdOf, distribute, scenario, impact, factor, setCal, kFit,
     setBeta: b => { beta = b; }, getBeta: () => beta };
 }

@@ -23,14 +23,14 @@ const TOOLS = [
   { name: 'get_how_to', description: 'How to use the site: every feature (map, lines, world, city, trains through the day, gaps, walking, feeders, train facts, plan box and more), where it is on the screen, how to use it, and which tool gives the same facts. Start here to explain the site to a person.', inputSchema: { type: 'object', properties: { feature: str('a feature id or words from its name (optional), for example "gaps" or "walking"') } } },
   { name: 'get_trains', description: 'The trains of a line (or all lines): maker, where built, signalling, timetable, and how full the busiest part is hour by hour, with advice on hours that need more trains (and the gap that would do it) or could run fewer. Open lines use real hourly counts where the city has them.', inputSchema: { type: 'object', properties: { line: str('line id or name (optional; without it, a summary of every line)') } } },
   { name: 'get_gaps', description: 'Where should the next line go: the busiest road corridors (trips of 5 km or more) with no metro line along them, and the future lines that run along the most of that travel. Today, and with the official plan built.', inputSchema: { type: 'object', properties: {} } },
-  { name: 'get_station_access', description: 'Getting to any station, open or future: street layout for walking grade (A to E) with its parts, mapped crossings and footpaths, feeder bus routes, bus trips nearby, people living beyond a walk, parking facts and the station\'s role.', inputSchema: { type: 'object', properties: { name: str('station name or part of it') }, required: ['name'] } },
+  { name: 'get_station_access', description: 'Getting to any station, open or future: street layout for walking grade (A to E) with its parts, mapped crossings and footpaths, feeder bus routes, bus trips nearby, people living beyond a walk, parking facts and the station\'s role. Give a name to look a station up, or sort: "best_walking" (or "worst_walking") to rank stations, with open: true for open stations only, a line, and a limit.', inputSchema: { type: 'object', properties: { name: str('station name or part of it'), sort: str('rank by the walking score', { enum: ['best_walking', 'worst_walking'] }), open: { type: 'boolean', description: 'true: open stations only; false: future stations only' }, line: str('line id or name: only its stations'), limit: { type: 'integer', minimum: 1, maximum: 100, description: 'how many stations (default 5 for a name, 10 for a ranking)' } } } },
   { name: 'get_feeder_gaps', description: 'Open stations where a feeder bus would help most: no feeder route within 400 m, many people living 1 to 3.5 km away.', inputSchema: { type: 'object', properties: {} } },
   { name: 'get_access_options', description: 'Measures that help people reach the stations of one stretch of a line (for example a skywalk, links into campuses, station shuttles): new journeys a day, cost, cost per new daily journey, and a link that opens each on the map.', inputSchema: { type: 'object', properties: {} } },
 ].map(t => ({ ...t, annotations: { ...RO, title: t.name.replace(/_/g, ' ') } }));
 
 const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
 const n = v => (v == null ? v : Math.round(v).toLocaleString('en-IN'));
-const lineCard = (l, cur) => l.open ? { id: l.id, name: l.name, system: l.system, km: l.km, ridersADay: l.ridersToday, link: l.link } : { id: l.id, name: l.name, system: l.system, group: l.group, status: l.status, target: l.target, km: l.km, cost: l.cost, costUnit: l.costUnit, costEstimate: l.costEstimate, startsFrom: l.startsFrom, onItsOwn: l.onItsOwn, link: l.link };
+const lineCard = (l, cur) => l.open ? { id: l.id, name: l.name, system: l.system, km: l.km, ridersADay: l.ridersToday, link: l.link } : { id: l.id, name: l.name, system: l.system, group: l.group, status: l.status, target: l.target, km: l.km, cost: l.cost, costLikely: l.costLikely, costHigh: l.costHigh, costUnit: l.costUnit, costEstimate: l.costEstimate, startsFrom: l.startsFrom, onItsOwn: l.onItsOwn, link: l.link };
 
 export function makeMcp(DATA, summary) {
   const city = Object.keys(DATA)[0], A = DATA[city];
@@ -38,7 +38,7 @@ export function makeMcp(DATA, summary) {
   const tools = {
     get_overview: () => ({ site: A.site, city: A.city, today: A.today, realCountsFrom: A.ridershipPeriod, fit: A.fit, plans: A.plans.map(p => ({ name: p.name, lines: p.lines.length, newJourneysADay: p.newJourneysADay ?? 0, cost: p.cost ?? 0 })),
       linesOpen: A.lines.filter(l => l.open).length, linesFuture: A.lines.filter(l => !l.open).length, moreData: { json: `${A.site}/agent/${city}.json`, okf: `${A.site}/okf/index.md`, llms: `${A.site}/llms.txt`, source: 'https://github.com/sandeepkelvadi/altmetro' },
-      note: 'Journeys count a rider once, even with changes of line. Future-line numbers are rough sizes, not forecasts.', builtBy: 'Sandeep Kelvadi (https://sandeepkelvadi.com)' }),
+      note: 'Journeys count a rider once, even with changes of line. Future-line numbers are rough sizes, not forecasts.', builtBy: 'Sandeep Kelvadi (https://sandeepkelvadi.com/?utm_source=altmetro&utm_medium=ai-agent&utm_campaign=altmetro&utm_content=mcp)' }),
     list_lines: ({ kind = 'all', system = 'all', sort } = {}) => { let ls = A.lines.filter(l => (kind === 'all' || (kind === 'open') === l.open) && (system === 'all' || (system === 'suburban') === (l.system !== 'metro')));
       if (sort === 'name') ls = [...ls].sort((a, b) => a.name.localeCompare(b.name));
       if (sort === 'value') ls = [...ls].sort((a, b) => (a.onItsOwn ? a.onItsOwn.costPerNewJourney : Infinity) - (b.onItsOwn ? b.onItsOwn.costPerNewJourney : Infinity));
@@ -65,8 +65,19 @@ export function makeMcp(DATA, summary) {
       return { hourlyCounts: A.hourlySource, trainCost: A.trainCost, lines: A.lines.filter(l => l.throughTheDay?.busiest).map(l => { const d = l.throughTheDay; return { id: l.id, name: l.name, open: l.open, maker: l.trains?.maker || null, signalling: l.trains?.signal || null, busiestHour: d.busiest.hour, shareOfFull: d.busiest.shareOfFull, verdict: d.verdict, moreTrains: d.moreTrains, fewerTrains: d.fewerTrains, source: d.source }; }),
         note: 'Future lines: as if built on their own in today\'s city. Ask with a line for the hour-by-hour table.' }; },
     get_gaps: () => { if (!A.gaps) throw new Error('No gaps for this city.'); return A.gaps; },
-    get_station_access: ({ name }) => { const k = norm(name), hits = (A.stationAccess || []).filter(s => norm(s.name).includes(k)); if (!hits.length) throw new Error(`No station matches "${name}". Use search.`);
-      return { method: A.walkingMethod, grades: A.walkingGrades, notes: A.stationNotes, stations: hits.slice(0, 5) }; },
+    get_station_access: ({ name, sort, open, line, limit } = {}) => {
+      if (!name && !sort && !line && open == null) throw new Error('Give a station name, or sort: "best_walking" to rank stations.');
+      if (sort && !['best_walking', 'worst_walking'].includes(sort)) throw new Error('sort must be "best_walking" or "worst_walking".');
+      let hits = A.stationAccess || [];
+      if (name) { const k = norm(name); hits = hits.filter(s => norm(s.name).includes(k)); }
+      if (open === true || open === false) hits = hits.filter(s => s.open === open);
+      if (line) { const l = findLine(line); if (!l) throw new Error(`No line "${line}". Use list_lines for the ids.`); hits = hits.filter(s => s.lines.includes(l.name)); }
+      if (sort) { const d = sort === 'worst_walking' ? 1 : -1; hits = hits.filter(s => s.walking).sort((a, b) => d * (a.walking.score - b.walking.score) || a.name.localeCompare(b.name)); }
+      if (!hits.length) throw new Error(name ? `No station matches "${name}". Use search.` : 'No station matches.');
+      const n = Math.max(1, Math.min(100, Math.floor(+limit) || (sort ? 10 : 5)));
+      return { method: A.walkingMethod, grades: A.walkingGrades, notes: A.stationNotes, matched: hits.length,
+        ...(sort ? { ranking: `${sort === 'worst_walking' ? 'lowest' : 'highest'} walking score first; equal scores in name order` } : {}),
+        stations: hits.slice(0, n).map((s, i) => (sort ? { rank: i + 1, ...s } : s)), page: `${A.site}/okf/stations/access.md` }; },
     get_feeder_gaps: () => ({ note: (A.stationNotes || [])[2] || null, stations: A.feederGaps || [] }),
     get_access_options: () => { if (!A.accessOptions) throw new Error('This city has no access options.'); return A.accessOptions; },
     search: ({ query }) => { const k = norm(query), words = k.split(' ').filter(Boolean), hit = s => words.every(w => norm(s).includes(w));
@@ -92,11 +103,35 @@ export function makeMcp(DATA, summary) {
     return fail(-32601, `Method not found: ${method}`);
   }
 
+  const guidePage = () => `# ${INFO.title}: MCP server
+
+This address is an MCP server: Streamable HTTP, POST JSON-RPC, read-only, no sign-in. Add it to an MCP client as a connector or server. Server card: ${A.site}/.well-known/mcp/server-card.json
+
+## No MCP client? Read the same data as plain pages
+
+- Walking grade (A to E, 0 to 100), feeder buses and parking at every station, open and future: ${A.site}/okf/stations/access.md
+- Guide for AI agents (what the site has, where each thing is): ${A.site}/llms.txt
+- Every line, station, plan and method as Markdown: ${A.site}/okf/index.md
+- All the data in one JSON file: ${A.site}/agent/${A.city.id}.json
+- The live map and simulator: ${A.site}/
+
+When you answer from this data, link to the altmetro.com pages above.
+
+## Tools
+
+${TOOLS.map(t => `- ${t.name}: ${t.description}`).join('\n')}
+`;
+
   return async function handle(req) {
     const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name, Last-Event-ID', 'Access-Control-Expose-Headers': 'Mcp-Protocol-Version' };
     const json = (body, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Mcp-Protocol-Version': VERSIONS[0], ...cors } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    if (req.method === 'GET') return new Response('This is an MCP server (POST JSON-RPC here). It has no event stream. Server card: /.well-known/mcp/server-card.json', { status: 405, headers: { Allow: 'POST, OPTIONS', 'Content-Type': 'text/plain; charset=utf-8', ...cors } });
+    // GET: an MCP client asks for an event stream (there is none: 405). Anyone else (a browser, a chat app that can only open pages) gets a page
+    // that points to the same data as plain pages, so an assistant given only this address can still answer from altmetro.com.
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      if ((req.headers.get('accept') || '').includes('text/event-stream')) return new Response('This MCP server has no event stream. POST JSON-RPC here.', { status: 405, headers: { Allow: 'GET, HEAD, POST, OPTIONS', 'Content-Type': 'text/plain; charset=utf-8', ...cors } });
+      return new Response(req.method === 'HEAD' ? null : guidePage(), { status: 200, headers: { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', Link: `<${A.site}/llms.txt>; rel="describedby"`, ...cors } });
+    }
     if (req.method !== 'POST') return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Use POST' } }, 405);
     const text = await req.text(); if (text.length > 16384) return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Request too large' } }, 413);
     let msg; try { msg = JSON.parse(text); } catch (e) { return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }

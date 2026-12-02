@@ -2,7 +2,7 @@
 // Words and numbers that belong to one city come from its pack (core.js: CITY, TEXT, NAMES). The rest is the same for every city.
 import { h, put, $ } from './dom.js';
 import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB, PATHS, YEARS, YEAR0, YEAR1, growthOf, peopleIn, cap, ACCESS, ACC, MEASURES, isMeasure, isLine } from './core.js';
-import { tagFor, ratingOf, toggle, select, setWorld, isToday, liveRoad, gapsNow, gapsReady, flyTo, showLayer } from './app.js';
+import { tagFor, ratingOf, toggle, select, setWorld, setCostBasis, isToday, liveRoad, gapsNow, gapsReady, flyTo, showLayer } from './app.js';
 import { fill } from './city.js';
 import { stateOf, PAST } from './roadworks.js';
 import { lineNature, planNature, lakeName, touches, isClose, BASIS } from './nature.js';
@@ -81,9 +81,9 @@ export function renderCity() {
       <span>CO₂ added by ${N.rail} electricity</span><b>${im.metroCo2.toFixed(0)} t</b>
       <span>Net CO₂</span><b style="color:${im.netCo2 > 0.5 ? 'var(--bad)' : im.netCo2 < -0.5 ? 'var(--good)' : 'inherit'}">${im.netCo2 > 0.5 ? '+' : im.netCo2 < -0.5 ? '−' : ''}${Math.abs(im.netCo2).toFixed(0)} t</b></div>
       ${any ? h`<p class="note">The air near roads gets cleaner. The climate result depends on the power grid (now set to ${S.world.grid} kg CO₂ per kWh; ${TEXT.gridNote || `the grid of today is ${PAR.gridCo2}`}). ${TEXT.climateNote || 'Many new riders come from buses, which burn little fuel for each person.'} Change the grid in the World tab.</p>` : ''}</div>
-    <div class="sec"><h3>Money</h3><div class="kv"><span>Cost of your lines</span><b>${fmt.cr(im.cost)}</b><span>New track</span><b>${im.newKm.toFixed(0)} km</b><span>Cost per new daily journey</span><b>${im.costPerRider ? fmt.rider(im.costPerRider, 1) : '–'}</b>
+    <div class="sec"><h3>Money</h3><div class="kv"><span>Cost of your lines</span><b>${fmt.cr(im.cost)}${RISK ? (likely() ? ' likely' : ' official') : ''}</b>${RISK && likely() && any ? h`<span>Official cost</span><b>${fmt.cr(im.costOfficial)}</b>` : ''}<span>New track</span><b>${im.newKm.toFixed(0)} km</b><span>Cost per new daily journey</span><b>${im.costPerRider ? fmt.rider(im.costPerRider, 1) : '–'}</b>
       <span>Fare income</span><b>${fmt.cur}${(sc.fareRev / M.costUnit).toFixed(2)}${fmt.unit ? ' ' + fmt.unit : ''} a day${any ? ` (${im.dFare >= 0 ? '+' : '−'}${Math.abs(im.dFare / M.costUnit).toFixed(2)})` : ''}</b><span>Average ${N.rail} trip</span><b>${sc.avgKm.toFixed(1)} km, ${sc.avgMin.toFixed(0)} min</b>${any ? h`<span>Time saved, all travellers</span><b>${fmt.lakh(im.hoursSaved)} hours a day</b>` : ''}</div>
-      <p class="note">Fare income is before discounts. Time saved is weighted: a minute in traffic or waiting counts more than a minute riding. It includes road users who get faster roads.</p></div>
+      <p class="note">Fare income is before discounts. Time saved is weighted: a minute in traffic or waiting counts more than a minute riding. It includes road users who get faster roads.</p>${moneyFold(im, any)}</div>
     <p class="note" style="margin:14px 4px 0">${TEXT.cityFooter || (M.counted.size ? 'Open stations are fitted to real counts. ' : '') + 'New lines come from a transport model. Read them as rough sizes, not forecasts. See "Data and model".'}</p>`);
   wire($('#tab-city'));
   wireGaps();
@@ -160,8 +160,8 @@ export function renderDetail() {
   put(el, h`<div class="sec"><div class="big" style="font-size:22px;color:${L.color}">${L.name}</div><div class="sub">${L.route}</div>
       ${L.cat !== 'open' ? h`<div style="margin-top:10px"><button class="btn${on ? '' : ' primary'}" id="d-toggle">${on ? 'Remove from my plan' : 'Add to my plan'}</button></div>` : ''}</div>
     <div class="sec"><h3>Facts</h3><div class="kv"><span>Status</span><b>${L.status}</b>${L.target ? h`<span>Target</span><b>${L.target}</b>` : ''}${L.opened ? h`<span>Opened</span><b>${L.opened}</b>` : ''}<span>Length</span><b>${L.km} km, ${L.stations.length - (L.loop ? 1 : 0)} stations</b>${L.build ? h`<span>Build</span><b>${L.build}</b>` : ''}
-      ${L.cost ? h`<span>Cost</span><b>${fmt.cr(L.cost)}${L.costEst ? ' (estimate)' : ''}</b><span>Cost per km</span><b>${fmt.cr(L.cost / L.km)}</b>` : ''}${L.proposedBy ? h`<span>Asked for by</span><b>${L.proposedBy}</b>` : ''}</div>
-      ${L.costNote ? h`<p class="note">${L.costNote}</p>` : ''}${L.note ? h`<p class="note">${L.note}</p>` : ''}${L.stationsNote ? h`<p class="note">${L.stationsNote}</p>` : ''}</div>
+      ${L.cost ? costRows(L) : ''}${L.proposedBy ? h`<span>Asked for by</span><b>${L.proposedBy}</b>` : ''}</div>
+      ${L.costNote ? h`<p class="note">${L.costNote}</p>` : ''}${riskNote(L)}${contractsFold(L)}${L.note ? h`<p class="note">${L.note}</p>` : ''}${L.stationsNote ? h`<p class="note">${L.stationsNote}</p>` : ''}</div>
     <div class="sec"><h3>What the model says ${m ? tagFor(m) : ''}</h3><div class="kv">
       ${st ? h`<span>Riders a day on this line</span><b>${fmt.lakh(st.board)}</b><span>Busiest section, peak hour</span><b>${fmt.n(st.phpdt)} one way</b><span>That is</span><b style="color:${st.load > 1 ? 'var(--bad)' : 'inherit'}">${Math.round(st.load * 100)}% of train capacity</b><span>A train every (all-day average)</span><b>${st.headway.toFixed(1)} min</b><span>Speed with stops</span><b>${st.kmh} km/h</b>` : ''}
       ${m ? h`<span>New journeys if built alone</span><b>+${fmt.lakh(m.dJ)}</b><span>New journeys per km</span><b>${fmt.n(m.rpk)} (network now ${fmt.n(S.refRpk)})</b><span>Cost per new daily journey</span><b>${fmt.rider(m.cpr, 1)}</b>` : ''}
@@ -352,12 +352,38 @@ function renderWork(el, w) {
 // The missions come from the city pack. A mission names what the plan needs: "need" maps a measure to a limit
 // ({ min, max, below, above }), and "lines" lists lines that must all be in the plan. "show" names the measures of the status line.
 const relOf = id => S.imp.corridors.find(c => c.id === id)?.rel || 0, weakOf = i => ratingOf(S.marg[i]) === 'Weak';
+// ------------------------------------------------------------------ money: likely cost, running cost and loans
+const RISK = M.costRisk, MONEY = CITY.money || null, likely = () => M.costBasis() === 'likely';
+function costRows(L) { const st = RISK && RISK.stages[L.costStage], up = L.costLikely != null && L.costLikely !== L.costOfficial;
+  return h`<span>Official cost</span><b>${fmt.cr(L.costOfficial ?? L.cost)}${L.costEst ? ' (our estimate)' : ''}</b>${up ? h`<span>Likely cost</span><b>${fmt.cr(L.costLikely)}</b><span>High cost</span><b>${fmt.cr(L.costHigh)}</b>` : ''}<span>Cost per km</span><b>${fmt.cr(L.cost / L.km)}${up && likely() ? ' likely' : ''}</b>${st ? h`<span>Stage</span><b>${st.name}</b>` : ''}`; }
+function riskNote(L) { const st = RISK && RISK.stages[L.costStage]; if (!st || L.costLikely == null || L.costLikely === L.costOfficial) return '';
+  return h`<details class="fold"><summary>Why a likely cost?</summary><p class="note">Likely = official cost +${Math.round(st.up[0] * 100)}%. High = +${Math.round(st.up[1] * 100)}%. About half of such projects end above the likely cost, and about 1 in 5 above the high cost.</p><p class="note">${st.why}</p></details>`; }
+// contracts awarded so far for a line: a check on its cost (building work only)
+function contractsFold(L) { const C = L.contracts; if (!C || !C.length) return '';
+  const live = C.filter(c => !c.ended && c.cr != null), sum = live.reduce((t, c) => t + c.cr, 0), cr = v => `${fmt.cur}${fmt.n(v)} ${fmt.unit}`;
+  return h`<details class="fold"><summary>Contracts awarded: ${cr(sum)} so far</summary>
+    ${C.map(c => h`<p class="note">${c.ended ? 'Ended: ' : ''}<b>${c.w}</b>. ${c.by}${c.cr != null ? `, ${cr(c.cr)}${c.gst === 'excl' ? ' plus GST' : ''}` : ', value not published'}, ${c.when}${c.ended ? '. The contractor left; the work was given out again' : ''}.${c.src ? h` <a href="${c.src}" target="_blank" rel="noopener">${host(c.src)}</a>` : ''}</p>`)}
+    <p class="note">The total counts only contracts that are still running and have a published value. ${L.contractsNote || ''}</p></details>`; }
+// a year of money for the lines of the plan, at the city's own rates (city.json money): fares and other income against running cost and loans
+function moneyYear(im) { const m = MONEY; if (!m || !m.runPerKm) return null;
+  const real = S.today && S.today.fareRev > 0 && m.fare ? m.fare / (S.today.fareRev * 365 / M.costUnit) : 1;   // the model's fares, scaled to the real fare income of the year
+  const fares = Math.max(0, im.dFare) * 365 / M.costUnit * real, other = m.fare ? fares * (m.nonFare || 0) / m.fare : 0, run = Math.max(0, im.newKm) * m.runPerKm;
+  const r = m.rate || 0, n = m.years || 20, loan = im.cost * (m.borrow || 0) * (r > 0 ? r / (1 - Math.pow(1 + r, -n)) : 1 / n);
+  return { fares, other, run, loan, net: fares + other - run - loan }; }
+function moneyFold(im, any) { const m = MONEY; if (!m) return ''; const y = any ? moneyYear(im) : null, cr = v => fmt.cr(Math.round(v)), sgn = v => (v >= 0 ? '+' : '−') + cr(Math.abs(v));
+  return h`<details class="fold"><summary>Running costs and loans</summary>
+    ${y ? h`<div class="kv"><span>Fares from new riders</span><b>${cr(y.fares)} a year</b><span>Other income (shops, ads)</span><b>${cr(y.other)} a year</b><span>Running the new track</span><b>−${cr(y.run)} a year</b><span>Loan repayments</span><b>−${cr(y.loan)} a year</b>
+      <span>Each year</span><b style="color:${y.net >= 0 ? 'var(--good)' : 'var(--bad)'}">${sgn(y.net)}</b></div>
+      <p class="note">${y.net < 0 ? 'The state and the Union government cover the gap. ' : ''}Rough sizes, at ${m.year} rates.</p>
+      <details class="fold"><summary>How this is worked out</summary><p class="note">Fares: the model's fares, scaled to the real fare income of ${m.year}. Running: ${fmt.cur}${m.runPerKm} ${fmt.unit} a year for each km of new track. ${m.runPerKmNote}</p><p class="note">Loans: ${m.loanNote}</p></details>` : h`<p class="note">Add a line to see what it earns and costs each year.</p>`}
+    <div class="wgroup" style="margin:12px 0 0">${N.Rail} today: BMRCL accounts, ${m.year}</div><div class="kv"><span>Fares</span><b>${cr(m.fare)}</b><span>Other income</span><b>${cr(m.nonFare)}</b><span>Running cost</span><b>${cr(m.running)}</b><span>Loan interest</span><b>${cr(m.interest)}</b><span>Exchange-rate loss</span><b>${cr(m.fx)}</b><span>Loss before tax</span><b style="color:var(--bad)">${cr(Math.abs(m.loss))}</b></div>
+    <p class="note">Fares pay the running cost ${(m.fare / m.running).toFixed(2)} times, but not the loans or the wear of the network. ${m.fareRise || ''} Source: ${m.source}.</p></details>`; }
 const fullest = () => Object.values(S.sc.lineStats).sort((a, b) => b.load - a.load)[0];
 const natNow = () => planNature(NAT, S.chosen) || { trees: 0, touched: [] };
-const MEASURE = { trees: () => natNow().trees, lakes: () => natNow().touched.length, added: () => S.imp.dJ, cost: () => S.imp.cost, costPerRider: () => S.imp.costPerRider || null, count: () => [...S.chosen].filter(isLine).length, pm: () => S.imp.pmKg, co2: () => S.imp.netCo2,
+const MEASURE = { trees: () => natNow().trees, lakes: () => natNow().touched.length, added: () => S.imp.dJ, cost: () => S.imp.costOfficial, costPerRider: () => S.imp.costPerRiderOfficial || null, count: () => [...S.chosen].filter(isLine).length, pm: () => S.imp.pmKg, co2: () => S.imp.netCo2,
   share: () => S.sc.share.metro, suburban: () => S.sc.subUsers || 0, year: () => S.world.year, maxLoad: () => { const w = fullest(); return w ? w.load : 0; }, weak: () => [...S.chosen].filter(isLine).filter(weakOf).length };
 const measure = k => k.startsWith('relief:') ? relOf(k.slice(7)) : Object.prototype.hasOwnProperty.call(MEASURE, k) ? MEASURE[k]() : null;
-const SHOW = { trees: () => `${fmt.n(natNow().trees)} trees cut or moved`, lakes: () => { const n = natNow().touched.length; return n ? `${n} lake${n > 1 ? 's' : ''} touched` : 'no lake touched'; }, added: () => '+' + fmt.lakh(Math.max(0, S.imp.dJ)), cost: () => fmt.cr(S.imp.cost), count: () => `${S.chosen.size} lines`, costPerRider: () => S.imp.costPerRider ? fmt.rider(S.imp.costPerRider, 1) : 'no cost yet',
+const SHOW = { trees: () => `${fmt.n(natNow().trees)} trees cut or moved`, lakes: () => { const n = natNow().touched.length; return n ? `${n} lake${n > 1 ? 's' : ''} touched` : 'no lake touched'; }, added: () => '+' + fmt.lakh(Math.max(0, S.imp.dJ)), cost: () => `${fmt.cr(S.imp.costOfficial)} official cost`, count: () => `${S.chosen.size} lines`, costPerRider: () => S.imp.costPerRiderOfficial ? `${fmt.rider(S.imp.costPerRiderOfficial, 1)} (official cost)` : 'no cost yet',
   pm: () => `${S.imp.pmKg.toFixed(0)} kg now`, suburban: () => `${fmt.lakh(S.sc.subUsers || 0)} now`, share: () => `${pc(S.sc.share.metro, 1)} now`,
   co2: () => `Net CO₂ ${S.imp.netCo2 > 0 ? '+' : '−'}${Math.abs(S.imp.netCo2).toFixed(0)} t a day`,
   weak: () => { const ls = [...S.chosen].filter(isLine), w = ls.filter(weakOf); return w.length ? 'Weak: ' + w.map(i => M.lineById[i].name).join(', ') : `${ls.length} lines, none weak`; },
@@ -420,8 +446,10 @@ export function renderWorld() {
       <div class="wgroup">Time horizon</div>
       <label class="wcheck"><input type="checkbox" id="w-longRun"><span>Long run (10 years and more)<small>People change jobs and homes to suit the network. ${Math.round(PAR.inducedLong * 100)}% of freed road space fills up again. Off = the first years after opening.</small></span></label>
       <label class="wcheck"><input type="checkbox" id="w-cutBuses"><span>Take buses off where the ${N.rail} replaces them<small>Counts the diesel saved. Off = buses keep running.</small></span></label>
+      ${RISK ? h`<div class="wgroup">Money</div><div class="wrow"><label><span>Count costs as</span></label><div class="seg" id="w-cost"><button data-cost="likely">Likely</button><button data-cost="official">Official</button></div><small>Likely = the official cost plus the rise that projects at the same stage saw. The budget, the cards and the cost per new rider follow.</small></div>` : ''}
       ${SUB_FARE ? h`<label class="wcheck"><input type="checkbox" id="w-subDprFare"><span>Cheaper fares on ${N.subTrain}s<small>${TEXT.subDprFare || `The own fare table of the ${N.sub}. Off = ${N.rail} fares.`}</small></span></label>` : ''}`);
     el.addEventListener('input', e => { const k = e.target.dataset.k; if (k) $('#wv-' + k).textContent = SLIDERS.find(s => s[0] === k)[5](+e.target.value); });
+    if ($('#w-cost')) $('#w-cost').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !S.playing) setCostBasis(b.dataset.cost); });
     if ($('#w-path')) $('#w-path').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !S.playing) setWorld({ path: b.dataset.path }); });
     el.addEventListener('change', e => { const t = e.target, k = t.dataset.k;
       if (k) { const w = { [k]: +t.value }; if (k === 'tod' && +t.value > 0) w.longRun = true; setWorld(w); }
@@ -430,6 +458,7 @@ export function renderWorld() {
   }
   for (const s of SLIDERS) if (s.length > 1) { const inp = $('#w-' + s[0]); if (document.activeElement !== inp) inp.value = W[s[0]]; $('#wv-' + s[0]).textContent = s[5](W[s[0]]); }
   document.querySelectorAll('#w-path button').forEach(b => b.classList.toggle('on', b.dataset.path === W.path));
+  document.querySelectorAll('#w-cost button').forEach(b => b.classList.toggle('on', b.dataset.cost === M.costBasis()));
   $('#w-longRun').checked = W.longRun; $('#w-cutBuses').checked = W.cutBuses; if ($('#w-subDprFare')) $('#w-subDprFare').checked = W.subDprFare;
   // a ready-made world is "on" when every setting matches (growth follows from the year, so it is not compared)
   document.querySelectorAll('#world-presets .chip').forEach((b, i) => { const p = { ...WORLD0, ...WPRESETS[i][1] }; b.classList.toggle('on', Object.keys(p).every(k => k === 'growth' || p[k] === W[k])); });
@@ -479,7 +508,7 @@ export function renderAbout() {
     ['Road time when the city grows 10%', '+' + (PAR.loadPower * 10).toFixed(0) + '% (road space fixed)', 'Between city-wide studies (Akbar and others 2023) and the BPR curve'],
     [`${N.Rail} electricity`, PAR.metroMwhPerKmDay + ' MWh per km of line per day', SS.energy || 'Delhi Metro annual energy use']];
   put($('#about-body'), h`<h2>Data and model</h2>
-    <p class="note">Built by <a href="https://sandeepkelvadi.com" target="_blank" rel="author">Sandeep Kelvadi</a>. The code is open (MIT): <a href="https://github.com/sandeepkelvadi/altmetro" target="_blank" rel="noopener">github.com/sandeepkelvadi/altmetro</a>.</p>
+    <p class="note">Built by <a href="https://sandeepkelvadi.com/?utm_source=altmetro&amp;utm_medium=referral&amp;utm_campaign=altmetro&amp;utm_content=data-tab" target="_blank" rel="author">Sandeep Kelvadi</a>. The code is open (MIT): <a href="https://github.com/sandeepkelvadi/altmetro" target="_blank" rel="noopener">github.com/sandeepkelvadi/altmetro</a>.</p>
     <p>This site mixes real data with a transport model. This page tells you which is which, and how far to trust it.</p>
     ${A.real && A.real.length ? h`<h3>What is real</h3><ul>${items(A.real)}</ul>` : ''}
     ${A.estimated && A.estimated.length ? h`<h3>What is estimated</h3><ul>${items(A.estimated)}</ul>` : ''}

@@ -141,6 +141,9 @@ def add(id, name, color, cat, stations_segs, **kw):
     # who stands behind the line: 'official' = sanctioned or under construction; 'gov' = studied or proposed by a government body or a politician in office;
     # 'citizen' = asked for by citizens and experts, not in a government plan now. Used when plans from players are compared with the official plan.
     L.setdefault('origin', {'open': 'open', 'uc': 'official', 'approved': 'official', 'sub': 'official', 'outward': 'gov', 'citizen': 'citizen', 'subx': 'gov', 'old': 'gov'}[cat])
+    # how far the cost estimate has got (city.json costRisk.stages): it sets the "likely cost". building = under construction;
+    # sanctioned = approved by the Union government; dpr = detailed project report done, not sanctioned; study = feasibility study or less
+    if cat != 'open': L.setdefault('costStage', {'uc': 'building', 'approved': 'sanctioned', 'sub': 'sanctioned'}.get(cat, 'study'))
     LINES.append(L); print(f'{id:12} {len(sts):3} stations  shape {km:6.1f} km  official {kw.get("km")}')
 
 S = 'https://'
@@ -162,12 +165,12 @@ add('pinkug', 'Pink Line underground', '#ff5fb0', 'uc', from_osm('pink', 5, 18, 
     forText='First north-south line through the centre east of Majestic. Links Shivajinagar, Cantonment railway station and MG Road.',
     againstText='Cost rose to about Rs 1,008 crore per km. Opening date slipped many times.',
     sources=[S+'en.wikipedia.org/wiki/Pink_Line_(Namma_Metro)', S+'www.constructionworld.in/policy-updates-and-economic-news/bengaluru-pink-line-underground-cost-reaches-rs.-10-bn-per-km/99167'])
-add('blue2a', 'Blue Line 2A (ORR East)', '#2f7fe8', 'uc', from_osm('blue', 0, 13), km=19.75, cost=5994, costEst=False,
+add('blue2a', 'Blue Line 2A (ORR East)', '#2f7fe8', 'uc', from_osm('blue', 0, 13), km=19.75, cost=6133, costEst=False, costNote='Share of Rs 15,131 crore, the approved cost of Phase 2A and 2B together after the land cost rise (BMRCL Annual Report 2025-26).',
     status='Under construction', target='2027', route='Central Silk Board to KR Pura along Outer Ring Road', build='Elevated, 13 stations',
     forText='Runs along the tech corridor: Bellandur, Embassy TechVillage, Marathahalli. This road has the worst traffic in the city.',
-    againstText='Years late. First tender collapsed. Cost shown is the 2019 contract value.',
+    againstText='Years late. First tender collapsed.',
     sources=[S+'en.wikipedia.org/wiki/Blue_Line_(Namma_Metro)', S+'swarajyamag.com/news-brief/blue-line-metro-trial-operations-move-closer-to-mainline-testing-with-runs-from-byappanahalli-to-kr-puram'])
-add('blue2b', 'Blue Line 2B (Airport)', '#2f7fe8', 'uc', from_osm('blue', 12, 29), km=38.44, cost=8794, costEst=False, through='blue2a',
+add('blue2b', 'Blue Line 2B (Airport)', '#2f7fe8', 'uc', from_osm('blue', 12, 29), km=38.44, cost=8998, costEst=False, through='blue2a', costNote='Share of Rs 15,131 crore, the approved cost of Phase 2A and 2B together after the land cost rise (BMRCL Annual Report 2025-26).',
     status='Under construction', target='2028', route='KR Pura to Airport via Nagawara, Hebbal and Yelahanka', build='Mostly elevated, 17 stations',
     forText='First rail link to the airport. Serves Manyata Tech Park and Hebbal.',
     againstText='A 2016 public poll preferred a shorter route via Thanisandra. Long ride to the airport from the south.',
@@ -186,11 +189,11 @@ add('grey', 'Grey Line (Magadi Road)', '#9aa4b2', 'approved', from_osm('orange2'
     forText='Serves dense west Bengaluru. Meets the Purple and Orange lines.', againstText='Short line. Depends on the Orange Line for much of its value.',
     sources=[S+'en.wikipedia.org/wiki/Grey_Line_(Namma_Metro)'])
 RED_UG = ('Mekhri Circle', 'Palace Guttahalli', 'Bengaluru Golf Course', 'Basaveshwara Circle', 'KR Circle', 'Town Hall', 'Shanthi Nagar', 'NIMHANS', 'Dairy Circle', 'Koramangala 2nd Block', 'Koramangala 3rd Block')
-add('red', 'Red Line (Hebbal to Sarjapur)', '#e23d3d', 'approved', from_osm('red', ug=RED_UG), km=37.8, cost=25999, costEst=False,
+add('red', 'Red Line (Hebbal to Sarjapur)', '#e23d3d', 'approved', from_osm('red', ug=RED_UG), km=37.8, cost=26271, costEst=False, costStage='dpr', costNote='Revised project report sent to the Union government on 29 Apr 2026 (BMRCL Annual Report 2025-26).',
     official=640000, officialNote='revised DPR 2026 (reported, not confirmed)',
     status='Waiting for Union approval', target='2033', route='Hebbal to Sarjapur via the city centre and Koramangala', build='10 underground + 17 elevated stations (revised plan, 2026)',
     forText='The only new line through the city centre. Serves Koramangala and the Sarjapur Road tech belt.',
-    againstText='The costliest line in Namma Metro history, about Rs 706 crore per km. The Centre sent the first DPR back over cost.',
+    againstText='The costliest line in Namma Metro history, about Rs 695 crore per km. The Centre sent the first DPR back over cost.',
     sources=[S+'en.wikipedia.org/wiki/Red_Line_(Namma_Metro)', S+'www.deccanherald.com/india/karnataka/bengaluru/bengaluru-metro-phase-3a-station-alignment-and-cost-tweaks-push-deadline-back-by-two-years-4074038'])
 
 # ------------------------------------------------------------------ outward extensions
@@ -206,7 +209,7 @@ PH4 = S+'www.oneindia.com/bengaluru/bengaluru-metro-phase-4-215-km-network-plan-
 
 add('tumakuru', 'Tumakuru extension', '#2fa84f', 'outward', spec([first('green'), ('Makali', 13.073, 77.447), ('Dasanapura', 13.085, 77.425), ('Nelamangala', 13.098, 77.3946),
     ('T. Begur', 13.1462, 77.3346), ('Dobbaspet', 13.2274, 77.2425), ('Hirehalli', 13.2807, 77.1888), ('Kyathasandra', 13.3139, 77.1453), ('Tumakuru Bus Stand', 13.3427, 77.1012), ('Shira Gate', 13.356, 77.095)], n=27, auto_prefix='NH48'),
-    km=59.6, cost=20649, costEst=False, through='green', status='DPR sent to state (May 2026)', target='Not set', route='Madavara to Tumakuru along NH48', build='Elevated, 27 stations',
+    km=59.6, cost=20649, costEst=False, costStage='dpr', through='green', status='DPR sent to state (May 2026)', target='Not set', route='Madavara to Tumakuru along NH48', build='Elevated, 27 stations',
     proposedBy='Home Minister G Parameshwara', stationsNote='Station list not published. Positions are indicative.',
     forText='Tumakuru district minister says thousands commute daily and a 70,000-acre industrial hub is coming.',
     againstText='At metro speed, 60 km takes about 2 hours, the same as a bus. MP Tejasvi Surya and transport experts say suburban rail is the right tool. MP PC Mohan warns of land speculation.',
@@ -311,27 +314,45 @@ def rail(lid, drop_future=True):
 KR = S+'en.wikipedia.org/wiki/Bengaluru_Suburban_Railway'; DPR = S+'kride.in/wp-content/uploads/2021/09/Detailed-Project-Report-BSRP.pdf'
 KR26 = S+'www.deccanherald.com/india/karnataka/bengaluru-suburban-rail-revival-new-k-ride-chief-lays-out-timelines-3873802'
 KRNEWS = S+'kride.in/wp-content/uploads/2026/08/SAMPARKA-JULY-2026-ISSUE-VOL-11-ENGLISH-1.pdf'
+KRAR = S+'kride.in/wp-content/uploads/2026/04/24th-ANNUAL-REPORT-KRIDE-ENGLISH.pdf'   # K-RIDE 24th annual report, 2024-25
+OIC2 = S+'www.oneindia.com/bengaluru/bengaluru-suburban-rail-project-4-stations-on-25-km-mallige-line-see-construction-progress-8248629.html'
+NKC4 = S+'newskarnataka.com/bengaluru/bengaluru-suburban-rail-corridor-4-gets-%e2%82%b9511-crore/01112026/'
+# contracts awarded so far (a check on the cost; they cover building work only, not land, track, power, signals or trains).
+# w = what, by = contractor, cr = crore as published (gst: 'excl' when the source says so), ended = the contractor left
+def ct(w, by, cr, when, src, gst=None, ended=False): return dict(w=w, by=by, cr=cr, when=when, src=src, **({'gst': gst} if gst else {}), **({'ended': True} if ended else {}))
+CONTRACTS_C2 = [ct('Building work, whole line (first contract)', 'L&T', 859.97, 'Aug 2022', KRAR, ended=True),
+    ct('8 stations, Benniganahalli to Mathikere (C2A)', 'NCC', 501.25, 'Dec 2024', KRAR),
+    ct('4 stations, Yeshwanthpur to Chikkabanavara (C2B)', 'ITD Cementation (Cemindia)', 525.7, 'Mar 2025', KRAR),
+    ct('7.8 km viaduct, Benniganahalli to Shettyhalli, and the rail-over-road double-decker', 'Cemindia', 665.61, 'Oct 2026', OIC2, gst='excl'),
+    ct('5.8 km at ground level, Yeshwanthpur to Chikkabanavara', 'PJB-CVCC JV', 106.29, 'Apr 2026', OIC2),
+    ct('11.6 km at ground level, Benniganahalli to Hebbal', 'PJB Engineers', None, '2026', OIC2)]
+CONTRACTS_C4 = [ct('Building work, whole line (first contract)', 'L&T', 1040.51, 'Dec 2023', KRAR, ended=True),
+    ct('9 stations, Heelalige to Kaggadasapura (C4A)', 'RVNL-Rithwik JV', 554.51, 'Feb 2025', KRAR),
+    ct('9 stations, Channasandra to Rajanukunte (C4B)', 'NCC', 580.75, 'Apr 2025', KRAR),
+    ct('Benniganahalli to Jakkur: 6.2 km at ground level and 3.6 km viaduct', 'RNS Infrastructure-Gayatri Projects JV', 342, 'Oct 2026', NKC4),
+    ct('Heelalige to Bellandur: about 12.6 km at ground level', 'RNS Infrastructure', 169, 'late 2026', NKC4)]
+CONTRACTS_NOTE = 'Building work only: stations, viaduct and track bed. Track, power, signals, depots and trains are bought separately. The whole project also has a general consultant (EGIS-AECOM-LBCPL JV, Rs 196.98 crore, 2022).'
 C3DEB = S+'indianexpress.com/article/cities/bangalore/bengaluru-suburban-railway-project-9692659/'
 PH2 = S+'www.deccanherald.com/india/karnataka/bengaluru/146-km-phase-2-planned-for-bengaluru-suburban-railway-project-3345612'
 TEJ = S+'www.deccanherald.com/india/karnataka/bengaluru/is-it-the-right-option-building-metro-from-bengaluru-to-tumakuru-is-urban-planning-nightmare-tejasvi-surya-3800648'
 # Cost per corridor is not published. The K-RIDE figure of Rs 23,342 crore (2026) is split by length, with 1 km of viaduct counted as 3 km at ground level
 # and 1 km on Railway-built tracks as 0.3 km (lengths from the project report). That gives Rs 94 crore per ground-level km.
-SUBCOST = 'Cost per line is not published. This is a share of the Rs 23,342 crore that K-RIDE quotes for the whole project (2026), split by length and by how much is on viaduct.'
+SUBCOST = 'Cost per line is not published. K-RIDE\'s annual report for 2024-25 gives only the whole project: Rs 15,767 crore sanctioned in October 2020, plus trains (now Rs 4,270 crore). This is a share of the Rs 23,342 crore that K-RIDE\'s July 2026 newsletter gives for the whole project, split by length and by how much is on viaduct. The two K-RIDE totals do not match, and neither says what it covers.'
 SUBNOTE = 'Suburban rail. Trains as fast as the metro (33 km/h with stops, project report), but fewer of them. The gap shown is the all-day average of the opening-year plan. Change it in the World tab.'
 OFFN = 'project report 2019, boardings in the opening year'
 SUBP = dict(mode='sub', kmh=33, trainCap=2256, costEst=True, costNote=SUBCOST, note=SUBNOTE, officialNote=OFFN)
-add('mallige', 'Mallige Line (suburban)', '#e8e4d8', 'sub', rail('mallige'), km=25.01, cost=4795, headway=24, official=272174, **SUBP,
+add('mallige', 'Mallige Line (suburban)', '#e8e4d8', 'sub', rail('mallige'), km=25.01, cost=4795, costStage='building', contracts=CONTRACTS_C2, contractsNote=CONTRACTS_NOTE, headway=24, official=272174, **SUBP,
     status='Under construction, about 30% done (Jan 2026)', target='Dec 2028', route='Benniganahalli to Chikkabanavara via Hebbal and Yeshwanthpur', build='Corridor 2. 12 stations. 8 km on viaduct, 17.5 km at ground level',
     forText='A cross-town rail link in the north. K-RIDE plans changes to the metro at Benniganahalli (Purple), Hebbal (Blue) and Yeshwanthpur (Green). Land is all in hand.',
     againstText='L&T left the job in July 2025 and claims Rs 505 crore. It said it got only half the land to work on. Trains are ordered late, so finished stations may sit idle (Rajkumar Dugar, Citizens for Citizens).',
-    sources=[KR, KRNEWS, KR26, S+'www.deccanherald.com/india/karnataka/k-ride-calls-out-lt-for-violating-agreement-3663119'])
-add('kanaka', 'Kanaka Line (suburban)', '#c9a36b', 'sub', rail('kanaka'), km=46.24, cost=6870, headway=24, official=363113, **SUBP,
+    sources=[KR, KRNEWS, KRAR, KR26, S+'www.deccanherald.com/india/karnataka/k-ride-calls-out-lt-for-violating-agreement-3663119', OIC2])
+add('kanaka', 'Kanaka Line (suburban)', '#c9a36b', 'sub', rail('kanaka'), km=46.24, cost=6870, costStage='building', contracts=CONTRACTS_C4, contractsNote=CONTRACTS_NOTE + ' Two more building packages and two level-crossing packages were not awarded yet (late 2026).', headway=24, official=363113, **SUBP,
     status='Under construction, about 10% done (Jan 2026)', target='2029', route='Heelalige to Rajanukunte via Marathahalli, Benniganahalli and Yelahanka', build='Corridor 4. 19 stations. 9 km on viaduct, 38 km at ground level',
     forText='The longest line, down the east side of the city: Electronic City side, Bellandur, Marathahalli, Hennur, Thanisandra, Yelahanka. The project report gives it the most riders.',
     againstText='Stations sit on the railway, not on Outer Ring Road where the offices are. Work restarted with new contractors only in late 2026.',
-    sources=[KR, KRNEWS, S+'newskarnataka.com/bengaluru/bengaluru-suburban-rail-corridor-4-gets-%e2%82%b9511-crore/01112026/'])
+    sources=[KR, KRNEWS, KRAR, NKC4])
 add('sampige', 'Sampige Line (suburban)', '#ffd166', 'sub', rail('sampige'), km=41.4, cost=7490, headway=15, official=407382, **SUBP,
-    status='Approved. On hold by the state finance department (Feb 2026), then cleared for phased work (Jul 2026). No main contract yet', target='Mar 2030',
+    status='Approved. On hold by the state finance department (Feb 2026), then cleared for phased work (Jul 2026). No main contract yet: the first building tender (C1A, 2024) was dropped because no bidder qualified', target='Mar 2030',
     route='KSR Bengaluru City to Devanahalli via Yeshwanthpur and Yelahanka', build='Corridor 1. 15 stations (Srirampura later). 19 km on viaduct',
     forText='From the city centre to Yelahanka and Devanahalli. It meets the other three suburban lines.', againstText='Land cost for this line and the Parijaata Line rose from Rs 1,470 crore to about Rs 5,000 crore. A minister said in 2024 that both were "on the back burner".',
     sources=[KR, DPR, S+'www.oneindia.com/bengaluru/bsrp-delay-bengaluru-suburban-rail-project-picks-up-pace-126-km-citywide-network-completion-delayed-7991699.html'])

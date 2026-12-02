@@ -22,7 +22,7 @@ const worldSchema = { type: 'object', description: 'Optional world settings (all
 function simulate({ lines = [], world } = {}) {
   const { out, unknown } = ids(lines), W = worldOf(world), ref = M.scenario(OPEN, W), sc = out.length ? M.scenario([...OPEN, ...out], W, ref) : ref, im = M.impact(sc, ref);
   return { lines: out, unknown, world: { year: W.year, path: W.path, longRun: W.longRun }, journeysADay: Math.round(sc.journeys), newJourneysADay: Math.round(im.dJ), withoutNewLines: Math.round(ref.journeys),
-    cost: im.cost, costUnit: `${fmt.cur} ${CITY.units?.costUnit || ''}`.trim(), costPerNewJourney: im.costPerRider ? Math.round(im.costPerRider) : null, networkKm: +sc.km.toFixed(1),
+    cost: im.cost, costBasis: M.costBasis(), costOfficial: im.costOfficial, costUnit: `${fmt.cur} ${CITY.units?.costUnit || ''}`.trim(), costPerNewJourney: im.costPerRider ? Math.round(im.costPerRider) : null, networkKm: +sc.km.toFixed(1),
     vehicleTripsOffTheRoadADay: Math.round(im.vehTrips), exhaustPm25CutKgADay: +im.pmKg.toFixed(1), netCo2TonnesADay: +im.netCo2.toFixed(0), railShareOfMotorisedTrips: +sc.share.metro.toFixed(4),
     lineRiders: Object.fromEntries(out.map(id => [id, Math.round(sc.lineStats[id].board)])), roadRelief: im.corridors.filter(c => c.rel > 0.005).sort((a, b) => b.rel - a.rel).slice(0, 5).map(c => ({ road: c.name, fewerVehicles: +c.rel.toFixed(3) })),
     note: 'Model result: a rough size, not a forecast. Total travel is fixed, so new lines only win trips that exist.' };
@@ -31,7 +31,7 @@ function simulate({ lines = [], world } = {}) {
 const TOOLS = [
   { name: 'list_lines', title: 'List the lines', description: 'Open and future metro and suburban rail lines, with length, cost and what each future line adds on its own.', inputSchema: { type: 'object', properties: {} }, annotations: RO,
     execute: () => ({ open: OPEN.map(id => ({ id, name: M.lineById[id].name, ridersADay: Math.round(S.today.lineStats[id].board) })),
-      future: CAND.map(L => ({ id: L.id, name: L.name, km: L.km, cost: L.cost, status: L.status, startsFrom: L.requires || null, onItsOwn: S.marg[L.id] ? { newJourneysADay: Math.round(S.marg[L.id].dJ), costPerNewJourney: Math.round(S.marg[L.id].cpr) } : null })) }) },
+      future: CAND.map(L => ({ id: L.id, name: L.name, km: L.km, cost: L.cost, costOfficial: L.costOfficial ?? L.cost, costLikely: L.costLikely ?? L.cost, costHigh: L.costHigh ?? L.cost, status: L.status, startsFrom: L.requires || null, onItsOwn: S.marg[L.id] ? { newJourneysADay: Math.round(S.marg[L.id].dJ), costPerNewJourney: Math.round(S.marg[L.id].cpr) } : null })) }) },
   { name: 'simulate_plan', title: 'Simulate a plan', description: 'Run the transport model for a set of future lines in a world you choose, without changing the page. Returns journeys, cost, cost per new journey, traffic, air and CO2.',
     inputSchema: { type: 'object', properties: { lines: { type: 'array', items: { type: 'string' }, description: 'ids of future lines (see list_lines)' }, world: worldSchema }, required: ['lines'] }, annotations: RO, execute: simulate },
   { name: 'show_plan', title: 'Show a plan on the map', description: 'Switch these lines on in the page (and set the world), so the person sees the plan on the map. Returns a link to it.',

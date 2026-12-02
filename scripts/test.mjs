@@ -175,5 +175,20 @@ if (M.access) { const AC = M.access, MS = AC.measures, line = AC.line, req = [];
   const r1 = cleanAccess({ ...city.access, measures: [{ id: line, name: 'x', parts: { shuttle: [] } }] }, D.lines), r2 = cleanAccess({ ...city.access, line: 'no_such_line' }, D.lines), r3 = cleanAccess({ ...city.access, measures: city.access.measures.map(m => ({ ...m, parts: { walk: ['Nowhere', 'Else'] } })) }, D.lines);
   ok(!r1.access && !r2.access && !r3.access && r1.problems.length && r2.problems.length && r3.problems.length, 'access: a block with a measure named like a line, an unknown line or unknown stations is left out');
   if (extra && extra.accessTests) extra.accessTests({ M, M0, ok, OPEN, WORLD0, today, base, runs, mg }); }
+// ---- cost basis: likely cost (city.json costRisk) against official cost
+{ const C = M.lines.filter(l => l.cat !== 'open' && l.cost > 0), R = city.costRisk;
+  if (R && R.stages) {
+    ok(C.every(l => l.costOfficial > 0 && l.costLikely >= l.costOfficial && l.costHigh >= l.costLikely), 'cost: every future line has official <= likely <= high');
+    ok(C.every(l => R.stages[l.costStage]), 'cost: every future line has a known costStage');
+    ok(M.costBasis() === (R.default || 'likely') && C.every(l => l.cost === (M.costBasis() === 'likely' ? l.costLikely : l.costOfficial)), 'cost: the model starts on the default basis and counts it');
+    const some = C.slice(0, 3).map(l => l.id), sc = M.scenario([...OPEN, ...some], WORLD0, today), a = M.impact(sc, today);
+    M.setCostBasis('official'); const b = M.impact(sc, today);
+    ok(C.every(l => l.cost === l.costOfficial) && b.cost === a.costOfficial && a.cost === a.costLikely && b.costOfficial === a.costOfficial, 'cost: switching to official changes the counted cost, not the official figure');
+    ok(M.setCostBasis('nonsense') === 'official', 'cost: an unknown basis falls back to official');
+    M.setCostBasis(R.default || 'likely');
+    const st = C.find(l => l.costStage === 'study'); if (st) ok(Math.abs(st.costLikely - st.costOfficial * (1 + R.stages.study.up[0])) <= 10, 'cost: likely = official x (1 + stage rise), rounded to 10');
+    const K = M.lines.filter(l => l.contracts); if (K.length) ok(K.every(l => l.contracts.every(c => c.w && (c.cr == null || c.cr > 0) && c.when)) && K.every(l => l.contracts.filter(c => !c.ended && c.cr).reduce((t, c) => t + c.cr, 0) < l.costOfficial), 'cost: contracts awarded are valid and smaller than the line cost');
+    const m = city.money; if (m) ok(m.fare > 0 && m.running > 0 && m.runPerKm > 0 && m.borrow > 0 && m.borrow < 1 && m.years > 0, 'money: the running-network figures are there');
+  } else ok(M.costBasis() === 'official' && C.every(l => l.cost === l.costOfficial && l.costLikely === l.costOfficial), 'cost: a city without costRisk counts the official cost'); }
 console.log(`${pass} passed, ${fail} failed. today: ${Math.round(today.journeys)} journeys in ${tToday} ms; official plan first years +${Math.round(i1.dJ)}, long run +${Math.round(i2.dJ)}; fare elasticity ${(eFare / 0.2).toFixed(2)}, frequency elasticity ${(eFreq / 0.25).toFixed(2)}`);
 process.exit(fail ? 1 : 0);
