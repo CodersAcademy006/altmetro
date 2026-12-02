@@ -59,6 +59,20 @@ body.no-left{--pl:12px}body.no-right{--pr:12px}
 .chip{padding:4px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--dim);background:rgba(255,255,255,.03);transition:all .15s}
 .chip:hover{color:var(--ink);background:rgba(255,255,255,.09)}
 .group{margin:14px 4px 6px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
+.gbtn{width:calc(100% - 8px);border:0;background:none;padding:6px 0;margin:10px 4px 4px;font:inherit;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:6px;cursor:pointer;text-align:left;border-radius:6px}
+.gbtn:hover:not(:disabled){color:var(--ink)}.gbtn:disabled{cursor:default}
+.gbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gbtn .chev{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+.gbtn.open .chev{transform:rotate(90deg)}
+.gbtn .gt{flex:1;min-width:0}.gbtn .gi{flex:none;letter-spacing:.03em;text-transform:none;font-size:11.5px;font-variant-numeric:tabular-nums}
+.gbtn.has-on .gi{color:var(--accent)}
+.line-find{position:relative;margin:0 16px 6px}
+.line-find svg{position:absolute;left:10px;top:50%;width:14px;height:14px;margin-top:-7px;fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linecap:round;pointer-events:none}
+.line-find input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--ink);background:rgba(127,127,127,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px 8px 30px;outline:none}
+.line-find input:focus{border-color:var(--accent)}
+.line-find input::placeholder{color:var(--mute)}
+.find-none{margin:12px 4px}
+@media (prefers-reduced-motion:reduce){.gbtn .chev{transition:none}}
 .card{display:grid;grid-template-columns:5px 1fr auto;gap:10px;align-items:center;padding:9px 10px 9px 0;margin-bottom:6px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025);cursor:pointer;transition:background .15s,border-color .15s;overflow:hidden}
 .card:hover{background:rgba(255,255,255,.06)}
 .card.sel{border-color:rgba(255,255,255,.35)}
@@ -394,3 +408,4 @@ body.zen #clock{right:12px;top:12px}
 /* phone: the clock at the top left of the map (after the clock's own rules, so it wins) */
 @media (max-width:860px){#clock{top:var(--pt);left:8px;right:auto;justify-content:flex-start;max-width:calc(100% - 110px)}#clock>button{min-height:34px}}
 @media (max-width:860px) and (orientation:landscape) and (max-height:499px){#clock{left:calc(min(380px,52vw) + 8px)}}
+@media (pointer:coarse){.line-find input{font-size:16px}}   /* 16px or more: iPhone Safari does not zoom in when the box gets focus */

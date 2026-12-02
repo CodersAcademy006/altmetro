@@ -140,7 +140,7 @@ def add(id, name, color, cat, stations_segs, **kw):
     L = dict(id=id, name=name, color=color, cat=cat, kmShape=km, stations=sts, path=path); L.update(kw)
     # who stands behind the line: 'official' = sanctioned or under construction; 'gov' = studied or proposed by a government body or a politician in office;
     # 'citizen' = asked for by citizens and experts, not in a government plan now. Used when plans from players are compared with the official plan.
-    L.setdefault('origin', {'open': 'open', 'uc': 'official', 'approved': 'official', 'sub': 'official', 'outward': 'gov', 'citizen': 'citizen', 'subx': 'gov'}[cat])
+    L.setdefault('origin', {'open': 'open', 'uc': 'official', 'approved': 'official', 'sub': 'official', 'outward': 'gov', 'citizen': 'citizen', 'subx': 'gov', 'old': 'gov'}[cat])
     LINES.append(L); print(f'{id:12} {len(sts):3} stations  shape {km:6.1f} km  official {kw.get("km")}')
 
 S = 'https://'
@@ -258,8 +258,9 @@ add('southarc', 'South-east arc (Kalena Agrahara to Kadugodi)', '#16b8a6', 'outw
 add('doddaballapur', 'Doddaballapur extension', '#2f7fe8', 'outward', spec([st('blue2b', 'Yelahanka'), ('Rajanukunte', 13.1691, 77.56), ('Doddaballapur', 13.293, 77.5431)], n=12, auto_prefix='SH9'),
     km=32, cost=11200, costEst=True, costNote=EST+' Length is measured along the road. No official length exists.', requires='blue2b', status='Asked for in the Assembly. No study', target='Not set', route='Yelahanka to Doddaballapur via Rajanukunte', build='About 12 stations',
     proposedBy='Doddaballapur MLA Dheeraj Muniraju (2026)', stationsNote='No station list exists. Positions are indicative.',
+    note='The first part, Kogilu Cross (Yelahanka station) to Rajanukunte, 10.6 km, was in the 2018 Phase 3 list. In Oct 2026 BMRCL listed it as "awaiting priority".',
     forText='Foxconn plant and KWIN City are planned here.', againstText='No demand study. A suburban rail line to Rajanukunte is already under construction.',
-    sources=[S+'www.deccanherald.com/india/karnataka/bengaluru/bengaluru-mobility-plan-being-revised-govt-to-consider-linking-doddaballapur-with-metro-line-3876031'])
+    sources=[S+'www.deccanherald.com/india/karnataka/bengaluru/bengaluru-mobility-plan-being-revised-govt-to-consider-linking-doddaballapur-with-metro-line-3876031', S+'www.oneindia.com/bengaluru/bengaluru-metro-phase-4-215-km-network-plan-areas-to-get-connectivity-inner-ring-metro-left-out-8243403.html'])
 
 # ------------------------------------------------------------------ in-city lines people ask for
 UGEST = 'Cost not published at current prices. Estimate at Rs 1,008 crore per km, the revised Pink Line underground rate.'
@@ -277,14 +278,15 @@ add('irr', 'Inner Ring Line', '#19c3d6', 'citizen', manual(irr), km=34, cost=342
     forText='Crosses every radial line, so most trips need one change at most. IISc says it would lift total metro ridership by 77% and cut vehicles 5.3%.',
     againstText='BMRCL says a fully underground line is very costly. Left out of the Phase 4 list in 2026.',
     sources=[S+'en.wikipedia.org/wiki/Inner_Ring_Line', S+'www.moneycontrol.com/news/business/bengaluru-traffic-iisc-bats-for-inner-ring-underground-metro-over-dks-tunnel-road-plan-11612841.html'])
-add('oar', 'Old Airport Road line', '#8e6bd9', 'citizen', spec([st('purple', 'Mahatma Gandhi Road'), ('Richmond Town', 12.9657, 77.6085), ('Domlur', 12.9625, 77.6382), ('Murugeshpalya', 12.9589, 77.6556), ('HAL', 12.9585, 77.668),
-    ('Marathahalli', 12.9565, 77.701), ('Kundalahalli Gate', 12.9559, 77.7148), ('Varthur Kodi', 12.9556, 77.7405), ('Whitefield', 12.9698, 77.7500), st('purple', 'Hopefarm')], n=15, auto_prefix='Old Airport Rd', mode='straight'),
-    km=16, cost=9600, costEst=False, costNote='2023 action plan figure, Rs 600 crore per km.', origin='gov', status='Project report tendered for Vellara Junction to Varthur Kodi, 17 km (Dec 2026)', target='Not set',
-    route='MG Road, Domlur, HAL, Marathahalli, Whitefield, Hope Farm', build='Underground (planned)', proposedBy='Karnataka planning department and FICCI (2023)',
-    stationsNote='Station list not published. Positions are indicative.',
-    note='BMRCL sought bids on 2 Dec 2026 for a detailed project report on Vellara Junction to Varthur Kodi (17 km), along Old Airport Road. The map still shows the 2023 idea, from MG Road to Hope Farm.',
-    forText='Old Airport Road has no metro and cannot be widened. A direct line from the centre to Marathahalli.', againstText='Underground and costly. Left out of the 2026 priority list before the project report was tendered.',
-    sources=[S+'www.moneycontrol.com/news/business/bengaluru-metro-plans-two-more-airport-links-seeks-bids-for-studies-on-four-88-km-corridors-14093584.html', S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
+add('oar', 'Old Airport Road line', '#8e6bd9', 'citizen', spec([st('pinkug', 'National Military School'), ('Domlur', 12.9625, 77.6382), ('Murugeshpalya', 12.9589, 77.6556), ('HAL', 12.9585, 77.668),
+    ('Marathahalli', 12.9565, 77.701), ('Kundalahalli Gate', 12.9559, 77.7148), ('Varthur Kodi', 12.9556, 77.7405)], n=13, auto_prefix='Old Airport Rd', mode='straight'),
+    km=17, cost=10200, costEst=True, costNote='Cost not published for this route. Estimate at Rs 600 crore per km, the rate of the 2023 action plan (MG Road to Hope Farm, 16 km, Rs 9,600 crore).', origin='gov',
+    status='Project report tendered for Vellara Junction to Varthur Kodi, 17 km (Dec 2026)', target='Not set',
+    route='Vellara Junction (Pink Line), Domlur, HAL, Marathahalli, Varthur Kodi', build='Underground (planned)', proposedBy='Karnataka planning department and FICCI (2023); BMRCL project report tender (2026)',
+    stationsNote='Station list not published. Positions are indicative. Vellara Junction is the Pink Line station at National Military School.',
+    note='BMRCL sought bids on 2 Dec 2026 for a detailed project report on Vellara Junction to Varthur Kodi (17 km), along Old Airport Road. The 2023 idea ran from MG Road to Hope Farm. A BMRCL wall map of about 2018-19 joined this route with Hosakerehalli to Marathahalli as one line, Varthur to Hosakerehalli (26 km).',
+    forText='Old Airport Road has no metro and cannot be widened. A direct line from the centre to Marathahalli and Varthur.', againstText='Underground and costly. Left out of the 2026 priority list before the project report was tendered.',
+    sources=[S+'www.saptashwatv.com/bengaluru/bengaluru-metro-expansion-4-new-lines-88-km-airport-connectivity-36434.html', S+'www.moneycontrol.com/news/business/bengaluru-metro-plans-two-more-airport-links-seeks-bids-for-studies-on-four-88-km-corridors-14093584.html', S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
 add('hskmth', 'Hosakerehalli to Marathahalli', '#d96bb0', 'citizen', spec([('Hosakerehalli', 12.9295, 77.5445), ('Girinagar', 12.9401, 77.5445), ('Chamarajpet', 12.9578, 77.5665), ('Town Hall', 12.9642, 77.5884),
     ('Richmond Circle', 12.9635, 77.597), ('Austin Town', 12.9613, 77.6153), ('Domlur', 12.9625, 77.6382), ('HAL', 12.9585, 77.668), ('Marathahalli', 12.958, 77.7013)], n=18, auto_prefix='Central', mode='straight'),
     km=21, cost=14700, costEst=True, costNote='Cost not published. Estimate at Rs 700 crore per km for a mostly underground line.', status='Shelved in 2018. Listed as "awaiting priority" in 2026', target='Not set',
@@ -388,6 +390,29 @@ add('whitefield_link', 'Dommasandra to Kattamanallur Gate', '#b5651d', 'outward'
     forText='A north-south link on the east side: Sarjapur Road (Red Line at Dommasandra), Varthur, Whitefield (Purple Line) and Old Madras Road, without going through the centre.',
     againstText='Only the detailed project report has been tendered. No approval or money yet. Between Dommasandra and Kadugodi it runs close to the planned South-east arc.',
     sources=TSRC)
+
+# ------------------------------------------------------------------ old plans: on a BMRCL wall map of about 2018-19 ("Metro Corridor Phase 1 to Phase 5"), not in any later plan
+POSTER = 'BMRCL wall map "Metro Corridor Phase 1 to Phase 5" (about 2018-19)'
+add('basavanapura', 'Pink Line to Basavanapura', '#ff5fb0', 'old', spec([first('pink'), ('Basavanapura Gate', 12.8462, 77.5881)], names=['Kalena Agrahara', 'Bannerghatta Road (south)', 'Basavanapura']),
+    km=3.07, cost=1075, costEst=True, costNote=EST, through='pink', status='In the 2018 Phase 3 list. Dropped in 2020', target='Not set', route='Kalena Agrahara (Gottigere) south on Bannerghatta Road to Basavanapura',
+    build='Elevated, 2 stations', proposedBy='Karnataka budget, Phase 3 list (Feb and Jul 2018)', stationsNote='No station list exists. Positions are indicative.',
+    note='The planned south-east arc (Kalena Agrahara, Bannerghatta, Jigani to Kadugodi) starts at the same station and runs down the same road.',
+    forText='A short, cheap extension of an open line.', againstText='Not in any plan since 2020. The south-east arc would cover this stretch.',
+    sources=['http://web.archive.org/web/20240817144711/https://www.deccanherald.com/archives/phase-3-metro-hosakerehalli-679249.html', S+'themetrorailguy.com/2018/02/17/ka-govt-approves-preparation-of-dpr-for-bangalore-metros-phase-3/'])
+add('bellahalli', 'Yeshwanthpur to Bellahalli', '#7fa83a', 'old', spec([st('green', 'Yeshwantpur'), st('orange', 'BEL Circle'), ('Vidyaranyapura', 13.074, 77.560), ('Yelahanka Satellite Town', 13.099, 77.581),
+    st('blue2b', 'Yelahanka'), st('thanisandra', 'Bellahalli')], n=14, auto_prefix='North'),
+    km=19.22, cost=6727, costEst=True, costNote=EST, status='Only on a BMRCL map of about 2018-19. Not in any later plan', target='Not set',
+    route='Yeshwanthpur, BEL Circle, Vidyaranyapura, Yelahanka, Bellahalli', build='Elevated, about 14 stations', proposedBy=POSTER,
+    stationsNote='No station list exists. Positions are indicative. The route follows the points named on the map.',
+    forText='Links Vidyaranyapura and Yelahanka New Town to the Green Line without going through Hebbal.', againstText='No study or news about it was found. The Sampige suburban line runs close to it, from Yeshwanthpur to Yelahanka.',
+    sources=[])
+add('kengunte', 'Kengeri to Kengunte', '#3fb6a8', 'old', spec([st('purple', 'Kengeri'), ('Kengeri Satellite Town', 12.917, 77.484), ('Ullal Upanagara', 12.945, 77.497), ('Kengunte Circle', 12.9605, 77.5044)], n=6, auto_prefix='Ullal'),
+    km=7.51, cost=2629, costEst=True, costNote=EST, status='Only on a BMRCL map of about 2018-19. Not in any later plan', target='Not set',
+    route='Kengeri, Kengeri Satellite Town, Ullal, Kengunte Circle', build='Elevated, about 6 stations', proposedBy=POSTER,
+    stationsNote='No station list exists. Positions are indicative. The middle points follow the main road.',
+    forText='Would join the Purple Line at Kengeri to the Orange Line near Nagarbhavi (Vinayaka Layout station is 0.5 km from Kengunte).', againstText='No study or news about it was found.',
+    sources=[])
+
 
 
 for L in LINES:

@@ -328,16 +328,41 @@ function cardHint(L) { const m = S.marg[L.id]; return m ? `On its own: +${fmt.la
 const accHint = L => { if (!ACCESS || L.id !== ACCESS.line) return ''; const n = [...S.chosen].filter(isMeasure).length;   // the ways to reach its stations are in its panel
   return h`<div class="acc-hint">${n ? `${n} way${n > 1 ? 's' : ''} to reach the stations in your plan` : `${MEASURES.length} ways to reach the stations`} ›</div>`; };
 const cardInner = (L, m, on) => h`<i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}${tagFor(m)}</div><div class="m">${L.km} km · ${fmt.cr(L.cost)}${L.costEst ? ' (est.)' : ''}</div><div class="p">${m ? h`<b>+${fmt.lakh(m.dJ)}</b> journeys a day · <b>${fmt.rider(m.cpr, 0)}</b> per new rider` : 'Working out the numbers…'}</div>${accHint(L)}</div><button class="sw-toggle" aria-label="Switch ${L.name} ${on ? 'off' : 'on'}"></button>`;
+// The list is long, so its groups open and close. Open at the start: today's lines and the first group. A group also opens when one of
+// its lines goes into the plan or is selected. The search box finds lines by name, station or status; while it has text, every group
+// with a match is open and the other cards are hidden.
+const GKEY = 'metroluru.groups', GROUPS = [['open', CITY.openTitle || 'Open today'], ...CATS];
+const gOpen = (() => { try { const v = JSON.parse(localStorage.getItem(GKEY)); if (Array.isArray(v)) return new Set(v.filter(x => typeof x === 'string')); } catch (e) { /* none saved */ } return new Set(['open', CATS[0] && CATS[0][0]].filter(Boolean)); })();
+const saveGroups = () => { try { localStorage.setItem(GKEY, JSON.stringify([...gOpen])); } catch (e) { /* private mode */ } };
+const catOf = id => (M.lineById[id] && M.lineById[id].cat) || null;
+export function openGroupOf(id) { const c = catOf(id); if (c && !gOpen.has(c)) { gOpen.add(c); saveGroups(); } }
+let lineQ = '';
+const fold = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const findText = new Map();   // line id -> the words a search looks in
+const textOf = L => { let t = findText.get(L.id); if (t == null) { t = ' ' + fold([L.name, L.id, L.status, ...(L.stations || []).map(x => x.name)].join(' ')) + ' '; findText.set(L.id, t); } return t; };
+const matches = L => { if (!lineQ) return true; const t = textOf(L); return lineQ.split(' ').every(w => t.includes(' ' + w)); };
 function renderCards() {
-  const selId = S.sel?.type === 'line' ? S.sel.id : null;
-  put($('#cards'), h`<div class="group"><span>Open today</span><span>${M.counted.size ? 'real counts' : 'model'}</span></div>
-    ${OPEN.map(id => { const L = M.lineById[id]; return h`<div class="card on fixed${selId === id ? ' sel' : ''}" data-id="${id}"><i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}</div><div class="m">${L.km} km · ${fmt.lakh(S.sc.lineStats[id].board)} a day</div></div><span class="sw-toggle"></span></div>`; })}
-    ${CATS.map(([cat, title]) => h`<div class="group"><span>${title}</span></div>${CAND.filter(l => l.cat === cat).map(L => { const m = S.marg[L.id], on = S.chosen.has(L.id);
-      return h`<div class="card${on ? ' on' : ''}${selId === L.id ? ' sel' : ''}" data-id="${L.id}">${cardInner(L, m, on)}</div>`; })}`)}`);
+  const selId = S.sel?.type === 'line' ? S.sel.id : null, q = !!lineQ;
+  const groups = GROUPS.map(([cat, title]) => {
+    const all = cat === 'open' ? OPEN.map(id => M.lineById[id]) : CAND.filter(l => l.cat === cat), shown = all.filter(matches);
+    if (!all.length || (q && !shown.length)) return '';
+    const on = cat === 'open' ? 0 : all.filter(L => S.chosen.has(L.id)).length, open = q || gOpen.has(cat);
+    const info = `${q ? `${shown.length} of ` : ''}${all.length} line${all.length > 1 ? 's' : ''}${on ? ` · ${on} on` : ''}${cat === 'open' ? ` · ${M.counted.size ? 'real counts' : 'model'}` : ''}`;
+    const head = h`<button class="gbtn${open ? ' open' : ''}${on ? ' has-on' : ''}" data-g="${cat}" aria-expanded="${String(open)}"${q ? ' disabled' : ''}><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l4 3-4 3"/></svg><span class="gt">${title}</span><span class="gi">${info}</span></button>`;
+    if (!open) return head;
+    return h`${head}${shown.map(L => cat === 'open'
+      ? h`<div class="card on fixed${selId === L.id ? ' sel' : ''}" data-id="${L.id}"><i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}</div><div class="m">${L.km} km · ${fmt.lakh(S.sc.lineStats[L.id].board)} a day</div></div><span class="sw-toggle"></span></div>`
+      : h`<div class="card${S.chosen.has(L.id) ? ' on' : ''}${selId === L.id ? ' sel' : ''}" data-id="${L.id}">${cardInner(L, S.marg[L.id], S.chosen.has(L.id))}</div>`)}`;
+  }).filter(Boolean);
+  put($('#cards'), groups.length ? h`${groups}` : h`<p class="note find-none">No line matches "${lineQ}". Try a station or an area, for example Hebbal.</p>`);
 }
+{ const inp = $('#line-q'); if (inp) { let t = 0; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { lineQ = fold(inp.value); renderCards(); $('#cards').scrollTop = 0; }, 120); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape' && inp.value) { inp.value = ''; lineQ = ''; renderCards(); e.stopPropagation(); } }); } }
 // The numbers of the cards come in one by one. Change that card only: the list does not jump and no click is lost.
 function updateCard(id) { const el = document.querySelector(`#cards .card[data-id="${id}"]`), L = M.lineById[id]; if (el && L) put(el, cardInner(L, S.marg[id], S.chosen.has(id))); }
-$('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id;
+$('#cards').addEventListener('click', e => { const g = e.target.closest('.gbtn');
+  if (g) { const k = g.dataset.g; if (gOpen.has(k)) gOpen.delete(k); else gOpen.add(k); saveGroups(); renderCards(); const b = document.querySelector(`#cards .gbtn[data-g="${k}"]`); if (b) b.focus(); return; }
+  const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id;
   if (e.target.closest('.sw-toggle') && !c.classList.contains('fixed')) toggle(id); else select({ type: 'line', id }); });
 // where the starting budget comes from: the cost of one of the ready-made plans (city.json budget.basis)
 const BASIS = (() => { const b = CITY.budget, p = b && b.basis && (CITY.presets || []).find(x => x[0] === b.basis); if (!p || !b.start) return null; const ids = p[1] === '*' ? CAND.map(l => l.id) : p[1]; return { name: p[0], cost: ids.reduce((t, id) => t + ((M.lineById[id] && M.lineById[id].cat !== 'open' && M.lineById[id].cost) || 0), 0) }; })();
@@ -370,7 +395,7 @@ export function toggle(id) {
 }
 export function select(sel, fly = true, show = fly) {
   if (show && !wide() && snap === 'peek') { snap = 'half'; if (map) map.setPadding(mapPad()); springTo(snapY('half')); }   // phone: open the sheet half way; the map makes room at once, so the fly below fits the free part
-  S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations(); drawAccess(); drawWalk(); drawWorks(map);
+  if (sel.type === 'line') openGroupOf(sel.id); S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations(); drawAccess(); drawWalk(); drawWorks(map);
   if (fly && (sel.type === 'work' || sel.type === 'pastwork')) { const w = sel.type === 'work' ? M.works.find(x => x.id === sel.id) : null; if (w) map.easeTo({ center: [w.at[1], w.at[0]], zoom: Math.max(map.getZoom(), 13.2), duration: 900 }); }
   if (fly && sel.type === 'line') { const L = M.lineById[sel.id], b = new maplibregl.LngLatBounds(); L.path.forEach(p => b.extend([p[1], p[0]])); map.fitBounds(b, { duration: 900, maxZoom: 12.5, padding: 40 }); }
 }
@@ -383,6 +408,7 @@ function recompute() {
 // Set a whole plan at once (from a shared link or from "the people's plan"): the lines, and the world.
 // world = null keeps the world as it is. A world object replaces it (an empty object means today).
 export function setPlan(ids, world) {
+  for (const id of ids || []) if (isLine(id)) openGroupOf(id);   // a plan from a link: show its lines in the list
   const set = new Set(), groups = new Set(); for (const id of ids) { if (isMeasure(id)) continue; let L = M.lineById[id]; if (!L || L.cat === 'open') continue; set.add(id); while (L.requires && !set.has(L.requires)) { set.add(L.requires); L = M.lineById[L.requires]; } }
   for (const id of ids) { if (!isMeasure(id) || set.has(id)) continue; const g = ACCESS.byId[id].group; if (g && groups.has(g)) continue; if (g) groups.add(g); set.add(id);   // one measure of a group
     let r = ACCESS.line; while (r && !set.has(r)) { set.add(r); r = M.lineById[r].requires; } }
