@@ -58,7 +58,7 @@ def from_osm(lid, a=None, b=None, road_from=None, road_to=None, ug=()):
         segs.append(seg)
     return out, segs
 
-def spec(anchors, n=None, names=None, mode='road', auto_prefix=''):
+def spec(anchors, n=None, names=None, mode='road', auto_prefix='', pins=None):
     """anchors [(name|None, lat, lng)...]. Route through anchors; then place stations.
     names: full ordered list -> spread evenly along the route (positions indicative).
     n: total station count -> named anchors kept, the rest spread in the gaps and named from the map."""
@@ -74,6 +74,9 @@ def spec(anchors, n=None, names=None, mode='road', auto_prefix=''):
     if names:
         for i, nm in enumerate(names):
             p = along(route, total*i/(len(names)-1)); sts.append({'name': nm, 'lat': p[0], 'lng': p[1], 'approx': True})
+        for st_ in sts:   # pins: stations whose real place is known go there (on the route), the rest stay evenly spread
+            if pins and st_['name'] in pins:
+                p = along(route, project(route, pins[st_['name']])[0]); st_['lat'], st_['lng'] = p[0], p[1]; st_.pop('approx', None)
     else:
         named = [(a[0], project(route, (a[1], a[2]))[0]) for a in anchors if a[0]]
         named[0] = (named[0][0], 0); named[-1] = (named[-1][0], total)
@@ -202,7 +205,8 @@ add('hosur', 'Hosur link (Tamil Nadu)', '#c9a51a', 'outward', spec([('Attibele T
     forText='Hosur is a big factory town. Many workers cross the border each day.', againstText='Tamil Nadu plans a different power system and 3-coach trains, so riders must change trains at Attibele. Karnataka critics say it helps Hosur more than Bengaluru.',
     sources=[S+'www.deccanherald.com/india/karnataka/bengaluru/bengaluru-hosur-metro-plan-hits-roadblock-bmrcl-says-direct-link-technically-not-feasible-3770551'])
 add('hoskote', 'Hoskote extension', '#b04ad8', 'outward', spec([st('purple', 'Krishnarajapura'), ('Budigere Cross', 13.0462, 77.7504), ('Government Hospital Hoskote', 13.073, 77.7921)],
-    names=['Krishnarajapura', 'ITI Bhavan', 'TC Palya Gate', 'Battarahalli Junction', 'Medahalli Junction', 'Avalahalli', 'Budigere Cross', 'Kattamanallur Gate', 'Hoskote Toll Plaza', 'KEB Circle', 'Government Hospital Hoskote']),
+    names=['Krishnarajapura', 'ITI Bhavan', 'TC Palya Gate', 'Battarahalli Junction', 'Medahalli Junction', 'Avalahalli', 'Budigere Cross', 'Kattamanallur Gate', 'Hoskote Toll Plaza', 'KEB Circle', 'Government Hospital Hoskote'],
+    pins={'Budigere Cross': (13.0462, 77.7504), 'Kattamanallur Gate': (13.0518, 77.7641)}),   # the two places that other lines meet: at their real junctions
     km=16.3, cost=5705, costEst=True, costNote=EST, status='Feasibility study done', target='Not set', route='KR Pura to Hoskote along Old Madras Road', build='Elevated, 11 stations',
     proposedBy='Hoskote MLA Sharath Bachegowda', stationsNote='Station names are tentative. Positions are indicative.',
     forText='Old Madras Road is a heavy commuter road. Hoskote has factories and new housing.', againstText='A BMRCL official linked the demand to a real-estate spike near the new expressway. An RRTS on the same route is also proposed.',
@@ -332,6 +336,28 @@ add('sub_doddaballapur', 'Suburban rail to Doddaballapur', '#c9a36b', 'subx', ra
 add('sub_chikkaballapur', 'Suburban rail to Chikkaballapur', '#ffd166', 'subx', rail('sub_chikkaballapur'), km=18, cost=1690, requires='sampige', through='sampige', **XP,
     status='In the Phase 2 request (18 km)', target='Not set', route='Devanahalli to Chikkaballapur via Nandi', build='Ground level, 4 stations',
     forText='Brings Chikkaballapur within reach of the city and the airport.', againstText='Low population along the way.', sources=[PH2])
+
+# Lines added later go last: a shared station stays where the older line put it (model.js, hubs).
+# Two corridors from BMRCL's tenders of 2 Dec 2026 (research/future-lines.md, C14 and C15). Routes: the roads named in reports of the tender.
+TEND = 'Station list not published. Shape and stations are indicative: the route follows the roads named in reports of the tender.'
+TSRC = [S+'kppp.karnataka.gov.in/', S+'english.bmrc.co.in/']
+add('airport_east', 'Kattamanallur Gate to Airport', '#8ccf3f', 'outward', spec([('Kattamanallur Gate', 13.0518, 77.7641), ('Budigere Cross', 13.0462, 77.7504), ('Mandur', 13.0817, 77.737),
+    ('Budigere', 13.1352, 77.7472), ('Arebinnamangala', 13.1528, 77.7143), ('Aerospace Park', 13.181, 77.7241), st('blue2b', 'KIAL Terminals')], n=10, auto_prefix='Budigere Rd'),
+    km=25, cost=8750, costEst=True, costNote=EST, status='Feasibility study tendered (Dec 2026)', target='Not set', route='Kattamanallur Gate (Old Madras Road) to the airport via Budigere Cross, Budigere and the Aerospace Park',
+    build='About 10 stations (indicative)', proposedBy='BMRCL (tender of 2 Dec 2026)', stationsNote=TEND,
+    note='BMRCL request for proposal BMRCL/FSR/Two Corridors/Consultancy/2026/163 of 2 Dec 2026; bids open 5 Jan 2027. The same study covers a Pink Line extension from Nagawara to the airport, close to the Thanisandra airport route here.',
+    forText='A second airport line, from the east. Serves Budigere Cross, Budigere and the Aerospace Park, and meets the Hoskote line at Kattamanallur Gate.',
+    againstText='Only a feasibility study has been tendered. Much of the route runs through villages and new layouts with few people today. The Blue Line already reaches the airport.',
+    sources=TSRC)
+add('whitefield_link', 'Dommasandra to Kattamanallur Gate', '#b5651d', 'outward', spec([st('red', 'Dommasandra'), ('Varthur', 12.9407, 77.747), ('Varthur Kodi', 12.9564, 77.7456), ('Hagadur', 12.9649, 77.7559),
+    st('purple', 'Whitefield (Kadugodi)'), ('Kannamangala', 13.0245, 77.7674), ('Kattamanallur Gate', 13.0518, 77.7641)], n=11, auto_prefix='Whitefield Rd'),
+    km=21, cost=7350, costEst=True, costNote=EST, status='Detailed project report tendered (Dec 2026)', target='Not set', route='Dommasandra (Sarjapur Road) to Kattamanallur Gate (Old Madras Road) via Varthur and Whitefield',
+    build='About 11 stations (indicative)', proposedBy='BMRCL (tender of 2 Dec 2026)', stationsNote=TEND,
+    note='BMRCL request for proposal BMRCL/DPR/Two Corridors/Consultancy/2026/162 of 2 Dec 2026; bids open 5 Jan 2027. The same tender covers Vellara Junction to Varthur Kodi, close to the Old Airport Road line here.',
+    forText='A north-south link on the east side: Sarjapur Road (Red Line at Dommasandra), Varthur, Whitefield (Purple Line) and Old Madras Road, without going through the centre.',
+    againstText='Only the detailed project report has been tendered. No approval or money yet. Between Dommasandra and Kadugodi it runs close to the planned South-east arc.',
+    sources=TSRC)
+
 
 for L in LINES:
     if L['id'] in ('tumakuru', 'bidadi', 'harohalli', 'hosur', 'devanahalli', 'doddaballapur', 'southarc'): L['headway'] = 10   # far outward metro lines: a train every 10 minutes (assumption)

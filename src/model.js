@@ -92,6 +92,7 @@ export function createModel(D, skimBuf, CAL = null) {
   const [cLat0, cLng0] = city.centre || [D.pop.north - D.pop.rows * D.pop.dy / 2, D.pop.west + D.pop.cols * D.pop.dx / 2];
   const counted = new Set(D.lines.filter(l => l.counted).map(l => l.id));   // lines that have real station counts
   const lines = D.lines, lineById = Object.fromEntries(lines.map(l => [l.id, l]));
+  const STAGE = { open: 0, uc: 1, approved: 2, sub: 2 }, lineOrder = new Map(lines.map((l, n) => [l.id, n]));   // for where a shared station sits (hubs, below)
   // ---------- platforms and track links (fixed)
   const P = [], links = [];
   for (const L of lines) {
@@ -119,7 +120,12 @@ export function createModel(D, skimBuf, CAL = null) {
   const hubOf = P.map((_, i) => find(i)), hubIds = [...new Set(hubOf)], hubIndex = new Map(hubIds.map((h, n) => [h, n]));
   const H = hubIds.map(h => {
     const m = members[h]; const open = m.find(x => counted.has(P[x].line));
-    return { id: hubIndex.get(h), plats: m, lat: m.reduce((s, x) => s + P[x].lat, 0) / m.length, lng: m.reduce((s, x) => s + P[x].lng, 0) / m.length, name: P[open ?? m[0]].name, obsName: open != null ? P[open].name : null };
+    // A shared station sits where its most advanced line puts it (open, then being built, then approved or suburban rail, then the rest);
+    // between lines at the same stage, the one listed first in the city pack. So a line that is added later (at the end of the list)
+    // joins a station but never moves it: today's city, the fit and the numbers of every older line stay exactly as they were.
+    const rank = x => STAGE[lineById[P[x].line].cat] ?? 3, best = Math.min(...m.map(rank)), top = m.filter(x => rank(x) === best), first = Math.min(...top.map(x => lineOrder.get(P[x].line)));
+    const w = best === 0 ? top : top.filter(x => lineOrder.get(P[x].line) === first);   // open today: the average of the open platforms (as fitted)
+    return { id: hubIndex.get(h), plats: m, lat: w.reduce((s, x) => s + P[x].lat, 0) / w.length, lng: w.reduce((s, x) => s + P[x].lng, 0) / w.length, name: P[open ?? m[0]].name, obsName: open != null ? P[open].name : null };
   });
   P.forEach(p => p.hub = hubIndex.get(hubOf[p.i]));
   const through = (a, b) => lineById[a].through === b || lineById[b].through === a;

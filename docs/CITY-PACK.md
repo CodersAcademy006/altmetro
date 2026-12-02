@@ -102,6 +102,10 @@ A line:
 | `origin` | Who stands behind it: `official`, `gov`, `citizen` (used by "What people chose") |
 | texts | `status`, `target`, `opened`, `route`, `note`, `forText`, `againstText`, `proposedBy`, `official` (forecast), `officialNote`, `sources` (links) |
 
+**Shared stations.** Stations of different lines that are less than 600 m apart (or 1.5 km with the same name) are one station, where riders change lines.
+It sits where its most advanced line puts it: open today, then being built, then approved or `sub`, then the rest; between lines at the same stage, the one listed first.
+So add new lines at the end of `lines`: they join stations without moving them, and today's city, the fit and the numbers of older lines stay the same.
+
 ## nature.json (optional)
 
 The cost to nature of building each line that is not open: trees cut or moved, and the lakes, wetlands, streams and drains the track touches.

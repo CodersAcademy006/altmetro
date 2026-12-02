@@ -76,7 +76,7 @@ Each open station has a fitted constant so the model matches its real count. New
 | Suburban rail, a train every 40 to 75 min | 832 riders per km | 500 to 670 (Hyderabad MMTS) | no |
 | Suburban rail, a train every 7 to 15 min | 2,145 riders per km | 2,300 to 4,900 (Chennai) | no |
 
-Tests: `node scripts/test.mjs` (267 logic checks: accounting, every line alone, every world lever, the city by year, suburban rail, extreme worlds, the clock, the cost to nature),
+Tests: `node scripts/test.mjs` (284 logic checks: accounting, every line alone, every world lever, the city by year, suburban rail, extreme worlds, the clock, the cost to nature, new lines change no older result),
 `node scripts/test.mjs demo` (the same checks on the made-up city) and `node scripts/test-plans.mjs` (81 checks of the plan box and both servers).
 
 ## Files
@@ -146,7 +146,7 @@ cd .. && node scripts/calibrate.mjs && node scripts/test.mjs && node scripts/tes
 ```
 
 Run the Overpass downloads one at a time. Two at once overwrite each other's files.
-To add or change a future line, edit the `add(...)` calls in `scripts/build_data.py` (and `build_suburban.py` for a railway route), then run the last steps from `build_data.py` on, including `build_nature.py`. Official tree counts and lake reports live in `scripts/build_nature.py` (sources: `research/nature.md`).
+To add or change a future line, edit the `add(...)` calls in `scripts/build_data.py` (and `build_suburban.py` for a railway route), then run the last steps from `build_data.py` on, including `build_nature.py`. Official tree counts and lake reports live in `scripts/build_nature.py` (sources: `research/nature.md`). Add a new line at the end of the list (after the suburban lines): a station it shares with an older line then stays where the older line put it, so today's city, the fit and every older line keep their numbers (`node scripts/test.mjs` checks this). Then run `node scripts/build-roadworks.mjs`, `node scripts/known-lines.mjs` and the tests.
 After any change to `src/model.js`, run `node scripts/calibrate.mjs` and `node scripts/test.mjs`.
 The large raw downloads are not in the repository (OpenStreetMap extracts in `research/osm/`, `routes.json`, `ways.json`, and the BMRCL files in `research/bmrcl/`, see `research/bmrcl/DATA.md`). The first lines above fetch the OpenStreetMap files again.
 

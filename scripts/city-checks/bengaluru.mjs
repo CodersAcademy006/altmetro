@@ -40,3 +40,14 @@ export function natureTests({ M, ok, D, OPEN, WORLD0, today, planNature }) {
   ok(iblur && iblur.near > 0 && iblur.over === 0, 'nature: Blue 2A runs beside Iblur Lake on the Outer Ring Road, not over its water');
   ok(N.lines.pinkug.lakes.filter(w => !w.under).length === 0, 'nature: Pink underground: no lake near (as in its project report)');
 }
+
+// The two corridors of BMRCL's tenders of 2 Dec 2026 meet the lines they should, at the right stations
+export function networkTests({ M, ok }) {
+  const meets = (a, b) => M.H.filter(h => h.plats.some(i => M.P[i].line === a) && h.plats.some(i => M.P[i].line === b)).map(h => h.name);
+  ok(meets('airport_east', 'blue2b').some(n => /KIAL/.test(n)), 'Kattamanallur Gate to Airport meets the Blue Line at the airport terminals');
+  ok(['Budigere Cross', 'Kattamanallur Gate'].every(n => meets('airport_east', 'hoskote').includes(n)), 'it meets the Hoskote line at Budigere Cross and Kattamanallur Gate');
+  ok(meets('whitefield_link', 'purple').some(n => /Whitefield/.test(n)) && meets('whitefield_link', 'red').includes('Dommasandra'), 'Dommasandra to Kattamanallur Gate meets the Purple Line at Whitefield and the Red Line at Dommasandra');
+  ok(meets('whitefield_link', 'airport_east').includes('Kattamanallur Gate'), 'the two tender corridors meet at Kattamanallur Gate');
+  const hos = M.lineById.hoskote.stations, bc = hos.find(s => s.name === 'Budigere Cross'), kg = hos.find(s => s.name === 'Kattamanallur Gate');
+  ok(Math.abs(bc.lat - 13.0462) < 0.002 && Math.abs(kg.lng - 77.7641) < 0.003, 'the Hoskote line has Budigere Cross and Kattamanallur Gate at their real junctions');
+}

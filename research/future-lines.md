@@ -278,6 +278,22 @@ General criticism for all of section C:
 
 ---
 
+### C14. Kattamanallur Gate - Kempegowda International Airport (via Budigere Cross, Budigere, Aerospace Park)
+
+- **Status:** FEAS TENDERED. BMRCL request for proposal BMRCL/FSR/Two Corridors/Consultancy/2026/163, dated 02.12.2026: "Preparation of Feasibility Study Report for Metro Rail Corridor of Length 50 km, namely (i) Kattamanallur Gate to Kempegowda International Airport (Length 25 km) & (ii) Extension of Pink Line from Nagawara to Kempegowda International Airport (Length 25 km)". Tender fee Rs 11,800; EMD Rs 2,00,000; documents 02.12.2026 to 04.01.2027 (5:30 pm) on the KPPP portal; bids open 05.01.2027. Source: the tender notice as posted on X by @Maheshbr4U (2 Dec 2026), with an indicative map. **Not confirmed** from a primary source on 2 Dec 2026: BMRCL's tender page (tenderb.bmrc.co.in) did not list it at 9:15 am; KPPP search needs a CAPTCHA; no news report yet.
+- **Length:** 25 km (tender). Road route Kattamanallur Gate flyover - Budigere Cross - Budigere Road - Budigere - Aerospace Park: about 21 km to the Aerospace Park (Google route in the same post).
+- **Stations:** not published. In the simulator: Kattamanallur Gate, Budigere Cross, Mandur, Budigere, Arebinnamangala, Aerospace Park, KIAL Terminals, plus places in between named from the map (indicative).
+- **Related:** Kattamanallur Gate and Budigere Cross are stations of the KR Puram - Hoskote extension (C7). The 2020 mobility plan had a "Katamnallur Gate - Sarjapur Road - Hebbal" Metrolite line. The Nagawara - airport part of the same study is close to D7 (Thanisandra airport route).
+- **Cost, ridership:** not published. Simulator: Rs 350 crore per km estimate.
+
+### C15. Dommasandra - Kattamanallur Gate via Whitefield
+
+- **Status:** DPR TENDERED. BMRCL request for proposal BMRCL/DPR/Two Corridors/Consultancy/2026/162, dated 02.12.2026: "Preparation of Detailed Project Report (DPR) for Metro Rail Corridor (Two Corridors) - (i) Dommasandra to Kattamanallur Gate via Whitefield (length 21 km) and (ii) Vellara Junction to Varthur Kodi (Length 17 km)". Same fees, dates and source as C14. **Not confirmed** from a primary source on 2 Dec 2026 (see C14).
+- **Length:** 21 km (tender). Road route about 22.9 km (Google route in the same post).
+- **Stations:** not published. In the simulator: Dommasandra (Red Line), Gunjur, Varthur, Varthur Kodi, Hagadur, Ambedkar Nagar, Whitefield (Kadugodi) (Purple Line), Seegehalli, Kannamangala, Konadasapura, Kattamanallur Gate (indicative).
+- **Related:** between Dommasandra and Kadugodi it runs close to the South-east arc (C6). The other corridor of the same tender, Vellara Junction - Varthur Kodi, is close to the Old Airport Road line (D-section, "oar" in the simulator).
+- **Cost, ridership:** not published. Simulator: Rs 350 crore per km estimate.
+
 ## D. In-city gap-fill lines (citizen / expert demand)
 
 ### D1. Inner Ring Line (Inner Ring Road loop metro, "Line 9", colour Aqua on Wikipedia)
@@ -387,6 +403,8 @@ General criticism for all of section C:
 | C8 | Doddajala - Devanahalli | FEAS | 10-13.6 | not found | not found | not found |
 | C10 | Yelahanka - Doddaballapur | ANNOUNCED | ~40 (distance) | not found | not found | after 3A |
 | C11 | Kogilu Cross - Rajanukunte | DEMAND (2018 plan) | 10.6 | not found | not found | not found |
+| C14 | Kattamanallur Gate - KIA via Budigere | FEAS TENDERED (Dec 2026, not confirmed) | 25 | not found | not found | not found |
+| C15 | Dommasandra - Kattamanallur Gate via Whitefield | DPR TENDERED (Dec 2026, not confirmed) | 21 | not found | not found | not found |
 | D1 | Inner Ring Line | DEMAND (CMP 2020), on hold | 34 | 23 | ~10,000 [uncertain] | not found |
 | D2 | MG Road - Hope Farm (Old Airport Rd) | ANNOUNCED 2023 | 16 | not found | 9,600 | 2032 (plan) |
 | D3 | Hosakerehalli - Marathahalli | SHELVED 2018 / awaiting priority | 21 | not found | not found | not found |

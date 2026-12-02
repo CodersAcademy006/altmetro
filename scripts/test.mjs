@@ -100,6 +100,14 @@ if (city.day) { const { dayFactors, cityNow, timeText } = await import('../src/c
   ok(Math.abs(dy.metro.reduce((s, v) => s + v, 0) - 100) < 2, 'clock: hourly metro shares add up to about 100%');
   const n = cityNow('Asia/Kolkata', new Date('2026-12-01T12:31:00Z')); ok(n.min === 18 * 60 + 1 && n.dow === 2 && n.date === 'Tue 1 Dec', `clock: Bengaluru time from UTC (${JSON.stringify(n)})`);
   ok(timeText(0) === '12:00 am' && timeText(13 * 60 + 5) === '1:05 pm', 'clock: time text'); }
+// ---- lines added at the end of the list change nothing that was there: not today's city, not any older line (model.js, hubs)
+{ const tail = M.lines.slice(-2); if (tail.every(l => l.cat !== 'open')) {
+  const D2 = structuredClone(D); D2.lines = D2.lines.slice(0, -2); const M2 = createModel(D2, skim, CAL), O2 = M2.lines.filter(l => l.cat === 'open').map(l => l.id), t2 = M2.scenario(O2);
+  const same = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
+  ok(same(t2.journeys, today.journeys) && same(t2.totals.priv, today.totals.priv), `lines added at the end (${tail.map(l => l.id).join(', ')}) do not change today's city`);
+  const older = M2.lines.filter(l => l.cat !== 'open' && M.lines.find(x => x.id === l.id)), shared = older.filter(l => M.H.some(h => h.plats.some(i => M.P[i].line === l.id) && h.plats.some(i => tail.some(t => t.id === M.P[i].line))));
+  const check = (shared.length ? shared : older).slice(0, 6), moved = check.filter(l => !same(M.scenario([...OPEN, l.id], WORLD0, today).journeys, M2.scenario([...O2, l.id], M2.WORLD0, t2).journeys));
+  ok(!moved.length, `older lines that share a station with them keep their numbers (${check.map(l => l.id).join(', ')})` + (moved.length ? ': changed ' + moved.map(l => l.id).join(', ') : '')); } }
 // ---- cost to nature (nature.json): pack cleaning and plan totals
 { const { cleanNature } = await import('../src/pack-check.js'), { planNature, lineNature, touches, isClose } = await import('../src/nature.js');
   const ids = new Set(['a', 'b']), raw = { nearM: 30, rates: { elev: 100 }, lines: {
@@ -123,5 +131,6 @@ if (city.day) { const { dayFactors, cityNow, timeText } = await import('../src/c
     ok(OPEN.every(id => !planNature(NN, [id])), 'nature: open lines are not counted');
     ok(['pinkug', 'irr'].every(id => !NN.lines[id] || NN.lines[id].lakes.every(w => w.under)), 'nature: an underground line touches no lake (it passes under)');
     if (extra && extra.natureTests) extra.natureTests({ M, ok, D, OPEN, WORLD0, today, planNature }); } }
+if (extra && extra.networkTests) extra.networkTests({ M, ok, D });
 console.log(`${pass} passed, ${fail} failed. today: ${Math.round(today.journeys)} journeys in ${tToday} ms; official plan first years +${Math.round(i1.dJ)}, long run +${Math.round(i2.dJ)}; fare elasticity ${(eFare / 0.2).toFixed(2)}, frequency elasticity ${(eFreq / 0.25).toFixed(2)}`);
 process.exit(fail ? 1 : 0);
