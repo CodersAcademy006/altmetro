@@ -1,8 +1,9 @@
 :root{color-scheme:dark;
   --bg:#0b0f17; --panel:rgba(14,19,29,.92); --line:rgba(255,255,255,.09); --ink:#eef2f8; --dim:#9aa6b8; --mute:#6b7689;
-  --good:#39d98a; --bad:#ff6b6b; --warn:#ffc857; --accent:#7cc4ff;
+  --good:#39d98a; --bad:#ff6b6b; --warn:#ffc857; --accent:#7cc4ff; --interchange:#dfe6f1;
   --r:14px; --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
+:root[data-theme="light"]{color-scheme:light;--bg:#eef2f7;--panel:rgba(255,255,255,.94);--line:rgba(25,38,57,.14);--ink:#182230;--dim:#536174;--mute:#718096;--good:#16834f;--bad:#c43d3d;--warn:#9a6700;--accent:#1769aa;--interchange:#5b6b80}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
 h1,h2,h3,p{margin:0}
@@ -14,6 +15,8 @@ a{color:var(--accent)}
 body{--pt:98px;--pl:364px;--pr:372px}
 body.no-left{--pl:12px}body.no-right{--pr:12px}
 .maplibregl-ctrl-bottom-right{right:var(--pr)}.maplibregl-ctrl-attrib{background:rgba(10,14,22,.7)!important;color:#8b97a9}.maplibregl-ctrl-attrib a{color:#8b97a9}
+:root[data-theme="light"] .maplibregl-ctrl-attrib{background:rgba(255,255,255,.88)!important;color:#536174}
+:root[data-theme="light"] .maplibregl-ctrl-attrib a{color:#365a7b}
 
 /* top bar */
 #top{position:absolute;left:12px;right:12px;top:12px;height:74px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);z-index:5}
@@ -141,6 +144,26 @@ table.t th{color:var(--mute);font-weight:600}
 .maplibregl-popup-content{background:#f4f6fa;color:#10141c;border-radius:10px;padding:7px 10px;font:600 12.5px var(--font);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .maplibregl-popup-content small{display:block;font-weight:500;color:#566176}
 .maplibregl-popup-tip{border-top-color:#f4f6fa!important;border-bottom-color:#f4f6fa!important}
+:root[data-theme="light"] .budget-row select,:root[data-theme="light"] .ask select{background:#fff;color:var(--ink)}
+:root[data-theme="light"] .modal-box{background:#fff}
+:root[data-theme="light"] .modal-box p,:root[data-theme="light"] .modal-box li,:root[data-theme="light"] table.t td,:root[data-theme="light"] table.t th,:root[data-theme="light"] .keys,:root[data-theme="light"] .ask label{color:#354254}
+:root[data-theme="light"] #year{color:rgba(24,34,48,.82);text-shadow:0 2px 12px rgba(255,255,255,.8)}
+:root[data-theme="light"] kbd{border-color:rgba(25,38,57,.22);background:rgba(25,38,57,.05)}
+:root[data-theme="light"] .crow .nm{color:#354254}
+:root[data-theme="light"] .crow:hover .nm{color:#182230}
+:root[data-theme="light"] .modal-box code{background:rgba(25,38,57,.08)}
+:root[data-theme="light"] #tour .tour-card{background:#fff}
+:root[data-theme="light"] #tour p{color:#354254}
+:root[data-theme="light"] .thanks{color:#17633d}
+/* light mode: the dark theme lights things up with see-through white; here they are darkened with see-through ink */
+:root[data-theme="light"] .btn:not(.primary){background:rgba(25,38,57,.03)}
+:root[data-theme="light"] .btn:not(.primary):hover,:root[data-theme="light"] .chip:hover,:root[data-theme="light"] .card:hover,:root[data-theme="light"] .tabs .fold:hover{background:rgba(25,38,57,.07)}
+:root[data-theme="light"] .chip,:root[data-theme="light"] .card,:root[data-theme="light"] .mission,:root[data-theme="light"] .wsum{background:rgba(25,38,57,.025)}
+:root[data-theme="light"] .tabs button.on,:root[data-theme="light"] .chipbar button.on,:root[data-theme="light"] #mtabs button.on,:root[data-theme="light"] .seg button.on,:root[data-theme="light"] .clk-row .seg button.on{background:rgba(25,38,57,.1)}
+:root[data-theme="light"] .seg button.on{border-color:rgba(25,38,57,.3)}
+:root[data-theme="light"] .card.sel{border-color:rgba(25,38,57,.45)}
+:root[data-theme="light"] .bar,:root[data-theme="light"] .row .bx,:root[data-theme="light"] .clk-row .seg,:root[data-theme="light"] .grade .g{background:rgba(25,38,57,.07)}
+:root[data-theme="light"] .sw-toggle{background:#c5cdd8}:root[data-theme="light"] .sw-toggle::after{background:#fff}
 
 @media (max-width:1180px){#kpis{grid-template-columns:repeat(3,1fr)}#top{height:auto;padding:10px 16px;flex-wrap:wrap}.kpi .s{display:none}.kpi .v{font-size:17px}.brand{min-width:0}}
 /* hide and show the panels */

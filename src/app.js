@@ -49,18 +49,33 @@ const feat = (properties, type, coordinates) => ({ type: 'Feature', properties, 
 const ease = t => 1 - Math.pow(1 - t, 3);
 
 // ------------------------------------------------------------------ map
-async function baseStyle() {
+// The base map follows the theme: OpenFreeMap "dark" or "positron" (same fonts, icons and sources), or CARTO dark_all / light_all as the fallback
+const theme = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+async function baseStyle(t = theme()) {
   try {
-    const r = await fetch('https://tiles.openfreemap.org/styles/dark'); if (!r.ok) throw 0; const st = await r.json();
+    const r = await fetch('https://tiles.openfreemap.org/styles/' + (t === 'light' ? 'positron' : 'dark')); if (!r.ok) throw 0; const st = await r.json();
     for (const l of st.layers) if (l.type === 'symbol' && /poi|housenumber|shield|airport/i.test(l.id)) l.layout = { ...l.layout, visibility: 'none' };
     return st;
   } catch (e) {
-    return { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { base: { type: 'raster', tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png', 'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'], tileSize: 256, attribution: '© OpenStreetMap contributors © CARTO' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
+    return { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { base: { type: 'raster', tiles: ['a', 'b'].map(x => `https://${x}.basemaps.cartocdn.com/${t === 'light' ? 'light' : 'dark'}_all/{z}/{x}/{y}@2x.png`), tileSize: 256, attribution: '© OpenStreetMap contributors © CARTO' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
   }
 }
-let map;
+let map, baseIds = new Set(), baseTheme = '';
+// Swap only the base map layers. The lines, stations and other layers of the site stay as they are.
+async function setBaseMap(t) {
+  if (!map || t === baseTheme) return; baseTheme = t;
+  const st = await baseStyle(t); if (t !== baseTheme) return;   // the theme changed again while the style loaded
+  const before = map.getStyle().layers.find(l => !baseIds.has(l.id))?.id;
+  for (const id of baseIds) if (map.getLayer(id)) map.removeLayer(id);
+  for (const [k, src] of Object.entries(st.sources)) { const old = map.getStyle().sources[k];
+    if (old && JSON.stringify(old) !== JSON.stringify(src)) map.removeSource(k);
+    if (!map.getSource(k)) map.addSource(k, src); }
+  for (const l of st.layers) map.addLayer(l, before);
+  baseIds = new Set(st.layers.map(l => l.id));
+}
 async function initMap() {
-  map = new maplibregl.Map({ container: 'map', style: await baseStyle(), center: MAPV.center, zoom: MAPV.zoom ?? 10.5, minZoom: MAPV.minZoom ?? 8, maxZoom: MAPV.maxZoom ?? 16, maxPitch: 60, attributionControl: false });
+  const base = await baseStyle(); baseIds = new Set(base.layers.map(l => l.id)); baseTheme = theme();
+  map = new maplibregl.Map({ container: 'map', style: base, center: MAPV.center, zoom: MAPV.zoom ?? 10.5, minZoom: MAPV.minZoom ?? 8, maxZoom: MAPV.maxZoom ?? 16, maxPitch: 60, attributionControl: false });
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: [BRAND.attribution ? esc(BRAND.attribution) : '', 'Built by <a href="https://sandeepkelvadi.com" target="_blank" rel="author">Sandeep Kelvadi</a>'].filter(Boolean) }), 'bottom-right');   // the map shows this as HTML: escape it
   if (DEBUG) window._map = map;
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
@@ -289,6 +304,17 @@ export function setView(ch) { Object.assign(V, ch); applyView(); try { localStor
 if (innerHeight < 900 || innerWidth <= 1180) S.legendOpen = false;   // the map key starts folded where room is short
 new ResizeObserver(() => document.body.style.setProperty('--chipH', $('#layers').offsetHeight + 'px')).observe($('#layers'));   // the map key sits above the layer buttons, which can wrap onto two rows
 applyView(); new ResizeObserver(() => { applyView(); if (map) map.setPadding(mapPad()); }).observe($('#top'));
+const themeButton = $('#btn-theme');
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = theme === 'light' ? 'Dark mode' : 'Light mode';
+  themeButton.title = `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`;
+  themeButton.setAttribute('aria-pressed', String(theme === 'light'));
+  try { localStorage.setItem('metroluru.theme', theme); } catch (e) { /* theme still works for this page */ }
+  setBaseMap(theme);
+}
+setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+themeButton.onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 $('#btn-top').onclick = () => setView({ top: !V.top });
 $('#open-left').onclick = () => setView({ left: true }); $('#open-right').onclick = () => setView({ right: true }); $('#btn-panels').onclick = () => setView({ zen: false });
 document.querySelectorAll('.tabs .fold').forEach(b => { b.onclick = () => setView({ [b.dataset.fold]: false }); });

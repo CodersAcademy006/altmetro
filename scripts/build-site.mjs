@@ -40,9 +40,9 @@ const id = hash.digest('hex').slice(0, 12), A = `a/${id}/`;
 let html = read('index.html').toString();
 const swap = (from, to) => { if (!html.includes(from)) throw new Error('index.html changed: cannot find ' + from); html = html.replace(from, to); };
 swap('href="favicon.svg"', `href="${A}favicon.svg"`); swap('href="vendor/maplibre-gl.css"', `href="${A}vendor/maplibre-gl.css"`); swap('href="style.css"', `href="${A}style.css"`);
-swap('src="vendor/maplibre-gl.js"', `src="${A}vendor/maplibre-gl.js"`); swap('src="src/app.js"', `src="${A}src/app.js"`);
+swap('src="vendor/maplibre-gl.js"', `src="${A}vendor/maplibre-gl.js"`); swap('src="src/app.js"', `src="${A}src/app.js"`); swap('src="src/theme.js"', `src="${A}src/theme.js"`);
 swap('<html lang="en">', '<html lang="en" data-gz="1">');
-const mods = [...files.keys()].filter(p => p.startsWith('src/') && p !== 'src/sim-worker.js'), pack = f => `${A}cities/${DEFAULT_CITY}/${f}`;
+const mods = [...files.keys()].filter(p => p.startsWith('src/') && p !== 'src/sim-worker.js' && p !== 'src/theme.js'), pack = f => `${A}cities/${DEFAULT_CITY}/${f}`;
 const hints = [...mods.map(p => `<link rel="modulepreload" href="${A}${p}">`),
   ...['city.json', 'data.json', 'calibration.json'].map(f => `<link rel="preload" as="fetch" crossorigin href="${pack(f)}">`),
   ...(site ? [`<link rel="canonical" href="${site}/">`, `<meta property="og:url" content="${site}/">`] : []),
