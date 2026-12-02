@@ -79,6 +79,8 @@ async function initMap() {
   map = new maplibregl.Map({ container: 'map', style: base, center: MAPV.center, zoom: MAPV.zoom ?? 10.5, minZoom: MAPV.minZoom ?? 8, maxZoom: MAPV.maxZoom ?? 16, maxPitch: 60, attributionControl: false });
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: [BRAND.attribution ? esc(BRAND.attribution) : '', 'Built by <a href="https://sandeepkelvadi.com" target="_blank" rel="author">Sandeep Kelvadi</a>'].filter(Boolean) }), 'bottom-right');   // the map shows this as HTML: escape it
   if (DEBUG) window._map = map;
+  const foldCredits = () => { const at = document.querySelector('.maplibregl-ctrl-attrib'); if (at && !wide()) { at.removeAttribute('open'); at.classList.remove('maplibregl-compact-show'); } };   // phone: credits behind the (i) button, not over the map
+  map.once('load', foldCredits); map.on('resize', () => setTimeout(foldCredits, 0));
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
   map.setPadding(mapPad());
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('style.load', r));
@@ -99,7 +101,7 @@ async function initMap() {
   map.addLayer({ id: 'lakehits', type: 'circle', source: 'lakehits', paint: { 'circle-radius': z(9, 20), 'circle-color': 'rgba(34,211,238,0.25)', 'circle-stroke-color': '#22d3ee', 'circle-stroke-width': ['case', ['get', 'hit'], 2.5, 1.2], 'circle-stroke-opacity': ['case', ['get', 'hit'], 1, 0.6] } });   // where the selected line touches a lake
   map.addLayer({ id: 'stations', type: 'circle', source: 'stations', paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['get', 'r9'], 13, ['get', 'r13']], 'circle-color': ['get', 'fill'],
-    'circle-opacity': ['case', ['get', 'ghost'], 0, 0.92], 'circle-stroke-color': ['case', ['get', 'sel'], '#ffffff', ['get', 'color']], 'circle-stroke-width': ['case', ['get', 'sel'], 3, ['get', 'ghost'], 1, 1.6], 'circle-stroke-opacity': ['case', ['get', 'ghost'], 0.5, 1] } });
+    'circle-opacity': ['case', ['get', 'ghost'], 0, 0.92], 'circle-stroke-color': ['case', ['get', 'sel'], MARK().ring, ['get', 'color']], 'circle-stroke-width': ['case', ['get', 'sel'], 3, ['get', 'ghost'], 1, 1.6], 'circle-stroke-opacity': ['case', ['get', 'ghost'], 0.5, 1] } });
   map.addLayer({ id: 'station-labels', type: 'symbol', source: 'stations', minzoom: 11.6, filter: ['!', ['get', 'ghost']], layout: { 'text-field': ['get', 'short'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'symbol-sort-key': ['-', 0, ['get', 'board']] }, paint: { 'text-color': '#e8edf5', 'text-halo-color': '#0b0f17', 'text-halo-width': 1.4 } });
 
   const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
@@ -114,6 +116,7 @@ async function initMap() {
   pick('works-icon', p => select({ type: p.type, id: p.id }, false, true)); pick('works-hit', p => select({ type: p.type, id: p.id }, false, true));
   pick('stations', p => select(p.ghost ? { type: 'line', id: p.line } : { type: 'station', id: p.h }, false, true));
   pick('lines-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('ghost-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('corr-hit', p => select({ type: 'corridor', id: p.id }, false, true));
+  themeMarks();   // the layers above are made with the dark map's colours; set the colours of the theme in use
 }
 
 // ------------------------------------------------------------------ map data
@@ -135,7 +138,7 @@ function drawStations() {
   const f = [], maxB = VIEW.stationMax, showR = S.layers.riders;
   for (const hb of S.sc.hubs) {
     const L = M.lineById[hb.lines[0]], r = showR ? 2.2 + 13 * Math.sqrt(Math.min(1, hb.board / maxB)) : 3.2, sel = S.sel?.type === 'station' && S.sel.id === hb.h, multi = hb.lines.length > 1;
-    f.push(feat({ h: hb.h, name: hb.name, short: short(hb.name), board: Math.round(hb.board), color: multi ? '#ffffff' : L.color, fill: multi ? '#0b0f17' : L.color, r9: r * 0.55, r13: r * 1.5, ghost: false, sel }, 'Point', [hb.lng, hb.lat]));
+    f.push(feat({ h: hb.h, name: hb.name, short: short(hb.name), board: Math.round(hb.board), color: multi ? MARK().ring : L.color, fill: multi ? MARK().fill : L.color, r9: r * 0.55, r13: r * 1.5, ghost: false, sel }, 'Point', [hb.lng, hb.lat]));
   }
   for (const L of CAND) if (!S.chosen.has(L.id)) for (const s of L.stations) f.push(feat({ name: s.name, line: L.id, color: L.color, fill: L.color, r9: 1.2, r13: 4, ghost: true, sel: false, board: 0 }, 'Point', [s.lng, s.lat]));
   map.getSource('stations').setData(fc(f));
@@ -169,11 +172,11 @@ const ico = (svg, w) => { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
 function drawLegend() {
   const L = S.layers, ramp = 'linear-gradient(90deg,#213a5c,#2f7f8f,#e2b93b,#ff6b4a)', row = (pic, text) => h`<div class="lg"><span class="ics">${pic}</span><span>${text}</span></div>`;
   put($('#legend'), h`<details${S.legendOpen === false ? '' : ' open'}><summary>Map key</summary>
-    ${L.riders && h`${row(h`<svg width="40" height="16"><circle cx="5" cy="8" r="3" fill="#b04ad8"/><circle cx="17" cy="8" r="5" fill="#b04ad8"/><circle cx="32" cy="8" r="7" fill="#b04ad8"/></svg>`, 'Circle size = boardings a day. Dark centre = interchange.')}
+    ${L.riders && h`${row(h`<svg width="40" height="16"><circle cx="5" cy="8" r="3" fill="#b04ad8"/><circle cx="17" cy="8" r="5" fill="#b04ad8"/><circle cx="32" cy="8" r="7" fill="#b04ad8"/></svg>`, `Circle size = boardings a day. ${MARK().word} centre = interchange.`)}
       ${row(h`${ico(ART.person('#ef6f6c', '#c98f62', 0), 7)}${ico(ART.person('#4f8fe8', '#a9714a', 1), 7)}${ico(ART.person('#f2c029', '#e0b08a', 0), 7)}`, 'Riders on foot. More riders, more figures. Zoom in.')}`}
     ${L.trains && row(h`${ico(ART.metroCoach('#b04ad8', false), 20)}${ico(ART.metroCoach('#b04ad8', true), 20)}`, 'One model = one train. Shorter gaps, more trains.')}
     ${L.traffic && h`${row(h`<span class="ramp" style="background:linear-gradient(90deg,#b8473f,#c9832e,#c9c13a,#39d98a)"></span>`, 'Road: red = no relief, green = 15% fewer vehicles.')}
-      ${row(h`${MIX.scooter > 0 ? ico(ART.scooter('#d9534f', '#1b2027'), 11) : ''}${MIX.car > 0 ? ico(ART.car('#eef1f5'), 15) : ''}${MIX.auto > 0 ? ico(ART.auto(), 12) : ''}`, 'Vehicles follow the traffic and speed of each road: a normal day worked out from counts, not live traffic.')}`}
+      ${row(h`${MIX.scooter > 0 ? ico(document.documentElement.dataset.theme === 'light' ? ART.scooter('#d9534f', '#1b2027') : ART.scooter('#f2c029', '#e8edf5'), 11) : ''}${MIX.car > 0 ? ico(ART.car('#eef1f5'), 15) : ''}${MIX.auto > 0 ? ico(ART.auto(), 12) : ''}`, 'Vehicles follow the traffic and speed of each road: a normal day worked out from counts, not live traffic.')}`}
     ${L.crowd && row(h`<span class="ramp" style="background:linear-gradient(90deg,#3b82f6,#39d98a,#ffc857,#ff5a4d)"></span>`, 'Peak load: blue = empty, red = over capacity.')}
     ${L.people && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, `People per cell (${VIEW.cellLabel}) in ${S.world.year}.`)}${row(h`${ico(ART.house(), 12)}${ico(ART.block(), 11)}${ico(ART.tower(), 10)}`, 'Low, medium, high density.')}`}
     ${L.jobs && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, 'Jobs per cell. An estimate, not a count.')}${row(h`${ico(ART.shop(), 14)}${ico(ART.office(), 10)}`, 'Some jobs, many jobs.')}`}
@@ -274,6 +277,7 @@ export function toggle(id) {
   setChosen([...ids]); if (ids.has(id)) select({ type: 'line', id }, false);
 }
 export function select(sel, fly = true, show = fly) {
+  if (show && !wide() && snap === 'peek') { snap = 'half'; if (map) map.setPadding(mapPad()); springTo(snapY('half')); }   // phone: open the sheet half way; the map makes room at once, so the fly below fits the free part
   S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations(); drawWorks(map);
   if (fly && (sel.type === 'work' || sel.type === 'pastwork')) { const w = sel.type === 'work' ? M.works.find(x => x.id === sel.id) : null; if (w) map.easeTo({ center: [w.at[1], w.at[0]], zoom: Math.max(map.getZoom(), 13.2), duration: 900 }); }
   if (fly && sel.type === 'line') { const L = M.lineById[sel.id], b = new maplibregl.LngLatBounds(); L.path.forEach(p => b.extend([p[1], p[0]])); map.fitBounds(b, { duration: 900, maxZoom: 12.5, padding: 40 }); }
@@ -297,28 +301,37 @@ export function setWorld(w) { S.world = { ...S.world, ...w }; if ('year' in w ||
 const wide = () => innerWidth > 860;
 function mapPad() { const top = V.zen ? 0 : $('#top').offsetHeight + 12;
   if (wide()) return { left: V.zen || !V.left ? 0 : 350, right: V.zen || !V.right ? 0 : 364, top, bottom: V.zen ? 0 : 50 };
-  return { left: 0, right: 0, top, bottom: V.zen ? 0 : document.body.classList.contains('min') ? 110 : Math.round(innerHeight * 0.42) + 110 }; }
+  if (side()) return { left: V.zen ? 0 : sheetEl.getBoundingClientRect().width + 8, right: 0, top: V.zen ? 0 : top + 40, bottom: 0 };
+  return { left: 0, right: 0, top: V.zen ? 0 : top + 40, bottom: V.zen ? 0 : Math.max(0, innerHeight - snapY(snap)) + 8 }; }   // below the clock and "Layers", above the sheet
 // ------------------------------------------------------------------ hide and show the panels
 // V.top: the numbers at the top. V.left, V.right: the side panels (wide screens). V.zen: all panels hidden, map only.
 // The choice is kept in this browser. On a medium screen the right panel starts hidden, so the map has room.
 const VKEY = 'metroluru.view', V = (() => { try { const v = JSON.parse(localStorage.getItem(VKEY)); if (v && typeof v === 'object') return { top: v.top !== false, left: v.left !== false, right: v.right !== false, zen: false }; } catch (e) { /* none kept */ }
   return { top: true, left: true, right: !(innerWidth > 860 && innerWidth <= 1180), zen: false }; })();
 function applyView() { const b = document.body.classList; b.toggle('no-top', !V.top); b.toggle('no-left', !V.left); b.toggle('no-right', !V.right); b.toggle('zen', V.zen);
-  const t = $('#btn-top'); t.textContent = V.top ? '▴' : '▾'; t.title = V.top ? 'Hide the numbers (T)' : 'Show the numbers (T)'; t.setAttribute('aria-expanded', String(V.top));
+  const t = $('#btn-top'); t.textContent = V.top ? '▴︎' : '▾︎'; t.title = V.top ? 'Hide the numbers (T)' : 'Show the numbers (T)'; t.setAttribute('aria-expanded', String(V.top));
   document.body.style.setProperty('--pt', ($('#top').offsetHeight + 24) + 'px'); }
 export function setView(ch) { Object.assign(V, ch); applyView(); try { localStorage.setItem(VKEY, JSON.stringify({ top: V.top, left: V.left, right: V.right })); } catch (e) { /* private mode */ }
   if (map) { map.resize(); map.easeTo({ padding: mapPad(), duration: 300 }); } }
 if (innerHeight < 900 || innerWidth <= 1180) S.legendOpen = false;   // the map key starts folded where room is short
 new ResizeObserver(() => document.body.style.setProperty('--chipH', $('#layers').offsetHeight + 'px')).observe($('#layers'));   // the map key sits above the layer buttons, which can wrap onto two rows
-applyView(); new ResizeObserver(() => { applyView(); if (map) map.setPadding(mapPad()); }).observe($('#top'));
+applyView(); new ResizeObserver(() => { applyView(); if (typeof sheetResize === 'function' && !wide() && sheetDrag.id == null) { placeSheet(snapY(snap)); sheetVars(); } if (map) map.setPadding(mapPad()); }).observe($('#top'));
+// interchange stations and the ring of a selected station: they must stand out on both base maps
+const MARK = () => document.documentElement.dataset.theme === 'light'
+  ? { fill: '#ffffff', ring: '#182230', word: 'White', text: '#182230', halo: '#ffffff', works: '#8a4b00', past: '#5b6b80' }
+  : { fill: '#0b0f17', ring: '#ffffff', word: 'Dark', text: '#e8edf5', halo: '#0b0f17', works: '#ffd9a8', past: '#e8edf5' };
+function themeMarks() { if (!map || !map.getLayer('stations')) return; const k = MARK(), paint = (id, p, v) => { if (map.getLayer(id)) map.setPaintProperty(id, p, v); };
+  paint('stations', 'circle-stroke-color', ['case', ['get', 'sel'], k.ring, ['get', 'color']]);
+  paint('station-labels', 'text-color', k.text); paint('station-labels', 'text-halo-color', k.halo);   // names: dark on light, light on dark
+  paint('works-icon', 'text-color', k.works); paint('works-icon', 'text-halo-color', k.halo); paint('works-past', 'line-color', k.past);
+  drawStations(); drawLegend(); }
 const themeButton = $('#btn-theme');
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeButton.textContent = theme === 'light' ? 'Dark mode' : 'Light mode';
-  themeButton.title = `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`;
+  themeButton.title = `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`; themeButton.setAttribute('aria-label', themeButton.title);   // the icon (sun or moon) follows the theme in style.css
   themeButton.setAttribute('aria-pressed', String(theme === 'light'));
   try { localStorage.setItem('metroluru.theme', theme); } catch (e) { /* theme still works for this page */ }
-  setBaseMap(theme);
+  setBaseMap(theme); themeMarks();
 }
 setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 themeButton.onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
@@ -331,10 +344,64 @@ function pane(name) { document.querySelectorAll('#ltabs button[data-pane]').forE
 document.querySelector('#ltabs').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) pane(b.dataset.pane); });
 // show = false: change the tab of the right panel, but do not pull the phone sheet away from what the person is doing
 export function tab(name, show = true) { document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name)); for (const t of ['city', 'detail', 'missions']) $('#tab-' + t).hidden = t !== name;
-  if (show) { sheet(name); if (wide() && !V.right && !V.zen) setView({ right: true }); } }   // a click on the map opens a hidden right panel
-// a tap on the open pane's own button folds the sheet away, to see more of the map; a tap on any button brings it back
-$('#mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.sheet, fold = b.classList.contains('on') && !document.body.classList.contains('min');
-  document.body.classList.toggle('min', fold); if (n === 'lines' || n === 'world') pane(n); else tab(n); if (map) map.easeTo({ padding: mapPad(), duration: 300 }); });
+  if (show) { sheet(name); if (wide() && !V.right && !V.zen) setView({ right: true }); else if (!wide() && snap === 'peek') setSnap('half'); } }   // a click on the map opens a hidden right panel
+// a tap on the open pane's own button folds the sheet down, to see more of the map; a tap on any button brings it back up
+$('#mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || sheetDrag.moved) return; const n = b.dataset.sheet, same = b.classList.contains('on');
+  if (n === 'lines' || n === 'world') pane(n); else tab(n);
+  setSnap(same ? (snap === 'peek' ? 'half' : 'peek') : snap === 'peek' ? 'half' : snap); });
+// ------------------------------------------------------------------ the phone sheet: drag it between three heights
+// peek: only the tabs show, the map has the screen. half: the default. full: up to the numbers at the top.
+// It follows the finger 1:1, and on release it springs to the height the flick was heading for (momentum projection),
+// starting at the finger's speed. A drag or a spring can be caught at any time. Wide screens: none of this applies.
+let snap = 'half', sheetY = 0, sheetAnim = 0;
+const sheetEl = $('#sheet'), PEEK = 74, reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const sheetTop = () => $('#top').getBoundingClientRect().bottom + 8;                 // the sheet's highest point: just under the numbers
+const side = () => !wide() && innerWidth > innerHeight && innerHeight < 500;   // a phone on its side: the sheet is a panel at the left (style.css), not dragged
+const sabProbe = Object.assign(document.createElement('div'), { style: 'position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom)' }); document.body.appendChild(sabProbe);
+const safeBottom = () => parseFloat(getComputedStyle(sabProbe).paddingBottom) || 0;   // the home bar on phones without a button
+function snapY(name) { const H = innerHeight, top = sheetTop(), peek = H - PEEK - safeBottom();
+  return name === 'full' ? top : name === 'peek' ? peek : Math.round(Math.min(peek - 140, Math.max(top + 120, H * 0.5))); }
+// each frame moves only the sheet; the rest (scroll room, the things above the sheet) follows when it comes to rest
+function placeSheet(y) { sheetY = y; sheetEl.style.transform = side() ? '' : `translate3d(0,${y}px,0)`; }
+function sheetVars() { const top = sheetTop(), y = side() ? innerHeight : sheetY, ss = sheetEl.style, bs = document.documentElement.style;
+  ss.setProperty('--sheetH', (innerHeight - top) + 'px'); ss.setProperty('--hid', (side() ? 0 : Math.max(0, y - top)) + 'px');
+  bs.setProperty('--vis', Math.max(0, innerHeight - y) + 'px'); bs.setProperty('--mapH', Math.max(0, y - top) + 'px'); }
+function settle() { document.body.dataset.snap = snap; sheetVars(); if (!map) return; const p = mapPad(), c = map.getPadding();
+  if (['top', 'bottom', 'left', 'right'].some(k => Math.abs((p[k] || 0) - (c[k] || 0)) > 1)) map.easeTo({ padding: p, duration: reduceMotion.matches ? 0 : 350 }); }
+// a critically damped spring (no overshoot); a little bounce only after a flick
+function springTo(target, v0 = 0, bounce = false) {
+  cancelAnimationFrame(sheetAnim);
+  if (reduceMotion.matches) { placeSheet(target); settle(); return; }
+  const w = 2 * Math.PI / 0.32, z = bounce ? 0.82 : 1; let x = sheetY - target, v = v0, last = performance.now();
+  const step = t => { let dt = Math.min(0.05, (t - last) / 1000); last = t;
+    while (dt > 0) { const h = Math.min(dt, 1 / 240); v += (-w * w * x - 2 * z * w * v) * h; x += v * h; dt -= h; }
+    if (Math.abs(x) < 0.5 && Math.abs(v) < 20) { placeSheet(target); settle(); return; }
+    placeSheet(target + x); sheetAnim = requestAnimationFrame(step); };
+  sheetAnim = requestAnimationFrame(step);
+}
+export function setSnap(name, v0 = 0) { if (wide() || side()) return; snap = name; springTo(snapY(name), v0); }
+// drag from the handle or the tab row. A move of 8 px or more is a drag; less is a tap on a tab.
+const sheetDrag = { id: null, y0: 0, s0: 0, moved: false, hist: [] };
+function sheetDown(e) { if (wide() || side() || e.button > 0) return; cancelAnimationFrame(sheetAnim); Object.assign(sheetDrag, { id: e.pointerId, y0: e.clientY, s0: sheetY, moved: false, hist: [[e.timeStamp, e.clientY]] }); }
+function sheetMove(e) { const d = sheetDrag; if (d.id !== e.pointerId) return; const dy = e.clientY - d.y0;
+  if (!d.moved) { if (Math.abs(dy) < 8) return; d.moved = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ } }
+  const lo = snapY('full'), hi = snapY('peek'), raw = d.s0 + dy, band = (o, dim) => (o * dim * 0.55) / (dim + 0.55 * Math.abs(o));   // past the ends it gives, but less and less
+  placeSheet(raw < lo ? lo - band(lo - raw, innerHeight) : raw > hi ? hi + band(raw - hi, innerHeight) : raw);
+  d.hist.push([e.timeStamp, e.clientY]); if (d.hist.length > 6) d.hist.shift(); }
+function sheetUp(e) { const d = sheetDrag; if (d.id !== e.pointerId) return; d.id = null; if (!d.moved) return;
+  const [t0, y0] = d.hist[0], [t1, y1] = d.hist[d.hist.length - 1], v = t1 > t0 ? (y1 - y0) / (t1 - t0) * 1000 : 0;   // px a second
+  const end = sheetY + (v / 1000) * 0.996 / (1 - 0.996);                                                               // where the flick is heading
+  const ok = ['peek', 'half', 'full'].filter(n => Math.abs(v) < 300 || (v < 0 ? snapY(n) <= sheetY + 1 : snapY(n) >= sheetY - 1));   // a flick never goes back against itself
+  snap = (ok.length ? ok : ['peek', 'half', 'full']).reduce((a, b) => Math.abs(snapY(b) - end) < Math.abs(snapY(a) - end) ? b : a);
+  springTo(snapY(snap), v, Math.abs(v) > 600); setTimeout(() => { d.moved = false; }, 0); }
+for (const el of [$('#grab'), $('#mtabs')]) { el.addEventListener('pointerdown', sheetDown); el.addEventListener('pointermove', sheetMove); el.addEventListener('pointerup', sheetUp); el.addEventListener('pointercancel', sheetUp); }
+$('#grab').addEventListener('click', () => setSnap(snap === 'peek' ? 'half' : snap === 'half' ? 'full' : 'half'));
+function sheetResize() { if (wide()) return; cancelAnimationFrame(sheetAnim); placeSheet(snapY(snap)); settle(); }
+addEventListener('resize', sheetResize); if (window.visualViewport) visualViewport.addEventListener('resize', sheetResize);
+if (!wide()) { placeSheet(snapY(snap)); sheetVars(); } document.body.dataset.snap = snap;
+// "Layers" on a phone: the layer buttons and the map key in one box
+$('#btn-layers').onclick = () => { const o = !document.body.classList.contains('layers-open'); document.body.classList.toggle('layers-open', o); $('#btn-layers').setAttribute('aria-expanded', String(o)); if (o) { const d = $('#legend details'); if (d) d.open = true; } };
+$('#map').addEventListener('pointerdown', () => { if (document.body.classList.contains('layers-open')) { document.body.classList.remove('layers-open'); $('#btn-layers').setAttribute('aria-expanded', 'false'); } });
 sheet('lines');
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) tab(b.dataset.tab); });
 $('#layers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !map) return;
@@ -398,7 +465,7 @@ $('#btn-play').onclick = async () => {
   const rest = plan.filter(l => !yearOf(l)).sort((a, b) => (S.marg[b.id]?.rpk || 0) - (S.marg[a.id]?.rpk || 0));
   const order = dated.map(L => [yearOf(L), L]); for (const L of rest) { y += 1; order.push([y, L]); }
   for (let pass = 0; pass < 3; pass++) for (const o of [...order]) if (o[1].requires) { const i = order.findIndex(x => x[1].id === o[1].requires), j = order.indexOf(o); if (i > j) { const yr = order[i][0]; const [it] = order.splice(i, 1); it[0] = Math.min(yr, o[0]); order.splice(j, 0, it); } }
-  S.playing = true; $('#btn-play').disabled = true; const yr = $('#year'); yr.hidden = false; yr.textContent = String(YEAR0); setChosen([]); tab('city', false); map.easeTo({ center: MAPV.center, zoom: (MAPV.zoom ?? 10.5) - 0.4, duration: 800 });
+  S.playing = true; $('#btn-play').disabled = true; const yr = $('#year'); yr.hidden = false; yr.textContent = String(YEAR0); setChosen([]); tab('city', false); if (!wide()) setSnap('peek');   // phone: fold the sheet, so the lines can be seen opening map.easeTo({ center: MAPV.center, zoom: (MAPV.zoom ?? 10.5) - 0.4, duration: 800 });
   const wait = ms => new Promise(r => setTimeout(r, ms)); await wait(900); const ids = [];
   for (const [yy, L] of order) { yr.textContent = yy; const before = S.sc.journeys; ids.push(L.id); setChosen([...ids]); toast(`${yy}: ${L.name} opens. +${fmt.lakh(S.sc.journeys - before)} journeys a day.`, 2300); await wait(2300); }
   yr.hidden = true; S.playing = false; $('#btn-play').disabled = false; toast(`Done. ${fmt.lakh(S.sc.journeys)} journeys a day for ${fmt.cr(S.imp.cost)}. Your grade is in the City tab. Happy with it? Send your plan.`, 6000);
@@ -429,8 +496,8 @@ addEventListener('keydown', e => {
   if (lk === 't') return go(() => setView({ top: !V.top, zen: false }));
   if (k === '[') return go(() => setView({ left: !V.left, zen: false }));
   if (k === ']') return go(() => setView({ right: !V.right, zen: false }));
-  if (lk === 'l' || lk === 'w') return go(() => { pane(lk === 'l' ? 'lines' : 'world'); document.body.classList.remove('min'); setView({ left: true, zen: false }); });
-  if (lk === 'c' || lk === 's' || lk === 'm') return go(() => { tab({ c: 'city', s: 'detail', m: 'missions' }[lk]); document.body.classList.remove('min'); setView({ right: true, zen: false }); });
+  if (lk === 'l' || lk === 'w') return go(() => { pane(lk === 'l' ? 'lines' : 'world'); if (snap === 'peek') setSnap('half'); setView({ left: true, zen: false }); });
+  if (lk === 'c' || lk === 's' || lk === 'm') return go(() => { tab({ c: 'city', s: 'detail', m: 'missions' }[lk]); if (snap === 'peek') setSnap('half'); setView({ right: true, zen: false }); });
   if (lk === 'd') return go(() => $('#btn-about').click());
   if (lk === 'p') return go(() => $('#btn-play').click());
   if (clock && lk === 'n') return go(() => clock.run());
@@ -472,7 +539,7 @@ function startClock() {
   clock = createClock(day, clockShow = c => {
     fx.setDay(c.f);
     $('#clk-d').textContent = c.live ? c.date + ' ·' : (c.weekend ? 'Weekend' : 'Weekday') + ' ·'; $('#clk-h').textContent = timeText(c.min);
-    box.classList.toggle('live', c.live); box.classList.toggle('night', !c.f.open); if (wasRunning !== c.running) { wasRunning = c.running; put($('#clk-run'), c.running ? h`❚❚<span class="lg-only"> Pause</span>` : h`▶<span class="lg-only"> Run the day</span>`); $('#clk-run').setAttribute('aria-pressed', String(c.running)); }
+    box.classList.toggle('live', c.live); box.classList.toggle('night', !c.f.open); if (wasRunning !== c.running) { wasRunning = c.running; put($('#clk-run'), c.running ? h`❚❚<span class="lg-only"> Pause</span>` : h`▶︎<span class="lg-only"> Run the day</span>`); $('#clk-run').setAttribute('aria-pressed', String(c.running)); }
     if (document.activeElement !== r) r.value = String(Math.round(c.min / 15) * 15 % 1440);
     document.querySelectorAll('#clk-pop [data-dow]').forEach(b => b.classList.toggle('on', (b.dataset.dow === '0') === c.weekend));
     if (c.live) loadLive(); applyLive();

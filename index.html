@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MetroLuru: build Bengaluru's next metro and rail lines</title>
 <meta name="description" content="An interactive map of Namma Metro with real station ridership. Switch future metro and suburban rail lines on, see what happens to ridership, traffic and air, and send your plan.">
 <meta name="author" content="Sandeep Kelvadi">
@@ -31,14 +31,18 @@
   </div>
   <div id="kpis"></div>
   <div class="topbtns">
-    <button id="btn-play" class="btn primary" title="Open your lines one by one (P)">▶ Run<span class="lg-only"> the years</span></button>
+    <button id="btn-play" class="btn primary" title="Open your lines one by one (P)">▶︎ Run<span class="lg-only"> the years</span></button>
     <button id="btn-about" class="btn" title="Data and model (D)"><span class="lg-only">Data and model</span><span class="sm-only">Data</span></button>
-    <button id="btn-theme" class="btn" type="button" aria-pressed="false" title="Switch to light mode">Light mode</button>
+    <button id="btn-theme" class="btn icon" type="button" aria-pressed="false" title="Switch to light mode" aria-label="Switch to light mode"><svg class="ico-sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
     <button id="btn-keys" class="btn icon lg-only" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-    <button id="btn-top" class="btn icon" title="Hide the numbers (T)" aria-label="Hide the numbers" aria-expanded="true">▴</button>
+    <button id="btn-top" class="btn icon" title="Hide the numbers (T)" aria-label="Hide the numbers" aria-expanded="true">▴︎</button>
   </div>
 </header>
 
+<!-- On a phone the two panels are one sheet at the bottom that you drag up and down. On a wide screen this wrapper adds nothing (display: contents). -->
+<div id="sheet">
+<div id="grab" aria-hidden="true"><i></i></div>
+<nav id="mtabs" aria-label="Panels"><button data-sheet="lines" class="on">Lines</button><button data-sheet="world">World</button><button data-sheet="city">City</button><button data-sheet="detail">Selected</button><button data-sheet="missions">Missions</button></nav>
 <aside id="left" class="panel">
   <div class="tabs" id="ltabs">
     <button data-pane="lines" class="on" title="Lines (L)">Lines</button>
@@ -75,8 +79,16 @@
   <div id="tab-detail" class="scroll tab" hidden></div>
   <div id="tab-missions" class="scroll tab" hidden></div>
 </aside>
+</div>
 
-<nav id="mtabs" aria-label="Panels"><button data-sheet="lines" class="on">Lines</button><button data-sheet="world">World</button><button data-sheet="city">City</button><button data-sheet="detail">Selected</button><button data-sheet="missions">Missions</button></nav>
+
+
+<button id="open-left" class="edge" title="Show the Lines panel ([)">Lines ›</button>
+<button id="open-right" class="edge" title="Show the City panel (])">‹ City</button>
+<button id="btn-panels" class="edge" title="Show the panels (H)">Show panels</button>
+<!-- Layer buttons and the map key. On a phone they open from the "Layers" button; on a wide screen this wrapper adds nothing. -->
+<button id="btn-layers" aria-expanded="false" aria-controls="mapctl">Layers</button>
+<div id="mapctl">
 <div id="layers" class="chipbar">
   <span class="lbl">Show</span>
   <button data-layer="riders" class="on" title="(1)">Riders</button>
@@ -89,15 +101,13 @@
   <button id="btn-tilt" title="Tilt the map (7)">3D</button>
   <button id="btn-hide" title="Hide all panels: map only (H)">Hide panels</button>
 </div>
-<button id="open-left" class="edge" title="Show the Lines panel ([)">Lines ›</button>
-<button id="open-right" class="edge" title="Show the City panel (])">‹ City</button>
-<button id="btn-panels" class="edge" title="Show the panels (H)">Show panels</button>
 <div id="legend"></div>
+</div>
 <div id="toast"></div>
 <div id="year" hidden></div>
 <div id="clock" hidden>
   <button id="clk-t" class="clk-t" aria-expanded="false" aria-controls="clk-pop" title="Time of day in the city (K)"><span class="clk-dot" aria-hidden="true"></span><span id="clk-d"></span> <b id="clk-h"></b></button>
-  <button id="clk-run" class="clk-run" title="Run the day: one day in about a minute (N)">▶<span class="lg-only"> Run the day</span></button>
+  <button id="clk-run" class="clk-run" title="Run the day: one day in about a minute (N)">▶︎<span class="lg-only"> Run the day</span></button>
   <div id="clk-pop" hidden>
     <label class="clk-lbl" for="clk-r">Time of day</label>
     <input id="clk-r" type="range" min="0" max="1425" step="15">

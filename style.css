@@ -17,6 +17,8 @@ body.no-left{--pl:12px}body.no-right{--pr:12px}
 .maplibregl-ctrl-bottom-right{right:var(--pr)}.maplibregl-ctrl-attrib{background:rgba(10,14,22,.7)!important;color:#8b97a9}.maplibregl-ctrl-attrib a{color:#8b97a9}
 :root[data-theme="light"] .maplibregl-ctrl-attrib{background:rgba(255,255,255,.88)!important;color:#536174}
 :root[data-theme="light"] .maplibregl-ctrl-attrib a{color:#365a7b}
+.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button{background-color:rgba(10,14,22,.85)!important;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.6' r='1.5' fill='%23e7edf6'/%3E%3Cpath d='M12 10.8v6.4' stroke='%23e7edf6' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")!important;border:1px solid rgba(255,255,255,.18)}
+:root[data-theme="light"] .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button{background-color:rgba(255,255,255,.95)!important;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.6' r='1.5' fill='%23182230'/%3E%3Cpath d='M12 10.8v6.4' stroke='%23182230' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")!important;border-color:rgba(25,38,57,.2)}
 
 /* top bar */
 #top{position:absolute;left:12px;right:12px;top:12px;height:74px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);z-index:5}
@@ -164,11 +166,12 @@ table.t th{color:var(--mute);font-weight:600}
 :root[data-theme="light"] .seg button.on{border-color:rgba(25,38,57,.3)}
 :root[data-theme="light"] .card.sel{border-color:rgba(25,38,57,.45)}
 :root[data-theme="light"] .bar,:root[data-theme="light"] .row .bx,:root[data-theme="light"] .clk-row .seg,:root[data-theme="light"] .grade .g{background:rgba(25,38,57,.07)}
-:root[data-theme="light"] .sw-toggle{background:#c5cdd8}:root[data-theme="light"] .sw-toggle::after{background:#fff}
+:root[data-theme="light"] .card:not(.on) .sw-toggle{background:#c5cdd8}:root[data-theme="light"] .sw-toggle::after{background:#fff}
 
 @media (max-width:1180px){#kpis{grid-template-columns:repeat(3,1fr)}#top{height:auto;padding:10px 16px;flex-wrap:wrap}.kpi .s{display:none}.kpi .v{font-size:17px}.brand{min-width:0}}
 /* hide and show the panels */
 .btn.icon{width:36px;padding:8px 0;text-align:center}
+#btn-theme{display:inline-flex;align-items:center;justify-content:center}#btn-theme svg{display:block}#btn-theme .ico-moon,:root[data-theme="light"] #btn-theme .ico-sun{display:none}:root[data-theme="light"] #btn-theme .ico-moon{display:block}
 .tabs .fold{flex:0 0 30px;font-size:18px;line-height:1;color:var(--mute)}.tabs .fold:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .edge{display:none;position:absolute;z-index:4;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-weight:650;font-size:13px;color:var(--ink);backdrop-filter:blur(14px)}
 .edge:hover{background:rgba(30,38,52,.95)}
@@ -185,23 +188,60 @@ body.zen #btn-panels{display:block}body.zen{--pl:12px;--pr:12px}body.zen .maplib
 .keys h4{grid-column:1/-1;margin:10px 0 0;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
 kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid rgba(255,255,255,.22);border-bottom-width:2px;border-radius:6px;background:rgba(255,255,255,.06);font:600 12px/1.5 var(--font);text-align:center;color:var(--ink)}
 @media (hover:none){#btn-keys{display:none}}
+/* phone wrappers: on a wide screen they add nothing */
+#sheet,#mapctl{display:contents}#grab,#btn-layers{display:none}
 @media (max-width:860px){
-  body,body.no-left,body.no-right{--pl:8px;--pr:8px}   /* panels are a bottom sheet here: nothing takes room at the sides */
-  #right{display:none}#left{width:auto;right:12px;top:auto;height:42vh}.chipbar,#legend{display:none}.maplibregl-ctrl-bottom-right{right:0;bottom:43vh}#year{right:16px;bottom:44vh;font-size:54px}
-  #top{left:8px;right:8px;top:8px;gap:8px;padding:8px 10px}#kpis{grid-template-columns:repeat(3,1fr);order:3;flex-basis:100%}.kpi{padding:3px 6px}.kpi .v{font-size:15px}.kpi .s{display:none}.brand p{display:none}.topbtns{margin-left:auto}
-  .brand{min-width:0}.topbtns .btn{padding:8px 10px}
+  body,body.no-left,body.no-right{--pl:8px;--pr:8px}
   .sm-only{display:inline}.lg-only{display:none}
-  #mtabs{display:flex;position:absolute;left:8px;right:8px;bottom:calc(42vh + 18px);gap:2px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;z-index:5;backdrop-filter:blur(14px)}
-  #mtabs button{flex:1;padding:8px 2px;border-radius:8px;font-size:12px;font-weight:650;color:var(--dim)}#mtabs button.on{background:rgba(255,255,255,.12);color:var(--ink)}
+  /* top bar: the buttons on one row, then the six numbers on one row that scrolls sideways */
+  #top{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));height:auto;flex-wrap:wrap;gap:6px 8px;padding:8px 10px 6px;border-radius:14px}
+  .brand{min-width:0;gap:7px}.brand h1{font-size:16px}.brand p{display:none}.logo{width:20px;gap:2px}.logo i{height:8px}
+  .topbtns{margin-left:auto;gap:4px}.topbtns .btn{min-height:36px;padding:7px 9px;font-size:12.5px}.btn.icon{width:34px}
+  #kpis{order:3;flex-basis:100%;display:flex;gap:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -10px;padding:0 2px;
+    -webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+  #kpis::-webkit-scrollbar{display:none}
+  .kpi{flex:0 0 37%;scroll-snap-align:start;padding:2px 8px}.kpi:first-child{border-left:0}.kpi .k{font-size:10.5px}.kpi .v{font-size:16px}.kpi .s{display:none}
+  /* the sheet: one panel at the bottom, dragged between three heights (app.js). It is as tall as the full height;
+     its top sits at --sy. --hid is the part below the screen, added to the end of the scroll so the last row can be reached. */
+  #sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:0;height:var(--sheetH,100dvh);z-index:6;transform:translate3d(0,55vh,0);will-change:transform;
+    background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -10px 30px rgba(0,0,0,.28)}
+  #grab{display:block;flex:0 0 auto;height:20px;touch-action:none;cursor:grab}
+  #grab i{display:block;width:38px;height:5px;margin:8px auto 0;border-radius:3px;background:var(--mute);opacity:.6}
+  #mtabs{display:flex;flex:0 0 auto;margin:0 8px 6px;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);touch-action:none}
+  #mtabs button{flex:1;min-height:38px;padding:6px 2px;border-radius:9px;font-size:12.5px;font-weight:650;color:var(--dim)}#mtabs button.on{background:rgba(255,255,255,.12);color:var(--ink)}
+  :root[data-theme="light"] #mtabs{background:rgba(25,38,57,.05)}:root[data-theme="light"] #mtabs button.on{background:rgba(25,38,57,.1)}
+  #sheet .panel{position:static;width:auto;height:auto;flex:1;min-height:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+  #sheet .scroll{padding-bottom:calc(var(--hid,0px) + 20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
   #ltabs,#tabs{display:none}
-  #right{display:flex;left:12px;right:12px;width:auto;top:auto;height:42vh}
   body[data-sheet="lines"] #right,body[data-sheet="world"] #right{display:none}
   body[data-sheet="city"] #left,body[data-sheet="detail"] #left,body[data-sheet="missions"] #left{display:none}
-  #layers{display:flex;flex-wrap:nowrap;left:8px;right:8px;bottom:calc(42vh + 66px);overflow-x:auto;scrollbar-width:none;gap:2px;padding:4px}#layers .lbl{display:none}#layers button{white-space:nowrap;padding:6px 9px}
-  .maplibregl-ctrl-bottom-right{bottom:calc(42vh + 108px)}#toast{top:150px;max-width:92vw}
+  .panel-head{padding:4px 16px 8px}
+  /* bigger targets for fingers */
+  .presets button,.chip{min-height:34px}
+  /* the map tools: the clock at the top left, "Layers" at the top right */
+  #btn-layers{display:block;position:absolute;top:var(--pt);right:8px;z-index:5;min-height:34px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);
+    font-size:12.5px;font-weight:650;color:var(--ink)}
+  #btn-layers::after{content:" ▾︎";color:var(--mute)}body.layers-open #btn-layers::after{content:" ▴︎"}
+  #mapctl{display:none;position:absolute;top:calc(var(--pt) + 42px);right:8px;z-index:7;width:min(300px,calc(100% - 16px));max-height:calc(var(--mapH,60vh) - 50px);overflow:auto;overscroll-behavior:contain;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.3);padding:6px}
+  body.layers-open #mapctl{display:block}
+  #mapctl #layers{position:static;display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:none;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  #mapctl #layers .lbl{display:none}#mapctl #layers button{min-height:40px;padding:8px 10px;text-align:left;border-radius:10px;font-size:13px}
+  #mapctl #legend{position:static;display:block;margin-top:6px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 4px 2px;max-width:none}
+  /* things that sit just above the sheet */
+  .maplibregl-ctrl-bottom-right{right:0;bottom:calc(var(--vis,40vh) + 4px)}
+  #year{right:16px;bottom:calc(var(--vis,40vh) + 44px);font-size:54px}
+  #toast{top:calc(var(--pt) + 48px);max-width:92vw}
   .modal{padding:8px}.modal-box{padding:18px 16px}
-  body.min #left,body.min #right{display:none!important}body.min #mtabs{bottom:12px}body.min #layers{bottom:60px}body.min .maplibregl-ctrl-bottom-right{bottom:102px}
+  body.zen #sheet,body.zen #btn-layers,body.zen #mapctl{display:none!important}
 }
+@media (max-width:860px) and (max-height:480px){#kpis{display:none}}
+/* a phone on its side: the sheet is a panel at the left, the map is on the right */
+@media (max-width:860px) and (orientation:landscape) and (max-height:499px){
+  #sheet{left:0;right:auto;width:min(380px,52vw);top:calc(var(--pt) - 16px);height:auto;bottom:0;transform:none!important;border-radius:14px 14px 0 0;border-left:0}
+  #grab{display:none}#mtabs{margin-top:6px}
+}
+@media (max-width:860px) and (prefers-reduced-transparency:reduce){#sheet,#mapctl{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* left panel panes and the world controls */
@@ -293,7 +333,6 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 .clk-row .btn{padding:4px 10px;font-size:12px}
 .clk-s{margin:0;line-height:1.4}
 body.zen #clock{right:12px;top:12px}
-@media (max-width:860px){#clock{top:calc(var(--pt) + 4px);right:8px}}
 #budget .budget-why{margin:4px 0 0;font-size:11px;color:var(--mute);line-height:1.35}
 /* loading: a train pulls into the station, opens its doors, and leaves */
 .ld-scene{display:block;width:min(320px,80vw);height:auto;margin:0 auto 14px;overflow:hidden}
@@ -306,3 +345,6 @@ body.zen #clock{right:12px;top:12px}
 @keyframes ld-door{0%,46%{transform:none}52%,66%{transform:translateX(var(--d))}72%,100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.ld-train{animation:none;transform:translateX(27px)}.ld-door{animation:none}}
 .clk-live{margin-top:6px!important;color:#3ecf6e}.clk-live:empty{display:none}
+/* phone: the clock at the top left of the map (after the clock's own rules, so it wins) */
+@media (max-width:860px){#clock{top:var(--pt);left:8px;right:auto;justify-content:flex-start;max-width:calc(100% - 110px)}#clock>button{min-height:34px}}
+@media (max-width:860px) and (orientation:landscape) and (max-height:499px){#clock{left:calc(min(380px,52vw) + 8px)}}
