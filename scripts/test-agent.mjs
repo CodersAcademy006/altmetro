@@ -29,6 +29,7 @@ for (const f of FEATURES) { ok(f.id && f.name && f.where && f.what && Array.isAr
   for (const t of f.ui?.tabs || []) ok(tabs.includes(t), `feature "${f.id}": tab "${t}" exists`);
   for (const s of f.ui?.sections || []) ok(sections.some(x => x.startsWith(s) || s.startsWith(x)), `feature "${f.id}": section "${s}" exists`); }
 ok(new Set(FEATURES.map(f => f.id)).size === FEATURES.length, 'feature ids are unique');
+{ const body = html.split('<body>')[1] || ''; ok(/href="\/llms\.txt"/.test(body) && /href="\/mcp"/.test(body) && /get_how_to/.test(body), 'the page body points agents to llms.txt, the MCP server and get_how_to (for agents that do not run the page)'); }
 
 // ---- 2. the built agent files
 if (!fs.existsSync(path.join(DIST, 'llms.txt'))) { console.log('no dist/: run node scripts/build-site.mjs first'); process.exit(1); }

@@ -22,6 +22,12 @@
 <script src="boot.js"></script>
 </head>
 <body>
+<!-- For screen readers and for AI agents that read the page without running it. Kept short; the full guide is /llms.txt. -->
+<section id="about-site" class="sr-only" aria-label="About this site">
+  <h2>MetroLuru: a simulator of Bengaluru's metro and suburban rail</h2>
+  <p>An interactive map and transport model of Namma Metro and suburban rail. Open lines use real BMRCL station counts. Switch future lines on, set the world (year, fares, trains, roads) and see journeys, cost per new rider, traffic, air, how full the trains get hour by hour, where the next line should go, and how easy each station is to reach on foot or by feeder bus. People send their plans; the site counts which lines they pick against the official plan. Not an official BMRCL or K-RIDE product.</p>
+  <p>For AI agents: start with <a href="/llms.txt">/llms.txt</a> (what the site is, how to use it, every line, plan and analysis, with links). Read-only MCP server, no login: <a href="/mcp">/mcp</a> (server card: <a href="/.well-known/mcp/server-card.json">/.well-known/mcp/server-card.json</a>; begin with the tool get_how_to). Guide: <a href="/okf/guide.md">/okf/guide.md</a>. All data as JSON: <a href="/agent/bengaluru.json">/agent/bengaluru.json</a>. Agent Skill: <a href="/.well-known/agent-skills/altmetro/SKILL.md">/.well-known/agent-skills/altmetro/SKILL.md</a>.</p>
+</section>
 <div id="map"></div>
 
 <header id="top">
