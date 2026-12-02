@@ -384,6 +384,9 @@ function setTheme(theme) {
 setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 themeButton.onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 $('#btn-top').onclick = () => setView({ top: !V.top });
+// phone: the six numbers sit in one row that scrolls sideways; this button opens them all (two rows of three, with their notes)
+{ const b = $('#btn-kpis'), KK = 'metroluru.kpisOpen', set = open => { document.body.classList.toggle('kpis-open', open); b.setAttribute('aria-expanded', String(open)); b.title = open ? 'Show fewer numbers' : 'Show all numbers'; b.setAttribute('aria-label', b.title); try { localStorage.setItem(KK, open ? '1' : '0'); } catch (e) { /* private mode */ } };
+  let open = false; try { open = localStorage.getItem(KK) === '1'; } catch (e) { /* private mode */ } set(open); b.onclick = () => set(!document.body.classList.contains('kpis-open')); }
 $('#open-left').onclick = () => setView({ left: true }); $('#open-right').onclick = () => setView({ right: true }); $('#btn-panels').onclick = () => setView({ zen: false });
 document.querySelectorAll('.tabs .fold').forEach(b => { b.onclick = () => setView({ [b.dataset.fold]: false }); });
 // On a phone one sheet at the bottom shows one of five panes (Lines, World, City, Selected, Missions). On a wide screen both panels show.

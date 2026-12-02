@@ -212,6 +212,15 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid rgba(25
     -webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
   #kpis::-webkit-scrollbar{display:none}
   .kpi{flex:0 0 37%;scroll-snap-align:start;padding:2px 8px}.kpi:first-child{border-left:0}.kpi .k{font-size:10.5px}.kpi .v{font-size:16px}.kpi .s{display:none}
+  /* the button at the end of the numbers row opens all six numbers in two rows of three, with their notes */
+  #kpis{flex-basis:calc(100% - 42px);flex-grow:1}
+  #btn-kpis{order:3;display:inline-flex;align-items:center;justify-content:center;width:32px;min-height:32px;padding:0;align-self:center}
+  #btn-kpis svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  body.kpis-open #btn-kpis svg{transform:rotate(180deg)}
+  body.kpis-open #kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px;overflow:visible;-webkit-mask-image:none;mask-image:none;margin:0 -4px 0 -10px}
+  body.kpis-open .kpi{padding:2px 6px}body.kpis-open .kpi:nth-child(3n+1){border-left:0}
+  body.kpis-open .kpi .s{display:block;font-size:10px}
+  body.no-top #btn-kpis{display:none}
   /* the sheet: one panel at the bottom, dragged between three heights (app.js). It is as tall as the full height;
      its top sits at --sy. --hid is the part below the screen, added to the end of the scroll so the last row can be reached. */
   #sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:0;height:var(--sheetH,100dvh);z-index:6;transform:translate3d(0,55vh,0);will-change:transform;
@@ -246,7 +255,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid rgba(25
   .modal{padding:8px}.modal-box{padding:18px 16px}
   body.zen #sheet,body.zen #btn-layers,body.zen #mapctl{display:none!important}
 }
-@media (max-width:860px) and (max-height:480px){#kpis{display:none}}
+@media (max-width:860px) and (max-height:480px){#kpis,#btn-kpis{display:none}}
 /* a phone on its side: the sheet is a panel at the left, the map is on the right */
 @media (max-width:860px) and (orientation:landscape) and (max-height:499px){
   #sheet{left:0;right:auto;width:min(380px,52vw);top:calc(var(--pt) - 16px);height:auto;bottom:0;transform:none!important;border-radius:14px 14px 0 0;border-left:0}
