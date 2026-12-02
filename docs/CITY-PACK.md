@@ -61,6 +61,8 @@ Only `format`, `map.center` and the keys of `par` that differ from the defaults 
 | `text` | Short texts of the city: notes under World sliders (`year`, `fare`, `subFreq`, `subDprFare`, `path`), `cityFooter`, `forecastNote`, `countNote`, `gridNote`, `gridToday`, `climateNote`, `modes` |
 | `about` | The city part of "Data and model": `real` and `estimated` ([[title, text], …]), `limits`, `fitRows`, `settingSources`, `references`, `sources` ([[data, source, link], …]), `footer`, `links` |
 
+| `access` | Optional. Ways to reach the stations on one stretch of a line, as switches in that line's panel. See below |
+
 A text in `about` can hold a value from the data: `{pop.base.year}`, `{big:checks.obsTotal}`, `{n:par.maxDensity}`, `{pct:checks.attraction.r2}`.
 The part before `:` is the format (`big`, `n`, `pct`, `money`, `cost`). The path reads `data.json`, `checks` (from `calibration.json`), `par` and `model.popTot`.
 
@@ -75,6 +77,27 @@ The part before `:` is the format (`big`, `n`, `pct`, `money`, `cost`). The path
 Measures: `added` (new journeys a day), `cost`, `costPerRider`, `count` (lines in the plan), `pm` (kg of exhaust PM2.5 cut), `co2` (net tonnes; below 0 = saved),
 `share` (rail share of motorised trips), `suburban` (journeys on the second system), `year`, `maxLoad` (fullest line, 1 = full), `weak` (lines rated "Weak"),
 `relief:<road id>` (share of vehicles taken off that road), `trees` (trees cut or moved for the lines in the plan), `lakes` (lakes and wetlands that the plan touches; needs `nature.json`). `show` names the measures of the status line.
+
+### Ways to reach the stations (`access`)
+
+Measures that help people get from a station to work or home: a covered walkway along the line, links from stations into campuses,
+and station shuttles. A plan holds them next to its lines (in the page address and in the plan box). They need their line: switching one on
+adds the line. Bengaluru's block is made by `scripts/build_access.mjs` (campus shapes from OpenStreetMap, costs from `research/orr-skywalk.md`).
+
+| Key | Meaning |
+|---|---|
+| `line` | The line whose stations the measures serve |
+| `title`, `intro`, `notes`, `sources` | Texts of the panel section. `sources`: [[title, link], …] |
+| `hard` | `stations` (names on the line) and `walkFactor`: on these stations a walk feels this many times as long (a wide road, walls, no shade). It counts whenever the line is built. Keep open stations out of it, or the fit changes |
+| `walk` | The walkway: `weight` (walking time weight on it), `lateralKm` (how far people walk to it), `maxAlongKm`, `fixMin` (stairs or lifts), `crKm` [low, middle, high] cost for each km |
+| `link` | A link into a campus: `weight`, `detour`, `crFixed` |
+| `shuttle` | `kmh`, `fixMin` (wait and walk), `reachKm`, `crStation` [low, middle, high] cost for each station; optional `years`, `rsKm`, `kmADay`, `days` for the texts |
+| `links` | One per station: `station`, `place`, `end` [lat, lng] where the link meets the campus, `centre`, `r` (km), `km` (length), `cost` [low, middle, high] |
+| `measures` | The switches: `id` (not a line id), `name`, `sub`, `color`, `group` (measures of one group replace each other), `parts`: `walk` [from station, to station], `links` [stations], `shuttle` [stations] |
+
+A set of measures acts and costs as the union of its parts: a part that two measures share counts once.
+The model: a link or the walkway gives an ordinary walk (no `walkFactor`) plus the walk on it; a shuttle serves the job end of a trip only.
+The numbers on a switch: the measure on its own, with its line built, against the line without it.
 
 ## data.json
 

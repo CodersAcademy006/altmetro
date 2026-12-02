@@ -1,5 +1,5 @@
 import { havKm } from './model.js';
-import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap } from './core.js';
+import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap, ACCESS, ACC, MEASURES, isMeasure, isLine } from './core.js';
 import { lineNature, lakeName, touches, isClose } from './nature.js';
 import { h, put, $, esc } from './dom.js';
 import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld } from './panels.js';
@@ -8,7 +8,7 @@ import { createClock, timeText, cityNow } from './clock.js';
 const cityMin = ms => cityNow(CITY.day.tz, new Date(ms)).min;
 import { SPRITE_KEY as ART, iconUrl } from './sprites.js';
 import { initSubmit, drawSendState, syncHash, readHash, planHash, API } from './submit.js';
-import { marginalOf } from './marginal.js';
+import { marginalOf, measureMarginalOf } from './marginal.js';
 import { registerWebMcp } from './webmcp.js';
 import { addPortals } from './blackhole.js';
 import { addWorksLayers, drawWorks, workIcon } from './roadworks.js';
@@ -84,7 +84,7 @@ async function initMap() {
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
   map.setPadding(mapPad());
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('style.load', r));
-  for (const id of ['grid', 'homes', 'corridors', 'ghost', 'lines', 'links', 'lakehits', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
+  for (const id of ['grid', 'homes', 'corridors', 'ghost', 'lines', 'links', 'lakehits', 'access', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
   const z = (a, b) => ['interpolate', ['linear'], ['zoom'], 9, a, 14, b];
   map.addLayer({ id: 'grid', type: 'fill', source: 'grid', paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'v'], 0, 'rgba(0,0,0,0)', 0.15, '#213a5c', 0.4, '#2f7f8f', 0.7, '#e2b93b', 1, '#ff6b4a'], 'fill-opacity': 0.55 } });
   map.addLayer({ id: 'corridors', type: 'line', source: 'corridors', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'rel'], 0, '#b8473f', 0.03, '#c9832e', 0.08, '#c9c13a', 0.15, '#39d98a'], 'line-width': z(['*', ['get', 'w'], 0.55], ['*', ['get', 'w'], 1.9]), 'line-opacity': 0.42 } });
@@ -98,6 +98,15 @@ async function initMap() {
   map.addLayer({ id: 'lines-ties', type: 'line', source: 'lines', filter: ['get', 'sub'], paint: { 'line-color': '#0b0f17', 'line-width': z(1.5, 3.6), 'line-dasharray': [0.7, 1.5] } });   // suburban rail is drawn like a railway on a map
   map.addLayer({ id: 'lines-hit', type: 'line', source: 'lines', paint: { 'line-width': 16, 'line-opacity': 0 } });
   map.addLayer({ id: 'links', type: 'line', source: 'links', layout: { visibility: 'none' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'load'], 0, '#3b82f6', 0.5, '#39d98a', 0.9, '#ffc857', 1.2, '#ff5a4d'], 'line-width': z(['+', 1.5, ['*', ['get', 'load'], 5]], ['+', 3, ['*', ['get', 'load'], 12]]) } });
+  // ways to reach the stations (city pack: access): a walkway beside the line, links into campuses, shuttle routes. Faint and dashed: not in the plan.
+  const ghostOp = (a, b) => ['case', ['get', 'ghost'], a, b], isK = k => ['==', ['get', 'kind'], k];
+  map.addLayer({ id: 'acc-shuttle', type: 'line', source: 'access', filter: isK('shuttle'), layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': z(1.4, 3), 'line-dasharray': [1.5, 1.6], 'line-opacity': ghostOp(0.45, 0.95) } });
+  map.addLayer({ id: 'acc-walk-ghost', type: 'line', source: 'access', filter: ['all', isK('walk'), ['get', 'ghost']], paint: { 'line-color': ['get', 'color'], 'line-width': z(2, 5), 'line-offset': z(4, 13), 'line-dasharray': [2, 1.6], 'line-opacity': 0.55 } });
+  map.addLayer({ id: 'acc-walk', type: 'line', source: 'access', filter: ['all', isK('walk'), ['!', ['get', 'ghost']]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': z(2.6, 6.5), 'line-offset': z(4, 13) } });
+  map.addLayer({ id: 'acc-link', type: 'line', source: 'access', filter: isK('link'), layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': z(2.2, 5), 'line-opacity': ghostOp(0.55, 1) } });
+  map.addLayer({ id: 'acc-end', type: 'circle', source: 'access', filter: isK('end'), paint: { 'circle-radius': z(2.5, 7), 'circle-color': ['get', 'color'], 'circle-opacity': ghostOp(0.35, 1), 'circle-stroke-width': 1.5, 'circle-stroke-color': MARK().halo } });
+  map.addLayer({ id: 'acc-label', type: 'symbol', source: 'access', minzoom: 12.3, filter: isK('end'), layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': MARK().text, 'text-halo-color': MARK().halo, 'text-halo-width': 1.4, 'text-opacity': ghostOp(0.7, 1) } });
+  map.addLayer({ id: 'acc-hit', type: 'line', source: 'access', filter: ['!=', ['get', 'kind'], 'end'], paint: { 'line-width': 14, 'line-opacity': 0 } });
   map.addLayer({ id: 'lakehits', type: 'circle', source: 'lakehits', paint: { 'circle-radius': z(9, 20), 'circle-color': 'rgba(34,211,238,0.25)', 'circle-stroke-color': '#22d3ee', 'circle-stroke-width': ['case', ['get', 'hit'], 2.5, 1.2], 'circle-stroke-opacity': ['case', ['get', 'hit'], 1, 0.6] } });   // where the selected line touches a lake
   map.addLayer({ id: 'stations', type: 'circle', source: 'stations', paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['get', 'r9'], 13, ['get', 'r13']], 'circle-color': ['get', 'fill'],
@@ -111,10 +120,13 @@ async function initMap() {
   hover('corr-hit', p => h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
   hover('lines-hit', p => h`${p.name}<small>${p.hint}</small>`);
   hover('lakehits', p => h`${p.name}<small>${p.text}</small>`);
+  hover('acc-hit', p => h`${p.name}<small>${p.hint}</small>`); hover('acc-end', p => h`${p.name}<small>${p.hint}</small>`);
   let handled = false; const pick = (layer, fn) => map.on('click', layer, e => { if (handled) return; handled = true; setTimeout(() => handled = false, 0); fn((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties); });
   hover('works-icon', p => h`${p.name}<small>${{ building: 'Being built', stalled: 'Stalled', open: 'Open', planned: 'Planned', night: 'Being built (night work)', past: 'Opened earlier', unknown: 'Status unclear' }[p.state] || ''} · ${S.world.year}</small>`);
   pick('works-icon', p => select({ type: p.type, id: p.id }, false, true)); pick('works-hit', p => select({ type: p.type, id: p.id }, false, true));
   pick('stations', p => select(p.ghost ? { type: 'line', id: p.line } : { type: 'station', id: p.h }, false, true));
+  const pickAcc = () => { select({ type: 'line', id: ACCESS.line }, false, true); requestAnimationFrame(() => document.querySelector('#access-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); };
+  pick('acc-hit', pickAcc); pick('acc-end', pickAcc);
   pick('lines-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('ghost-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('corr-hit', p => select({ type: 'corridor', id: p.id }, false, true));
   themeMarks();   // the layers above are made with the dark map's colours; set the colours of the theme in use
 }
@@ -142,6 +154,28 @@ function drawStations() {
   }
   for (const L of CAND) if (!S.chosen.has(L.id)) for (const s of L.stations) f.push(feat({ name: s.name, line: L.id, color: L.color, fill: L.color, r9: 1.2, r13: 4, ghost: true, sel: false, board: 0 }, 'Point', [s.lng, s.lat]));
   map.getSource('stations').setData(fc(f));
+}
+// Ways to reach the stations of one line (city pack: access). Drawn when the line is in the plan or selected.
+// Parts in the plan are solid; when the line is selected, the parts of the other options are faint and dashed.
+const PART = { walk: '#f5a524', link: '#14b8a6', shuttle: '#22c55e' };
+function drawAccess() {
+  if (!ACCESS || !map.getSource('access')) return;
+  const L = M.lineById[ACCESS.line], sel = S.sel?.type === 'line' && S.sel.id === L.id, onIds = [...S.chosen].filter(isMeasure);
+  if (!(isOn(L) && onIds.length) && !sel) { map.getSource('access').setData(fc([])); return; }
+  const colorOf = k => { const m = k === 'walk' ? MEASURES.find(x => x.parts.walk) : k === 'link' ? MEASURES.find(x => x.parts.links && !x.parts.walk) || MEASURES.find(x => x.parts.links) : MEASURES.find(x => x.parts.shuttle); return m ? m.color : PART[k]; };
+  const scale = L._len / (L.stations[L.stations.length - 1].d || L._len), stD = n => L.stations.find(x => x.name === n), f = [];
+  const uOn = ACCESS.union(onIds), uAll = ACCESS.union(sel ? MEASURES.map(m => m.id) : onIds);
+  // walkway pieces: first the faint full set, then the pieces in the plan on top
+  for (const [u, ghost] of [[uAll, true], [uOn, false]]) for (const [x, y] of u.walk) { if (ghost && !sel) continue;
+    f.push(feat({ kind: 'walk', ghost, color: colorOf('walk'), name: ghost ? 'Skywalk (not in your plan)' : 'Skywalk in your plan', hint: `${(y - x).toFixed(1)} km, covered, beside the viaduct` }, 'LineString', slice(L.path, L._cum, x * scale, y * scale))); }
+  for (const k of ACC.links) { const on = uOn.links.has(k.station), ghost = !on; if (ghost && !(sel && uAll.links.has(k.station))) continue; const s = stD(k.station);
+    const p = { ghost, color: colorOf('link'), name: `Link into ${k.place}`, label: k.place, hint: `${Math.round(k.km * 1000)} m covered bridge from ${short(k.station)} station${ghost ? ' (not in your plan)' : ''}` };
+    f.push(feat({ ...p, kind: 'link' }, 'LineString', [[s.lng, s.lat], [k.end[1], k.end[0]]]), feat({ ...p, kind: 'end' }, 'Point', [k.end[1], k.end[0]])); }
+  // shuttle routes: from each shuttle station to the campuses and job centres within reach (each served by its nearest station)
+  const sh = [...uAll.shuttle], reach = ACC.shuttle.reachKm, places = [...ACC.links.map(k => ({ lat: k.centre[0], lng: k.centre[1], name: k.place })), ...(D.jobs || []).map(j => ({ lat: j.lat, lng: j.lng, name: j.name }))];
+  for (const q of places) { let best = null; for (const n of sh) { const s = stD(n), d = havKm(s.lat, s.lng, q.lat, q.lng); if (d <= reach && d > 0.25 && (!best || d < best.d)) best = { s, n, d }; } if (!best) continue;
+    const ghost = !uOn.shuttle.has(best.n); f.push(feat({ kind: 'shuttle', ghost, color: colorOf('shuttle'), name: 'Station shuttle' + (ghost ? ' (not in your plan)' : ''), hint: `${short(best.n)} to ${q.name.replace(/ \(.*/, '')}, ${best.d.toFixed(1)} km` }, 'LineString', [[best.s.lng, best.s.lat], [q.lng, q.lat]])); }
+  map.getSource('access').setData(fc(f));
 }
 function drawCorridors() {
   map.getSource('corridors').setData(fc(S.imp.corridors.map((c, i) => feat({ id: c.id, name: c.name, vol: c.vol, rel: c.rel, w: 2 + 7 * Math.sqrt(c.vol / VIEW.roadMax) }, 'LineString', M.C[i].path.map(p => [p[1], p[0]])))));
@@ -244,7 +278,9 @@ function frame(t) {
 export function ratingOf(m) { if (!m) return null; const r = m.rpk / S.refRpk; return r >= RATE.strongRpk || m.cpr <= RATE.strongCost ? 'Strong' : r < RATE.weakRpk && m.cpr > RATE.weakCost ? 'Weak' : 'Fair'; }
 export function tagFor(m) { const r = ratingOf(m); return !r ? '' : h`<span class="tag ${r === 'Strong' ? 'good' : r === 'Fair' ? 'ok' : 'bad'}">${r}</span>`; }
 function cardHint(L) { const m = S.marg[L.id]; return m ? `On its own: +${fmt.lakh(m.dJ)} journeys a day · ${fmt.cr(L.cost)}` : `${L.km} km · ${fmt.cr(L.cost)}`; }
-const cardInner = (L, m, on) => h`<i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}${tagFor(m)}</div><div class="m">${L.km} km · ${fmt.cr(L.cost)}${L.costEst ? ' (est.)' : ''}</div><div class="p">${m ? h`<b>+${fmt.lakh(m.dJ)}</b> journeys a day · <b>${fmt.rider(m.cpr, 0)}</b> per new rider` : 'Working out the numbers…'}</div></div><button class="sw-toggle" aria-label="Switch ${L.name} ${on ? 'off' : 'on'}"></button>`;
+const accHint = L => { if (!ACCESS || L.id !== ACCESS.line) return ''; const n = [...S.chosen].filter(isMeasure).length;   // the ways to reach its stations are in its panel
+  return h`<div class="acc-hint">${n ? `${n} way${n > 1 ? 's' : ''} to reach the stations in your plan` : `${MEASURES.length} ways to reach the stations`} ›</div>`; };
+const cardInner = (L, m, on) => h`<i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}${tagFor(m)}</div><div class="m">${L.km} km · ${fmt.cr(L.cost)}${L.costEst ? ' (est.)' : ''}</div><div class="p">${m ? h`<b>+${fmt.lakh(m.dJ)}</b> journeys a day · <b>${fmt.rider(m.cpr, 0)}</b> per new rider` : 'Working out the numbers…'}</div>${accHint(L)}</div><button class="sw-toggle" aria-label="Switch ${L.name} ${on ? 'off' : 'on'}"></button>`;
 function renderCards() {
   const selId = S.sel?.type === 'line' ? S.sel.id : null;
   put($('#cards'), h`<div class="group"><span>Open today</span><span>${M.counted.size ? 'real counts' : 'model'}</span></div>
@@ -271,27 +307,38 @@ $('#presets').addEventListener('click', e => { const b = e.target.closest('.chip
 // ------------------------------------------------------------------ state changes
 function setChosen(ids) { const now = performance.now(); for (const L of CAND) { const was = S.chosen.has(L.id), will = ids.includes(L.id); if (will && !was) { L._prog = 0; L._t0 = now; } if (!will) L._prog = 0; } S.chosen = new Set(ids); recompute(); }
 export function toggle(id) {
-  if (S.playing) return; const L = M.lineById[id], ids = new Set(S.chosen), notes = [];
-  if (ids.has(id)) { const drop = x => { ids.delete(x); for (const o of CAND) if (ids.has(o.id) && o.requires === x) { notes.push(o.name); drop(o.id); } }; drop(id); if (notes.length) toast('Also removed ' + notes.join(', ') + '. It starts from this line.'); }
+  if (S.playing) return; const ids = new Set(S.chosen), notes = [];
+  if (isMeasure(id)) {   // a measure that helps people reach the stations: it needs its line; measures of one group replace each other
+    if (ids.has(id)) ids.delete(id);
+    else { ids.add(id); const g = ACCESS.byId[id].group; for (const o of MEASURES) if (o.id !== id && g && o.group === g && ids.has(o.id)) { ids.delete(o.id); notes.push(`It replaces ${o.name}.`); }
+      const add = []; let r = ACCESS.line; while (r && !ids.has(r)) { ids.add(r); add.push(M.lineById[r].name); r = M.lineById[r].requires; } if (add.length) notes.push(`Also added ${add.join(', ')}: the stations are on it.`); }
+    if (notes.length) toast(notes.join(' ')); setChosen([...ids]); return;
+  }
+  const L = M.lineById[id];
+  if (ids.has(id)) { const drop = x => { ids.delete(x); for (const o of CAND) if (ids.has(o.id) && o.requires === x) { notes.push(o.name); drop(o.id); } }; drop(id); const msg = notes.length ? ['Also removed ' + notes.join(', ') + '. It starts from this line.'] : [];
+    const gone = ACCESS && !ids.has(ACCESS.line) ? [...ids].filter(isMeasure) : []; if (gone.length) { gone.forEach(x => ids.delete(x)); msg.push(`Also removed ${gone.map(x => ACCESS.byId[x].name).join(', ')}: ${gone.length > 1 ? 'they need' : 'it needs'} ${M.lineById[ACCESS.line].name}.`); }
+    if (msg.length) toast(msg.join(' ')); }
   else { ids.add(id); let r = L.requires; while (r && !ids.has(r)) { ids.add(r); notes.push(M.lineById[r].name); r = M.lineById[r].requires; } if (notes.length) toast('Also added ' + notes.join(', ') + '. This line starts from it.'); }
   setChosen([...ids]); if (ids.has(id)) select({ type: 'line', id }, false);
 }
 export function select(sel, fly = true, show = fly) {
   if (show && !wide() && snap === 'peek') { snap = 'half'; if (map) map.setPadding(mapPad()); springTo(snapY('half')); }   // phone: open the sheet half way; the map makes room at once, so the fly below fits the free part
-  S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations(); drawWorks(map);
+  S.sel = sel; tab('detail', show); renderDetail(); renderCards(); if (!map) return; drawLines(); drawStations(); drawAccess(); drawWorks(map);
   if (fly && (sel.type === 'work' || sel.type === 'pastwork')) { const w = sel.type === 'work' ? M.works.find(x => x.id === sel.id) : null; if (w) map.easeTo({ center: [w.at[1], w.at[0]], zoom: Math.max(map.getZoom(), 13.2), duration: 900 }); }
   if (fly && sel.type === 'line') { const L = M.lineById[sel.id], b = new maplibregl.LngLatBounds(); L.path.forEach(p => b.extend([p[1], p[0]])); map.fitBounds(b, { duration: 900, maxZoom: 12.5, padding: 40 }); }
 }
 function recompute() {
   S.sc = S.chosen.size ? M.scenario([...OPEN, ...S.chosen], S.world, S.ref) : S.ref; S.imp = M.impact(S.sc, S.ref);
   renderCards(); renderBudget(); renderKpis(); renderCity(); renderDetail(); renderMissions(); renderWorld();
-  if (map) { drawLines(); drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawWorks(map); if (S.layers.works) drawLegend(); buildScene(); }
+  if (map) { drawLines(); drawStations(); drawAccess(); drawCorridors(); drawLinks(); drawGrid(); drawWorks(map); if (S.layers.works) drawLegend(); buildScene(); }
   drawSendState(); syncHash();   // the page address always holds the plan, so a copied link opens the same plan
 }
 // Set a whole plan at once (from a shared link or from "the people's plan"): the lines, and the world.
 // world = null keeps the world as it is. A world object replaces it (an empty object means today).
 export function setPlan(ids, world) {
-  const set = new Set(); for (const id of ids) { let L = M.lineById[id]; if (!L || L.cat === 'open') continue; set.add(id); while (L.requires && !set.has(L.requires)) { set.add(L.requires); L = M.lineById[L.requires]; } }
+  const set = new Set(), groups = new Set(); for (const id of ids) { if (isMeasure(id)) continue; let L = M.lineById[id]; if (!L || L.cat === 'open') continue; set.add(id); while (L.requires && !set.has(L.requires)) { set.add(L.requires); L = M.lineById[L.requires]; } }
+  for (const id of ids) { if (!isMeasure(id) || set.has(id)) continue; const g = ACCESS.byId[id].group; if (g && groups.has(g)) continue; if (g) groups.add(g); set.add(id);   // one measure of a group
+    let r = ACCESS.line; while (r && !set.has(r)) { set.add(r); r = M.lineById[r].requires; } }
   if (world) { const next = { ...WORLD0, ...world }; next.growth = growthOf(next.year, next.path); if (Object.keys(next).some(k => next[k] !== S.world[k])) { S.world = next; S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; computeMarginals(true); } }
   setChosen([...set]);
 }
@@ -323,6 +370,7 @@ const MARK = () => document.documentElement.dataset.theme === 'light'
 function themeMarks() { if (!map || !map.getLayer('stations')) return; const k = MARK(), paint = (id, p, v) => { if (map.getLayer(id)) map.setPaintProperty(id, p, v); };
   paint('stations', 'circle-stroke-color', ['case', ['get', 'sel'], k.ring, ['get', 'color']]);
   paint('station-labels', 'text-color', k.text); paint('station-labels', 'text-halo-color', k.halo);   // names: dark on light, light on dark
+  paint('acc-label', 'text-color', k.text); paint('acc-label', 'text-halo-color', k.halo); paint('acc-end', 'circle-stroke-color', k.halo);
   paint('works-icon', 'text-color', k.works); paint('works-icon', 'text-halo-color', k.halo); paint('works-past', 'line-color', k.past);
   drawStations(); drawLegend(); }
 const themeButton = $('#btn-theme');
@@ -438,7 +486,7 @@ let toastT; export function toast(msg, ms = 2600) { const t = $('#toast'); t.tex
 // 30 or more model runs after each change of the world. A background worker does them, so the map keeps moving.
 // Without a worker (old browser, small phone, blocked script) the page does them itself in small steps.
 let margRun = 0, worker = null, workerOff = false;
-function gotMarginal(id, m) { S.marg[id] = m; updateCard(id); if (S.sel?.type === 'line' && S.sel.id === id) renderDetail(); }
+function gotMarginal(id, m) { S.marg[id] = m; updateCard(id); if (S.sel?.type === 'line' && (S.sel.id === id || (isMeasure(id) && S.sel.id === ACCESS.line))) renderDetail(); if (isMeasure(id) && map) drawAccess(); }
 function marginalsDone() { renderCards(); if (map) drawLines(); renderMissions(); }
 function startWorker() {
   if (worker || workerOff) return;
@@ -451,23 +499,25 @@ function startWorker() {
 }
 function computeMarginals(redo) {
   const run = ++margRun; if (redo) S.marg = {};
-  const todo = CAND.filter(L => !S.marg[L.id]); startWorker();
-  if (worker) { worker.postMessage({ type: 'marginals', job: run, world: { ...S.world }, ids: todo.map(L => L.id) }); return; }
-  const cache = new Map(), step = () => { if (run !== margRun) return; const L = todo.shift(); if (!L) { marginalsDone(); return; } gotMarginal(L.id, marginalOf(M, OPEN, L, S.world, S.ref, cache)); setTimeout(step, 0); };
+  const todo = [...CAND.map(L => L.id), ...MEASURES.map(m => m.id)].filter(id => !S.marg[id]); startWorker();
+  if (worker) { worker.postMessage({ type: 'marginals', job: run, world: { ...S.world }, ids: todo }); return; }
+  const cache = new Map(), step = () => { if (run !== margRun) return; const id = todo.shift(); if (!id) { marginalsDone(); return; } const L = M.lineById[id];
+    gotMarginal(id, L ? marginalOf(M, OPEN, L, S.world, S.ref, cache) : measureMarginalOf(M, OPEN, id, S.world, S.ref, cache)); setTimeout(step, 0); };
   setTimeout(step, 30);
 }
 
 // ------------------------------------------------------------------ run the years
 const yearOf = L => +(String(L.target).match(/(?:19|20|21)\d\d/) || [0])[0];
 $('#btn-play').onclick = async () => {
-  if (S.playing || !map) return; const plan = [...S.chosen].map(id => M.lineById[id]); if (!plan.length) { toast('Switch on some lines first. Or pick a preset.'); return; }
+  if (S.playing || !map) return; const plan = [...S.chosen].filter(isLine).map(id => M.lineById[id]), meas = [...S.chosen].filter(isMeasure); if (!plan.length) { toast('Switch on some lines first. Or pick a preset.'); return; }
   const dated = plan.filter(yearOf).sort((a, b) => yearOf(a) - yearOf(b)); let y = Math.max(YEAR0 + 7, ...dated.map(yearOf));
   const rest = plan.filter(l => !yearOf(l)).sort((a, b) => (S.marg[b.id]?.rpk || 0) - (S.marg[a.id]?.rpk || 0));
   const order = dated.map(L => [yearOf(L), L]); for (const L of rest) { y += 1; order.push([y, L]); }
   for (let pass = 0; pass < 3; pass++) for (const o of [...order]) if (o[1].requires) { const i = order.findIndex(x => x[1].id === o[1].requires), j = order.indexOf(o); if (i > j) { const yr = order[i][0]; const [it] = order.splice(i, 1); it[0] = Math.min(yr, o[0]); order.splice(j, 0, it); } }
   S.playing = true; $('#btn-play').disabled = true; const yr = $('#year'); yr.hidden = false; yr.textContent = String(YEAR0); setChosen([]); tab('city', false); if (!wide()) setSnap('peek');   // phone: fold the sheet, so the lines can be seen opening map.easeTo({ center: MAPV.center, zoom: (MAPV.zoom ?? 10.5) - 0.4, duration: 800 });
   const wait = ms => new Promise(r => setTimeout(r, ms)); await wait(900); const ids = [];
-  for (const [yy, L] of order) { yr.textContent = yy; const before = S.sc.journeys; ids.push(L.id); setChosen([...ids]); toast(`${yy}: ${L.name} opens. +${fmt.lakh(S.sc.journeys - before)} journeys a day.`, 2300); await wait(2300); }
+  for (const [yy, L] of order) { yr.textContent = yy; const before = S.sc.journeys, with_ = ACCESS && L.id === ACCESS.line ? meas : []; ids.push(L.id, ...with_); setChosen([...ids]);   // measures at the stations open with their line
+    toast(`${yy}: ${L.name} opens${with_.length ? ', with ' + with_.map(x => ACCESS.byId[x].name.toLowerCase()).join(' and ') : ''}. +${fmt.lakh(S.sc.journeys - before)} journeys a day.`, 2300); await wait(2300); }
   yr.hidden = true; S.playing = false; $('#btn-play').disabled = false; toast(`Done. ${fmt.lakh(S.sc.journeys)} journeys a day for ${fmt.cr(S.imp.cost)}. Your grade is in the City tab. Happy with it? Send your plan.`, 6000);
 };
 $('#btn-about').onclick = () => { renderAbout(); $('#about').hidden = false; };

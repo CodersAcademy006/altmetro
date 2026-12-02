@@ -1,7 +1,7 @@
 // Panels: city summary, selected item, missions, the World controls, and the data + model page.
 // Words and numbers that belong to one city come from its pack (core.js: CITY, TEXT, NAMES). The rest is the same for every city.
 import { h, put, $ } from './dom.js';
-import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB, PATHS, YEARS, YEAR0, YEAR1, growthOf, peopleIn, cap } from './core.js';
+import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB, PATHS, YEARS, YEAR0, YEAR1, growthOf, peopleIn, cap, ACCESS, ACC, MEASURES, isMeasure, isLine } from './core.js';
 import { tagFor, ratingOf, toggle, select, setWorld, isToday, liveRoad } from './app.js';
 import { fill } from './city.js';
 import { stateOf, PAST } from './roadworks.js';
@@ -143,12 +143,35 @@ export function renderDetail() {
       ${L.official ? h`<span>Official forecast</span><b>${fmt.lakh(L.official)} (${L.officialNote})</b>` : ''}</div>
       ${st && st.load > 1 ? h`<p class="note">Full at the peak. Crowding already puts some riders off in this number. The rest must spread over about ${(st.load * 1).toFixed(1)} hours of full trains in each peak. More trains per hour would carry them.</p>` : ''}
       ${L.official && m ? h`<p class="note">The model gives ${fmt.lakh(st ? st.board : m.board)} against the official ${fmt.lakh(L.official)}.${TEXT.forecastNote ? ' ' + TEXT.forecastNote : ''}</p>` : ''}</div>
+    ${accessSec(L)}
     ${buildWorks(L)}
     ${natureSec(L)}
     ${L.forText ? h`<div class="sec"><h3>The debate</h3><div class="fa"><b>For</b>${L.forText}</div><div class="fa ag"><b>Against</b>${L.againstText}</div></div>` : ''}
     ${st && hubs.length ? h`<div class="sec"><h3>Its busiest stations</h3>${bars(hubs.map(s => ({ name: short(s.name), v: s.board, color: L.color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), hubs[0].board)}</div>` : ''}
     <div class="sec">${sources(L)}</div>`);
   const b = $('#d-toggle'); if (b) b.onclick = () => toggle(L.id); wire(el);
+  el.querySelectorAll('[data-acc]').forEach(r => { const id = r.dataset.acc; r.onclick = () => toggle(id);
+    r.onkeydown = e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); toggle(id); document.querySelector(`[data-acc="${id}"]`)?.focus({ preventScroll: true }); }; });
+}
+
+// ------------------------------------------------------------------ ways to reach the stations of one line (city pack: access)
+// Each option is a switch. Its numbers: the option on its own, with the line built, against the line without it (marginal.js).
+const accCost = (m, g) => { const sh = ACC.shuttle, onlyBus = m.parts.shuttle && !m.parts.walk && !m.parts.links;
+  return onlyBus && sh.years ? `${fmt.cr(g.cost)} for ${sh.years} years of running (${fmt.cur}${(g.cost / sh.years).toFixed(1)}${fmt.unit ? ' ' + fmt.unit : ''} a year)` : `${fmt.cr(g.cost)} (${fmt.n(g.costLo)} to ${fmt.n(g.costHi)})`; };
+function accessSec(L) {
+  if (!ACCESS || L.id !== ACCESS.line) return '';
+  const rows = MEASURES.map(m => ({ m, g: S.marg[m.id], on: S.chosen.has(m.id) })), max = Math.max(1, ...rows.map(r => r.g ? r.g.dJ : 0)), done = rows.filter(r => r.g && r.g.dJ > 0);
+  const best = done.length > 1 ? done.reduce((a, b) => (b.g.cpr < a.g.cpr ? b : a)) : null, onN = rows.filter(r => r.on).length;
+  return h`<div class="sec" id="access-sec"><h3>${ACC.title}</h3>${ACC.intro ? h`<p class="sub acc-intro">${ACC.intro}</p>` : ''}
+    ${rows.map(({ m, g, on }) => h`<div class="card acc-opt${on ? ' on' : ''}" data-acc="${m.id}" role="switch" aria-checked="${on}" tabindex="0"><i class="sw" style="background:${m.color}"></i>
+      <div><div class="t">${m.name}</div><div class="m">${m.sub}</div>
+        ${g ? h`<div class="acc-bar"><span><i style="width:${Math.max(1.5, g.dJ / max * 100)}%;background:${m.color}"></i></span><b>+${fmt.n(g.dJ)}</b></div>
+          <div class="p">${accCost(m, g)} · <b>${fmt.rider(g.cpr, 1)}</b> per new rider</div>` : h`<div class="p">Working out the numbers…</div>`}</div>
+      <span class="sw-toggle"></span></div>`)}
+    ${best ? h`<p class="note acc-best">Most new riders for the money: <b>${best.m.name}</b>, ${fmt.rider(best.g.cpr, 1)} for each new daily journey. ${L.name} itself: ${S.marg[L.id] ? fmt.rider(S.marg[L.id].cpr, 1) : '…'}.</p>` : ''}
+    ${onN ? h`<p class="note">In your plan: ${onN} of these. The numbers at the top count them, with their cost.</p>` : ''}
+    <p class="note">${ACC.notes[0] || ''}</p>${ACC.hard.note ? h`<p class="note">${ACC.hard.note}</p>` : ''}${ACC.notes.slice(1).map(t => h`<p class="note">${t}</p>`)}
+    <div class="src">Sources:<ul class="acc-src">${ACC.sources.map(([t, u]) => h`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`)}</ul></div></div>`;
 }
 
 // ------------------------------------------------------------------ the cost to nature of building a line (nature.json)
@@ -206,13 +229,13 @@ function renderWork(el, w) {
 const relOf = id => S.imp.corridors.find(c => c.id === id)?.rel || 0, weakOf = i => ratingOf(S.marg[i]) === 'Weak';
 const fullest = () => Object.values(S.sc.lineStats).sort((a, b) => b.load - a.load)[0];
 const natNow = () => planNature(NAT, S.chosen) || { trees: 0, touched: [] };
-const MEASURE = { trees: () => natNow().trees, lakes: () => natNow().touched.length, added: () => S.imp.dJ, cost: () => S.imp.cost, costPerRider: () => S.imp.costPerRider || null, count: () => S.chosen.size, pm: () => S.imp.pmKg, co2: () => S.imp.netCo2,
-  share: () => S.sc.share.metro, suburban: () => S.sc.subUsers || 0, year: () => S.world.year, maxLoad: () => { const w = fullest(); return w ? w.load : 0; }, weak: () => [...S.chosen].filter(weakOf).length };
+const MEASURE = { trees: () => natNow().trees, lakes: () => natNow().touched.length, added: () => S.imp.dJ, cost: () => S.imp.cost, costPerRider: () => S.imp.costPerRider || null, count: () => [...S.chosen].filter(isLine).length, pm: () => S.imp.pmKg, co2: () => S.imp.netCo2,
+  share: () => S.sc.share.metro, suburban: () => S.sc.subUsers || 0, year: () => S.world.year, maxLoad: () => { const w = fullest(); return w ? w.load : 0; }, weak: () => [...S.chosen].filter(isLine).filter(weakOf).length };
 const measure = k => k.startsWith('relief:') ? relOf(k.slice(7)) : Object.prototype.hasOwnProperty.call(MEASURE, k) ? MEASURE[k]() : null;
 const SHOW = { trees: () => `${fmt.n(natNow().trees)} trees cut or moved`, lakes: () => { const n = natNow().touched.length; return n ? `${n} lake${n > 1 ? 's' : ''} touched` : 'no lake touched'; }, added: () => '+' + fmt.lakh(Math.max(0, S.imp.dJ)), cost: () => fmt.cr(S.imp.cost), count: () => `${S.chosen.size} lines`, costPerRider: () => S.imp.costPerRider ? fmt.rider(S.imp.costPerRider, 1) : 'no cost yet',
   pm: () => `${S.imp.pmKg.toFixed(0)} kg now`, suburban: () => `${fmt.lakh(S.sc.subUsers || 0)} now`, share: () => `${pc(S.sc.share.metro, 1)} now`,
   co2: () => `Net CO₂ ${S.imp.netCo2 > 0 ? '+' : '−'}${Math.abs(S.imp.netCo2).toFixed(0)} t a day`,
-  weak: () => { const w = [...S.chosen].filter(weakOf); return w.length ? 'Weak: ' + w.map(i => M.lineById[i].name).join(', ') : `${S.chosen.size} lines, none weak`; },
+  weak: () => { const ls = [...S.chosen].filter(isLine), w = ls.filter(weakOf); return w.length ? 'Weak: ' + w.map(i => M.lineById[i].name).join(', ') : `${ls.length} lines, none weak`; },
   maxLoad: () => { const w = fullest(); return w ? `${S.world.year} · fullest: ${M.lineById[w.id].name.replace(/ \(.*/, '')} ${Math.round(w.load * 100)}%` : ''; } };
 const showOf = k => k.startsWith('relief:') ? `${(relOf(k.slice(7)) * 100).toFixed(1)}% now` : Object.prototype.hasOwnProperty.call(SHOW, k) ? SHOW[k]() : '';
 function missionOf(ms) {

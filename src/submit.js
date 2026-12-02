@@ -1,7 +1,7 @@
 // The plan box: send a plan, see what people chose, and keep the plan in the page address so that it can be shared.
 // The server side is scripts/serve.mjs (on this computer) or server/worker.js (public site). Rules for both: plan-rules.js.
 import { h, put, $ } from './dom.js';
-import { S, M, D, CAND, WORLD0, CITY, CITY_ID, TEXT, NAMES as N, PATHS, fmt } from './core.js';
+import { S, M, D, CAND, WORLD0, CITY, CITY_ID, TEXT, NAMES as N, PATHS, fmt, ACCESS, ACC, MEASURES, isMeasure, isLine } from './core.js';
 import { toast, setPlan, isToday, select } from './app.js';
 import { grade, MISSIONS } from './panels.js';
 import { MODES, AREAS, WORLD_KEYS } from './plan-rules.js';
@@ -28,7 +28,7 @@ export function planHash() {
 }
 export function readHash(hash = location.hash) {
   const m = hash.match(/[#&]p=([a-z0-9_.]*)/), wm = hash.match(/[#&]w=([^&]*)/); if (!m && !wm) return null;
-  const known = new Set(CAND.map(l => l.id)), ids = m ? m[1].split('.').filter(id => known.has(id)) : [], world = {};
+  const known = new Set([...CAND.map(l => l.id), ...MEASURES.map(m => m.id)]), ids = m ? m[1].split('.').filter(id => known.has(id)) : [], world = {};
   let raw = ''; try { raw = wm ? decodeURIComponent(wm[1]) : ''; } catch (e) { raw = ''; }   // a broken link must not stop the page
   if (raw) for (const part of raw.split(',')) {
     const i = part.indexOf(':'), k = part.slice(0, i), v = part.slice(i + 1); if (i < 1 || !Object.prototype.hasOwnProperty.call(WORLD0, k) || k === 'growth') continue;
@@ -50,7 +50,7 @@ function payload(extra) {
 // ---- dialog
 function show(body) { put($('#dlg-body'), body); $('#dlg').hidden = false; $('#dlg .modal-box').scrollTop = 0; const first = $('#dlg-body select') || $('#dlg-x'); if (first) first.focus({ preventScroll: true }); }   // keyboard users land inside the dialog
 export function closeDlg() { $('#dlg').hidden = true; }
-const pill = id => h`<span class="pill"><i style="background:${M.lineById[id].color}"></i>${shortName(M.lineById[id])}</span>`;
+const pill = id => { const x = M.lineById[id] || ACCESS.byId[id]; return h`<span class="pill"><i style="background:${x.color}"></i>${shortName(x)}</span>`; };
 const opts = (list, txt, cur) => h`<option value="">I prefer not to say</option>${list.map(k => k === cur ? h`<option value="${k}" selected>${txt[k]}</option>` : h`<option value="${k}">${txt[k]}</option>`)}`;
 
 export function openSubmit() {
@@ -59,11 +59,11 @@ export function openSubmit() {
   show(h`<h2>Send your plan</h2>
     <p>Your plan joins the public count of the lines that people want. The count shows where people and the official plan differ.</p>
     <div class="planbox"><div class="pl">${[...S.chosen].sort().map(pill)}</div>
-      <div class="kv"><span>Lines</span><b>${S.chosen.size}</b><span>Cost</span><b>${fmt.cr(im.cost)}</b><span>New journeys a day</span><b>${im.dJ >= 0 ? '+' : '−'}${fmt.lakh(Math.abs(im.dJ))}</b>${g ? h`<span>Grade</span><b style="color:${g.color}">${g.g}</b>` : ''}${isToday() ? '' : h`<span>Your world</span><b>${S.world.year}, with changed settings</b>`}</div></div>
+      <div class="kv"><span>Lines</span><b>${[...S.chosen].filter(isLine).length}</b>${[...S.chosen].some(isMeasure) ? h`<span>Ways to reach the stations</span><b>${[...S.chosen].filter(isMeasure).length}</b>` : ''}<span>Cost</span><b>${fmt.cr(im.cost)}</b><span>New journeys a day</span><b>${im.dJ >= 0 ? '+' : '−'}${fmt.lakh(Math.abs(im.dJ))}</b>${g ? h`<span>Grade</span><b style="color:${g.color}">${g.g}</b>` : ''}${isToday() ? '' : h`<span>Your world</span><b>${S.world.year}, with changed settings</b>`}</div></div>
     <div class="ask"><label for="sb-mode">How do you travel on most days? <small>You can skip this.</small></label><select id="sb-mode">${opts(MODES, MODE_TXT, ans.mode)}</select>
       <label for="sb-area">Where do you live? <small>You can skip this.</small></label><select id="sb-area">${opts(AREAS, AREA_TXT, ans.area)}</select></div>
     <input id="sb-web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <p class="note"><b>What is sent:</b> your list of lines, your World settings, the model's numbers for your plan, your two answers, and a random code that this browser makes. The code lets the count use only your latest plan. No name, no email and no location are sent.</p>
+    <p class="note"><b>What is sent:</b> your list of lines (and ways to reach the stations), your World settings, the model's numbers for your plan, your two answers, and a random code that this browser makes. The code lets the count use only your latest plan. No name, no email and no location are sent.</p>
     ${sent ? h`<p class="note">You sent a plan from this browser on ${new Date(sent.ts).toLocaleDateString(fmt.loc, { day: 'numeric', month: 'short', year: 'numeric' })}. A new plan replaces it in the count.</p>` : ''}
     <div class="acts"><button class="btn primary" id="sb-go">Send my plan</button><button class="btn" id="sb-no">Cancel</button><span id="sb-msg" class="note" role="status"></span></div>`);
   $('#sb-no').onclick = closeDlg; $('#sb-go').onclick = send;
@@ -105,7 +105,8 @@ function showCrowd(sum, opt) {
       ${S.chosen.size && wanted.length ? h`<li>Your plan has ${both} of the ${wanted.length} lines that more than half of the people picked.</li>` : ''}</ul>
     <div class="key">${Object.values(ORIGIN).map(([c, t]) => h`<span><i style="background:${c}"></i>${t}</span>`)}</div>
     <div class="crowd">${rows.map(r => h`<div class="crow" data-id="${r.L.id}" title="${r.c} of ${n} plans"><span class="nm">${shortName(r.L)}${r.mine ? h`<em>yours</em>` : ''}</span><span class="bx"><i style="width:${Math.max(0.5, r.share / max * 100)}%;background:${(ORIGIN[r.L.origin] || ORIGIN.gov)[0]}"></i></span><span class="vl">${pc(r.share)}</span></div>`)}</div>
-    <p class="note">Share of plans that include each line. Click a line to read about it.</p>`}
+    <p class="note">Share of plans that include each line. Click a line to read about it.</p>
+    ${MEASURES.length ? h`<h3 class="crowd-h">${ACC.title}</h3><div class="crowd">${MEASURES.map(m => ({ m, share: n ? (sum.lines[m.id] || 0) / n : 0, c: sum.lines[m.id] || 0 })).map(r => h`<div class="crow" data-id="${ACCESS.line}" title="${r.c} of ${n} plans"><span class="nm">${r.m.name}${S.chosen.has(r.m.id) ? h`<em>yours</em>` : ''}</span><span class="bx"><i style="width:${Math.max(0.5, r.share / max * 100)}%;background:${r.m.color}"></i></span><span class="vl">${pc(r.share)}</span></div>`)}</div>` : ''}`}
     <div class="acts">${wanted.length ? h`<button class="btn primary" id="cr-load">Load the people's plan</button>` : ''}${S.chosen.size ? h`<button class="btn" id="cr-link">Copy a link to my plan</button>` : ''}<button class="btn" id="cr-x">Close</button><span id="cr-msg" class="note" role="status"></span></div>`);
   $('#cr-x').onclick = closeDlg;
   if ($('#cr-load')) $('#cr-load').onclick = () => { setPlan(wanted.map(r => r.L.id), null); closeDlg(); toast(`The people's plan: the ${wanted.length} lines that more than half of the plans include.`, 4500); };

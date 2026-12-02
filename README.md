@@ -142,7 +142,8 @@ python3 build_zones.py          # jobs surface, zones, road skim -> research/zon
 python3 build_data.py           # again, to add the zones to the data file
 python3 build_nature.py query && ./overpass.sh ../research/osm/water.overpass ../research/osm/water.json   # lakes, wetlands, drains near the lines
 python3 build_nature.py         # cost to nature: trees and lakes per line -> cities/bengaluru/nature.json (check: python3 build_nature.py check)
-cd .. && node scripts/calibrate.mjs && node scripts/test.mjs && node scripts/test-plans.mjs
+cd .. && node scripts/build_access.mjs   # ways to reach the Blue Line 2A ORR stations (skywalk, links, shuttles) -> city.json access
+node scripts/calibrate.mjs && node scripts/test.mjs && node scripts/test-plans.mjs
 ```
 
 Run the Overpass downloads one at a time. Two at once overwrite each other's files.

@@ -51,3 +51,17 @@ export function networkTests({ M, ok }) {
   const hos = M.lineById.hoskote.stations, bc = hos.find(s => s.name === 'Budigere Cross'), kg = hos.find(s => s.name === 'Kattamanallur Gate');
   ok(Math.abs(bc.lat - 13.0462) < 0.002 && Math.abs(kg.lng - 77.7641) < 0.003, 'the Hoskote line has Budigere Cross and Kattamanallur Gate at their real junctions');
 }
+
+// Ways to reach the Blue Line 2A stations on the ORR tech-park stretch (city.json access; research/orr-skywalk.md)
+export function accessTests({ M, M0, ok, OPEN, WORLD0, today, base, runs, mg }) {
+  const AC = M.access, by = Object.fromEntries(runs.map(r => [r.m.id, r.sc])), g = Object.fromEntries(AC.measures.map((m, i) => [m.id, mg[i]]));
+  const b0 = M0.scenario([...OPEN, 'blue2a'], WORLD0, M0.scenario(OPEN));
+  ok(base.lineStats.blue2a.board < b0.lineStats.blue2a.board && base.lineStats.blue2a.board > 0.98 * b0.lineStats.blue2a.board, 'access: the hard walk on the tech-park stretch costs Blue 2A a few riders (under 2%)');
+  ok(AC.links.size === 6 && [...AC.links.values()].every(l => l.km < 0.5 && l.cells.length > 0), 'access: 6 station links, each under 500 m and reaching campus cells');
+  ok(AC.cost(['orr_skywalk', 'orr_skywalk_full']).every((v, k) => v === AC.cost(['orr_skywalk_full'])[k]) && AC.cost(['orr_links', 'orr_skywalk_full']).every((v, k) => v === AC.cost(['orr_skywalk_full'])[k]), 'access: the full skywalk holds the short one and all the links: together they cost the same as the full one');
+  const both = M.scenario([...OPEN, 'blue2a', 'orr_skywalk', 'orr_skywalk_full'], WORLD0, today); ok(Math.abs(both.journeys - by.orr_skywalk_full.journeys) < 1, 'access: the short skywalk adds nothing on top of the full one');
+  ok(by.orr_skywalk_full.journeys >= by.orr_skywalk.journeys - 1, 'access: the longer skywalk wins at least as many riders as the short one');
+  ok(g.orr_shuttle.dJ > 5 * Math.max(g.orr_skywalk_full.dJ, g.orr_links.dJ) && g.orr_shuttle.cpr < g.orr_links.cpr, 'access: shuttles reach offices deep in the campuses: many more riders, and the cheapest new rider');
+  const sh = by.orr_shuttle.R.acc, b = base.R.acc, sameHome = b.SA.every((x, z) => x.idx.length === sh.SA[z].idx.length && x.val.every((v, q) => Math.abs(v - sh.SA[z].val[q]) < 1e-12));
+  ok(sameHome, 'access: shuttles serve the job end only: the home end of every zone is unchanged');
+}

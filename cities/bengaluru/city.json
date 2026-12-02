@@ -641,7 +641,8 @@
    "Project reports forecast much more. CAG found actual ridership far below the forecasts. Flyvbjerg and others found the same for rail projects worldwide.",
    "The climate number uses Delhi Metro's energy use per km of line, because BMRCL does not publish its own.",
    "Indian Railways commuter trains that run today (about 2 lakh riders a day in 2020, with gaps of up to 3 hours) are not in the model.",
-   "Growth after {pop.base.year} follows the trend since 2011. Planned new towns, for example near the airport, are not added. Roads slow down by the same share everywhere."
+   "Growth after {pop.base.year} follows the trend since 2011. Planned new towns, for example near the airport, are not added. Roads slow down by the same share everywhere.",
+   "Ways to reach the stations: only the Blue Line 2A tech-park stretch has them. A short auto or bike-taxi ride is priced by the km with no minimum fare, so walking and skywalks may count for too little."
   ],
   "settingSources": {
    "vot": "Fitted to the 2025 fare hike. Studies give ₹48 (Mumbai) to ₹240 (Bengaluru)",
@@ -757,6 +758,11 @@
     "Lake buffer zones",
     "Karnataka Tank Conservation and Development Authority (Amendment) Act, Feb 2026; drain buffers: UDD notification, Oct 2025",
     "https://github.com/sandeepkelvadi/altmetro/blob/main/research/nature.md"
+   ],
+   [
+    "Ways to reach the ORR stations: skywalk, campus links, shuttles",
+    "Deccan Herald (Dec 2026, Jan 2026, Dec 2024), BMTC e-bus contract rates, Indian skywalk costs, a Singapore MRT study of walking effort; campus shapes from OpenStreetMap",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/orr-skywalk.md"
    ]
   ],
   "footer": "Every source is in the research notes.",
@@ -873,6 +879,300 @@
    ]
   ],
   "note": "Portal positions are approximate."
+ },
+ "access": {
+  "line": "blue2a",
+  "title": "Getting to the stations: ORR tech parks",
+  "intro": "Offices here sit inside large walled campuses, across a 10-lane road. Pick how people get from the station to work.",
+  "hard": {
+   "stations": [
+    "Bellandur",
+    "Kadubeesanahalli (Embassy TechVillage)",
+    "Kodibisanahalli",
+    "Marathahalli",
+    "ISRO",
+    "Doddanakundi",
+    "DRDO Sports Complex"
+   ],
+   "walkFactor": 1.5,
+   "note": "On this stretch a walk to the station feels about 1.5 times as long as an ordinary walk: a 10-lane road, driveways, few crossings, no shade, campus walls and gates. Worked out from a Singapore MRT study (a road crossing feels like 55 m more walking, a driveway 36 m, sun 16%). It counts once Blue Line 2A is built, with or without the options below."
+  },
+  "walk": {
+   "weight": 1.55,
+   "lateralKm": 0.6,
+   "maxAlongKm": 2,
+   "fixMin": 1,
+   "crKm": [
+    40,
+    50,
+    60
+   ]
+  },
+  "link": {
+   "weight": 1.55,
+   "detour": 1.05,
+   "crFixed": 10
+  },
+  "shuttle": {
+   "kmh": 15,
+   "fixMin": 7.5,
+   "reachKm": 2.5,
+   "crStation": [
+    8.059,
+    10.811,
+    12.973
+   ],
+   "rsKm": [
+    41,
+    55,
+    66
+   ],
+   "years": 12,
+   "kmADay": 4410,
+   "days": 260
+  },
+  "links": [
+   {
+    "station": "Bellandur",
+    "place": "RMZ Ecospace",
+    "ha": 29.86,
+    "r": 0.31,
+    "end": [
+     12.92757,
+     77.68047
+    ],
+    "centre": [
+     12.92368,
+     77.68093
+    ],
+    "km": 0.027,
+    "cost": [
+     11.08,
+     11.35,
+     11.62
+    ]
+   },
+   {
+    "station": "Kadubeesanahalli (Embassy TechVillage)",
+    "place": "Embassy TechVillage",
+    "ha": 41.47,
+    "r": 0.36,
+    "end": [
+     12.93205,
+     77.68779
+    ],
+    "centre": [
+     12.92992,
+     77.69137
+    ],
+    "km": 0.032,
+    "cost": [
+     11.28,
+     11.6,
+     11.92
+    ]
+   },
+   {
+    "station": "Kodibisanahalli",
+    "place": "Prestige Tech Park",
+    "ha": 28.73,
+    "r": 0.3,
+    "end": [
+     12.94403,
+     77.6975
+    ],
+    "centre": [
+     12.94277,
+     77.69297
+    ],
+    "km": 0.146,
+    "cost": [
+     15.84,
+     17.3,
+     18.76
+    ]
+   },
+   {
+    "station": "ISRO",
+    "place": "Bagmane Solarium City",
+    "ha": 25.25,
+    "r": 0.28,
+    "end": [
+     12.96851,
+     77.70522
+    ],
+    "centre": [
+     12.97004,
+     77.70862
+    ],
+    "km": 0.448,
+    "cost": [
+     27.92,
+     32.4,
+     36.88
+    ]
+   },
+   {
+    "station": "Doddanakundi",
+    "place": "Bagmane Constellation Business Park",
+    "ha": 20.42,
+    "r": 0.25,
+    "end": [
+     12.97885,
+     77.69793
+    ],
+    "centre": [
+     12.98139,
+     77.69751
+    ],
+    "km": 0.371,
+    "cost": [
+     24.84,
+     28.55,
+     32.26
+    ]
+   },
+   {
+    "station": "DRDO Sports Complex",
+    "place": "Bagmane World Technology Center",
+    "ha": 20.49,
+    "r": 0.26,
+    "end": [
+     12.98485,
+     77.69257
+    ],
+    "centre": [
+     12.98433,
+     77.69483
+    ],
+    "km": 0.229,
+    "cost": [
+     19.16,
+     21.45,
+     23.74
+    ]
+   }
+  ],
+  "measures": [
+   {
+    "id": "orr_skywalk",
+    "group": "skywalk",
+    "name": "Skywalk, Bellandur to Kodibisanahalli",
+    "sub": "2.84 km under the viaduct, with links into RMZ Ecospace, Embassy TechVillage and Prestige Tech Park",
+    "parts": {
+     "walk": [
+      "Bellandur",
+      "Kodibisanahalli"
+     ],
+     "links": [
+      "Bellandur",
+      "Kadubeesanahalli (Embassy TechVillage)",
+      "Kodibisanahalli"
+     ]
+    },
+    "color": "#f5a524"
+   },
+   {
+    "id": "orr_skywalk_full",
+    "group": "skywalk",
+    "name": "Skywalk to DRDO Sports Complex",
+    "sub": "8.8 km, the full corridor if more parks join, with links into 6 campuses",
+    "parts": {
+     "walk": [
+      "Bellandur",
+      "DRDO Sports Complex"
+     ],
+     "links": [
+      "Bellandur",
+      "Kadubeesanahalli (Embassy TechVillage)",
+      "Kodibisanahalli",
+      "ISRO",
+      "Doddanakundi",
+      "DRDO Sports Complex"
+     ]
+    },
+    "color": "#f5a524"
+   },
+   {
+    "id": "orr_links",
+    "name": "Links from each station into a campus",
+    "sub": "6 covered bridges into the nearest large campus. No walkway along the road",
+    "parts": {
+     "links": [
+      "Bellandur",
+      "Kadubeesanahalli (Embassy TechVillage)",
+      "Kodibisanahalli",
+      "ISRO",
+      "Doddanakundi",
+      "DRDO Sports Complex"
+     ]
+    },
+    "color": "#14b8a6"
+   },
+   {
+    "id": "orr_shuttle",
+    "name": "Station shuttles to the campuses",
+    "sub": "Free small buses from 7 stations to offices within 2.5 km: every 5 minutes at the peak, every 10 minutes the rest of the day",
+    "parts": {
+     "shuttle": [
+      "Bellandur",
+      "Kadubeesanahalli (Embassy TechVillage)",
+      "Kodibisanahalli",
+      "Marathahalli",
+      "ISRO",
+      "Doddanakundi",
+      "DRDO Sports Complex"
+     ]
+    },
+    "color": "#22c55e"
+   }
+  ],
+  "notes": [
+   "Numbers: new journeys a day with Blue Line 2A built, against Blue Line 2A without the option. The skywalk options include the links at their stations: two options that share a link pay for it once.",
+   "Why a skywalk wins few new riders: most people who will take the metro reach it anyway, on foot or by a short auto, bike-taxi or bus ride. A covered walk makes the walk safer and nicer, and wins only the people within a few hundred metres who would otherwise not ride. A frequent free shuttle reaches the offices deep inside the campuses.",
+   "A limit of the model: it prices a short auto or bike-taxi ride by the km, with no minimum fare. So it may count too few people who walk, and too few new riders for the skywalk and the links.",
+   "Where the 3.5 km proposal goes is not public yet (Deccan Herald, 2 Dec 2026). Here it starts at the busiest campuses.",
+   "Shuttle cost: 12 years of running at BMTC e-bus contract rates, the length of a bus contract. Skywalk and links: building cost at recent Indian skywalk prices.",
+   "Not in the numbers: safety and fewer people on foot crossing the road (about 25,000 crossed at Ecospace in the peak, 2016), shade, rain, and upkeep. Mumbai's skywalks show that dirty, badly placed walkways stay empty."
+  ],
+  "sources": [
+   [
+    "Deccan Herald, 2 Dec 2026: three firms keen on a 3.5 km skywalk under the ORR metro",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/3-realty-firms-keen-to-develop-35-km-skywalk-under-bengalurus-orr-metro-4238505"
+   ],
+   [
+    "Deccan Herald, 8 Jan 2026: 8 km of elevated walkways planned, funding unresolved",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/8-km-elevated-walkways-planned-under-bengalurus-orr-metro-line-funding-still-unresolved-3854856"
+   ],
+   [
+    "Deccan Herald, 11 Dec 2024: Bagmane pays Rs 10 crore for each station link",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/bagmane-to-pay-rs-40-cr-for-naming-rights-for-drdo-metro-station-3312405"
+   ],
+   [
+    "ETV Bharat, 26 Jun 2023: Uppal skywalk, 660 m for Rs 25 crore",
+    "https://www.etvbharat.com/english/state/telangana/ktr-inaugurated-uppal-skywalk-circular-footover-bridge-open-for-public-use/na20230626133133716716170"
+   ],
+   [
+    "Citizen Matters, Nov 2022: Mumbai skywalks, Rs 897 crore, little used",
+    "https://citizenmatters.in/mumbai-skywalks-mmrda-bmc-objections/"
+   ],
+   [
+    "Deccan Herald, 2 Aug 2016: 25,000 people cross the ORR at Ecospace in the peak",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/skywalk-ease-traffic-woes-outer-2078953"
+   ],
+   [
+    "Deccan Herald, 11 Jul 2025: BMTC e-buses for 12 years at Rs 41.01 a km, power included",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/bmtc-set-to-have-1779-e-buses-by-year-end-3625715"
+   ],
+   [
+    "CMV360: BMTC orders 320 AC e-buses at Rs 65.8 a km",
+    "https://www.cmv360.com/news/bmtc-orders-320-ac-electric-buses-from-ohm-global-mobility"
+   ],
+   [
+    "All facts, numbers and open questions",
+    "https://github.com/sandeepkelvadi/altmetro/blob/main/research/orr-skywalk.md"
+   ]
+  ]
  },
  "buses": {
   "fleet": 6955,

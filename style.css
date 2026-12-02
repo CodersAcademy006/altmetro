@@ -72,6 +72,17 @@ body.no-left{--pl:12px}body.no-right{--pr:12px}
 .sw-toggle::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#cfd6e2;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .card.on .sw-toggle{background:var(--good)}.card.on .sw-toggle::after{transform:translateX(16px);background:#fff}
 .card.fixed .sw-toggle{visibility:hidden}
+/* ways to reach the stations of one line (Blue Line 2A's panel): switches with the gain of each option */
+.acc-hint{font-size:11.5px;margin-top:4px;color:var(--accent)}
+.acc-intro{margin:-2px 0 10px}
+.acc-opt{grid-template-columns:5px 1fr auto;padding-top:10px;padding-bottom:10px}
+.acc-opt .m{line-height:1.35}
+.acc-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acc-bar{display:flex;align-items:center;gap:8px;margin-top:7px}
+.acc-bar span{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.acc-bar i{display:block;height:100%;border-radius:3px}
+.acc-bar b{font-size:12px;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+:root[data-theme="light"] .acc-bar span{background:rgba(25,38,57,.1)}
+.acc-src{margin:4px 0 0;padding-left:16px}.acc-src li{margin:2px 0}
 
 /* right */
 .tabs{display:flex;gap:4px;padding:10px 12px 8px}
@@ -280,7 +291,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 .thanks{background:rgba(57,217,138,.12);border:1px solid rgba(57,217,138,.4);color:#bff3d6;border-radius:10px;padding:9px 12px;font-size:13.5px;margin:8px 0 4px}
 .ins{margin:10px 0 14px}.ins li{margin:4px 0}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--dim);margin-bottom:8px}.key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-.crowd{display:grid;gap:4px}
+.crowd{display:grid;gap:4px}.crowd-h{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .crow{display:grid;grid-template-columns:minmax(120px,210px) 1fr 40px;gap:10px;align-items:center;font-size:12.5px;cursor:pointer}
 .crow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c3ccda}.crow .nm em{font-style:normal;font-size:10.5px;color:#f2c029;margin-left:6px}
 .crow .bx{height:11px;position:relative}.crow .bx i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
@@ -288,8 +299,15 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 .modal-box code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;font-size:12px}
 
 /* Easter egg: hidden tunnel-road portals and the black hole */
-.portal{display:none;width:14px;height:14px;padding:0;border-radius:50%;color:rgba(170,180,200,.28);background:radial-gradient(circle,#000 35%,rgba(0,0,0,0) 70%);cursor:pointer;transition:color .3s,transform .3s}
-.portal.near{display:block}.portal.close{width:22px;height:22px;color:rgba(190,200,220,.45)}
+/* the hidden portals (Easter egg): a small black hole with a glowing ring, easy to spot once you zoom in, on both maps */
+.portal{display:none;width:18px;height:18px;padding:0;border-radius:50%;color:rgba(255,196,128,.9);background:radial-gradient(circle,#05070b 34%,rgba(5,7,11,.92) 46%,rgba(5,7,11,0) 70%);
+  box-shadow:0 0 0 1.5px rgba(255,170,90,.8),0 0 12px 4px rgba(255,140,60,.38);cursor:pointer;transition:color .3s,transform .3s,box-shadow .3s}
+.portal svg{display:block;animation:portal-spin 7s linear infinite}
+@keyframes portal-spin{to{transform:rotate(-360deg)}}
+.portal.near{display:block}.portal.close{width:26px;height:26px;box-shadow:0 0 0 2px rgba(255,170,90,.85),0 0 16px 5px rgba(255,140,60,.42)}
+:root[data-theme="light"] .portal{color:#c2570c;background:radial-gradient(circle,#0b0f17 36%,rgba(11,15,23,.92) 48%,rgba(11,15,23,0) 70%);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(217,119,6,.9),0 0 12px 4px rgba(217,119,6,.35)}
+:root[data-theme="light"] .portal.close{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(217,119,6,.95),0 0 16px 5px rgba(217,119,6,.4)}
+@media (prefers-reduced-motion:reduce){.portal svg{animation:none}}
 .portal:hover,.portal:focus-visible{color:#ffb35c;transform:scale(1.5) rotate(-90deg);outline:none}
 #bh{position:fixed;inset:0;z-index:20;pointer-events:auto;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--x) var(--y),rgba(0,0,0,.15),rgba(0,0,0,.35) 60%)}
 #bh.on{opacity:1}#bh.out{opacity:0;transition:opacity .4s}
@@ -301,6 +319,8 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 @keyframes bh-spin{to{rotate:360deg}}
 #bh .bh-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:rgba(10,12,18,.94);border:1px solid rgba(255,190,120,.35);border-radius:18px;padding:24px 26px;color:#c3ccda;font-size:13.5px;box-shadow:0 0 80px rgba(255,140,60,.18);animation:bh-in .6s ease}
 #bh .bh-card[hidden]{display:none}
+#bh .bh-card{--ink:#e8edf5;--dim:#a3adbd;--mute:#7d8796;--accent:#7cc4ff;--good:#39d98a;--line:rgba(255,255,255,.1);color:#c3ccda}   /* the card is dark in both themes: it keeps the dark theme's colours */
+#bh .bh-card .btn:not(.primary){background:rgba(255,255,255,.06);color:var(--ink)}
 #bh .bh-card h2{font-size:22px;color:#ffd9a8;margin-bottom:10px;letter-spacing:-.02em}
 #bh .bh-card p{margin:0 0 8px}#bh .bh-alt{margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(57,217,138,.08);border:1px solid rgba(57,217,138,.25);color:var(--ink)}
 #bh .bh-found{color:var(--dim);font-size:12.5px}#bh .bh-src{font-size:12px;color:var(--mute)}#bh .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}

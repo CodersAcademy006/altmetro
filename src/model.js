@@ -226,6 +226,7 @@ export function createModel(D, skimBuf, CAL = null) {
   // ---------- stations within reach of each cell, for all stations of all lines. The places are fixed, so this is worked out once.
   // A cell can use every station within maxFeederKm. Walking works for the near ones; the rest need a bus, a taxi or a two-wheeler.
   // (End-of-line stations draw riders from far beyond the last stop.) Weak options fade out through their long access time.
+  const ONES = new Float64Array(H.length).fill(1);
   const NB = (() => { const HS = 0.05, grid = new Map(), start = new Int32Array(cells.length + 1), hub = [], km = [];
     H.forEach((hb, n) => { const k = Math.floor(hb.lat / HS) * 100000 + Math.floor(hb.lng / HS); (grid.get(k) || grid.set(k, []).get(k)).push(n); });
     const reach = Math.ceil(PAR.maxFeederKm / (HS * 108)) + 1;
@@ -233,6 +234,57 @@ export function createModel(D, skimBuf, CAL = null) {
       for (let a = -reach; a <= reach; a++) for (let b = -reach; b <= reach; b++) { const arr = grid.get((kr + a) * 100000 + kc + b); if (arr) for (const n of arr) { const d = havKm(la, lo, H[n].lat, H[n].lng); if (d <= PAR.maxFeederKm) { hub.push(n); km.push(d); } } }
       start[i + 1] = hub.length; }
     return { start, hub: Int32Array.from(hub), km: Float64Array.from(km) }; })();
+
+  // ---------- ways to reach the stations on one stretch of a line (city pack: "access", see docs/CITY-PACK.md). Built once.
+  //  hard:    on the listed stations a walk feels walkFactor times as long (a wide road, walls and gates, no shade). It counts whenever
+  //           the stations are built, with or without the measures below.
+  //  links:   a covered bridge from a station into a campus. People near the campus walk to the bridge (an ordinary walk), then over it.
+  //  walk:    a covered walkway along the line between two stations. People within lateralKm walk to it (an ordinary walk), then along it.
+  //  shuttle: free small buses from the station to the jobs within reachKm. They serve the job end of a trip only.
+  // A plan holds measures as ids next to its lines. A set of measures acts and costs as the union of their parts, so parts that two
+  // measures share count once.
+  const ACC = (() => {
+    const a = D.access; if (!a || !lineById[a.line]) return null;
+    const L = lineById[a.line], hubAt = name => { const p = P.find(x => x.line === a.line && x.name === name); return p ? p.hub : -1; }, dAt = name => (L.stations.find(x => x.name === name) || {}).d;
+    const hardF = new Float64Array(H.length).fill(1); for (const n of a.hard?.stations || []) { const h = hubAt(n); if (h >= 0) hardF[h] = a.hard.walkFactor || 1; }
+    const links = new Map(); for (const k of a.links || []) { const h = hubAt(k.station); if (h < 0) continue;
+      const cl = []; for (let i = 0; i < cells.length; i++) { if (havKm(cLat[i], cLng[i], k.centre[0], k.centre[1]) <= k.r + 0.2) cl.push([i, havKm(cLat[i], cLng[i], k.end[0], k.end[1])]); }
+      links.set(k.station, { ...k, h, cells: cl }); }
+    const byId = Object.fromEntries((a.measures || []).map(m => [m.id, m]));
+    // the walkway between two points along the line (km), merged into separate pieces
+    const pieces = ms => { const iv = ms.flatMap(m => m.parts.walk ? [[dAt(m.parts.walk[0]), dAt(m.parts.walk[1])].sort((x, y) => x - y)] : []).sort((x, y) => x[0] - y[0]), out = [];
+      for (const [x, y] of iv) { const last = out[out.length - 1]; if (last && x <= last[1] + 1e-6) last[1] = Math.max(last[1], y); else out.push([x, y]); } return out; };
+    const union = ids => { const ms = ids.map(id => byId[id]).filter(Boolean), set = k => new Set(ms.flatMap(m => m.parts[k] || [])); return { walk: pieces(ms), links: set('links'), shuttle: set('shuttle') }; };
+    // cost in the pack's cost unit: [low, middle, high]
+    function cost(ids) { const u = union(ids), c = [0, 0, 0], W = a.walk?.crKm || [0, 0, 0], S = a.shuttle?.crStation || [0, 0, 0];
+      for (const [x, y] of u.walk) for (let k = 0; k < 3; k++) c[k] += (y - x) * W[k];
+      for (const n of u.links) { const l = links.get(n); if (l) for (let k = 0; k < 3; k++) c[k] += l.cost[k]; }
+      for (let k = 0; k < 3; k++) c[k] += u.shuttle.size * S[k]; return c; }
+    // cells near a walkway piece: how far from the line, and where along it
+    const lat0 = L.path[0][0], kx = 111.32 * Math.cos(lat0 * rad), ky = 110.574, XY = (la, lo) => [(lo - L.path[0][1]) * kx, (la - lat0) * ky];
+    const pts = L.path.map(q => XY(q[0], q[1])), cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const scale = (L.stations[L.stations.length - 1].d || 1) / (cum[cum.length - 1] || 1);   // path km to the line's own km (station d)
+    const near = new Map(); function walkCells(x, y) { const key = x + ':' + y; if (near.has(key)) return near.get(key); const out = [], lat = a.walk.lateralKm;
+      for (let i = 0; i < cells.length; i++) { const p = XY(cLat[i], cLng[i]); let best = [Infinity, 0];
+        for (let j = 1; j < pts.length; j++) { const s0 = cum[j - 1] * scale, s1 = cum[j] * scale; if (s1 < x || s0 > y) continue; const A0 = pts[j - 1], B0 = pts[j], dx = B0[0] - A0[0], dy = B0[1] - A0[1], LL = dx * dx + dy * dy,
+          t = LL ? Math.max(0, Math.min(1, ((p[0] - A0[0]) * dx + (p[1] - A0[1]) * dy) / LL)) : 0, d = Math.hypot(p[0] - A0[0] - t * dx, p[1] - A0[1] - t * dy), sv = s0 + t * (s1 - s0);
+          if (sv >= x - 1e-6 && sv <= y + 1e-6 && d < best[0]) best = [d, sv]; }
+        if (best[0] <= lat) out.push([i, best[0], best[1]]); }
+      near.set(key, out); return out; }
+    const stHub = L.stations.map(st => ({ d: st.d, h: hubAt(st.name) })).filter(x => x.h >= 0);
+    // per cell and station: the walk time with these measures (minutes, weighted) and the shuttle time at the job end
+    const ovCache = new Map(); function overrides(ids) {
+      const key = [...new Set(ids)].sort().join(','); if (ovCache.has(key)) return ovCache.get(key);
+      const u = union(ids), A = PAR, walk = new Map(), shut = new Map(), flag = new Uint8Array(H.length), put = (m, k, v) => { const o = m.get(k); if (o === undefined || v < o) m.set(k, v); };
+      for (const n of u.links) { const l = links.get(n); if (!l) continue; flag[l.h] = 1; const over = l.km * a.link.detour * a.link.weight;
+        for (const [i, dEnd] of l.cells) put(walk, i * 100000 + l.h, (dEnd * A.detour * A.walkWeight + over) / A.walkKmh * 60); }
+      for (const [x, y] of u.walk) { const hs = stHub.filter(s => s.d >= x - 1e-6 && s.d <= y + 1e-6); hs.forEach(s => flag[s.h] = 1);
+        for (const [i, lat, sv] of walkCells(x, y)) for (const s of hs) { const along = Math.abs(sv - s.d); if (along <= a.walk.maxAlongKm) put(walk, i * 100000 + s.h, (lat * A.detour * A.walkWeight + along * a.walk.weight) / A.walkKmh * 60 + (a.walk.fixMin || 0)); } }
+      const sh = a.shuttle, sHub = new Uint8Array(H.length); for (const n of u.shuttle) { const h = hubAt(n); if (h >= 0) { flag[h] = 1; sHub[h] = 1; } }
+      if (u.shuttle.size) for (let i = 0; i < cells.length; i++) for (let q = NB.start[i]; q < NB.start[i + 1]; q++) { const h = NB.hub[q]; if (sHub[h] && NB.km[q] <= sh.reachKm) put(shut, i * 100000 + h, NB.km[q] * A.detour / sh.kmh * 60 + sh.fixMin); }
+      const out = { walk, shut, flag }; ovCache.set(key, out); if (ovCache.size > 24) ovCache.delete(ovCache.keys().next().value); return out; }
+    return { line: a.line, measures: a.measures || [], byId, hardF, links, union, cost, overrides, isMeasure: id => Object.prototype.hasOwnProperty.call(byId, id) };
+  })();
 
   // ---------- access: how people and jobs of each zone reach the stations. It depends on the set of lines and on the world,
   // not on train loads or road feedback, so a scenario works it out once and uses it for all its runs.
@@ -249,13 +301,15 @@ export function createModel(D, skimBuf, CAL = null) {
     const zP = new Float64Array(Z), zJ = new Float64Array(Z), ks = Float64Array.from(actH, h => kOf(h)), cellP = new Float32Array(nCell), cellJ = new Float32Array(nCell);
     const accA = new Float64Array(Z * nH), accE = new Float64Array(Z * nH), hubPop = new Float64Array(nH), hubJobs = new Float64Array(nH);
     const feederV = A.feederKmh * W.feeder, fixA = A.feederFixA / W.feeder, fixE = A.feederFixE / W.feeder, walkMax = A.maxWalkKm * A.detour;
+    const hardF = ACC ? ACC.hardF : ONES, ov = ACC && opt.access && opt.access.length ? ACC.overrides(opt.access) : null;   // ways to reach the stations (ACC, above)
     for (let i = 0; i < nC; i++) {
       const k = cells[i], z = cellZone[k], row = z * nH;
       const p = lu.p[k] * (todW[i] ? inP : Math.max(0, outP)), j = lu.j[k] * (todW[i] ? inP : Math.max(0, outJ)); zP[z] += p; zJ[z] += j; cellP[k] = p; cellJ[k] = j;
-      for (let q = start[i]; q < start[i + 1]; q++) { const n = act[hub[q]]; if (n < 0) continue; const d0 = km[q], d = d0 * A.detour;
-        const walk = d <= walkMax ? d / A.walkKmh * 60 * A.walkWeight : Infinity, ride = d / feederV * 60 + d * A.feederCostKm * mpr;
+      for (let q = start[i]; q < start[i + 1]; q++) { const n = act[hub[q]]; if (n < 0) continue; const d0 = km[q], d = d0 * A.detour, hq = hub[q];
+        let walk = d <= walkMax ? d / A.walkKmh * 60 * A.walkWeight * hardF[hq] : Infinity, shut = Infinity; const ride = d / feederV * 60 + d * A.feederCostKm * mpr;
+        if (ov && ov.flag[hq]) { const k = i * 100000 + hq, w = ov.walk.get(k), b = ov.shut.get(k); if (w !== undefined && w < walk) walk = w; if (b !== undefined) shut = b; }
         if (p > 0) accA[row + n] += p * Math.exp(-A.mu * Math.min(walk, fixA + ride)) * ks[n];
-        if (j > 0) accE[row + n] += j * Math.exp(-A.mu * Math.min(walk, fixE + ride)) * ks[n];
+        if (j > 0) accE[row + n] += j * Math.exp(-A.mu * Math.min(walk, fixE + ride, shut)) * ks[n];
         if (d0 <= 1.6) { const w = Math.exp(-((d0 / 0.8) ** 2)); hubPop[n] += p * w; hubJobs[n] += j * w; } }
     }
     // keep, per zone, every station that matters; drop only those with under 0.05% of the best station's weight
@@ -366,7 +420,10 @@ export function createModel(D, skimBuf, CAL = null) {
   const crowdOf = R => crowdPen(loadFactors(R, assign(R)));
 
   // ---------- full scenario: run, crowding in the trains, road feedback, loads on every track link
-  function scenario(lineIds, world = WORLD0, ref = null, opt = {}) {
+  function scenario(ids, world = WORLD0, ref = null, opt = {}) {
+    // a plan can hold measures that help people reach the stations (ACC) next to its lines
+    const lineIds = ids.filter(id => lineById[id]), meas = ACC ? [...new Set(ids.filter(ACC.isMeasure))].sort() : [];
+    if (meas.length) opt = { ...opt, access: meas };
     const A = PAR, W = { ...WORLD0, ...world }, feedback = !!ref && !opt.noFeedback;
     // Trip distribution is re-run for the new network (standard four-step practice): a fast line also changes where people go.
     // The long-run switch adds two slower effects: freed road space partly refills, and homes and jobs can move next to stations.
@@ -397,7 +454,7 @@ export function createModel(D, skimBuf, CAL = null) {
     for (const id of lineIds) { const L = lineById[id]; let mx = 0; for (const l of links) if (l.line === id) mx = Math.max(mx, linkPeak[l.i]);
       const cap = capOf(R, id);
       lineStats[id] = { id, board: lineBoard[id] || 0, km: L.km, phpdt: mx, cap, load: mx / cap, headway: R.headway(id), kmh: R.kmhOf(id), sub: R.sub(id), mwh: lineMwh(L, R.headway(id)) }; }
-    return { enabled: [...lineIds], world: W, R, hubs, linkFlow, linkPeak, lineStats, journeys, pkm, fareRev, subUsers, subPkm, crowd: est || got, runs, mwh: Object.values(lineStats).reduce((a, l) => a + l.mwh, 0), avgKm: pkm / journeys, avgMin: pmin / journeys, corridors: corr, totals: R.totals, first,
+    return { enabled: [...lineIds, ...meas], access: meas, world: W, R, hubs, linkFlow, linkPeak, lineStats, journeys, pkm, fareRev, subUsers, subPkm, crowd: est || got, runs, mwh: Object.values(lineStats).reduce((a, l) => a + l.mwh, 0), avgKm: pkm / journeys, avgMin: pmin / journeys, corridors: corr, totals: R.totals, first,
       km: lineIds.reduce((s, id) => s + lineById[id].km, 0), share: { metro: R.totals.metro / R.totals.all, bus: R.totals.bus / R.totals.all, priv: R.totals.priv / R.totals.all } };
   }
 
@@ -410,7 +467,8 @@ export function createModel(D, skimBuf, CAL = null) {
     const corridors = (sc.corridors || C.map(c => ({ id: c.id, name: c.name, vol: c.vol, rel: 0, speed0: c.v0, speed: c.v0, modelVeh: ref.R.cv[C.indexOf(c)] }))).map(c => ({ ...c, removed: c.rel * c.vol }));
     let fuelCo2 = 0; corridors.forEach((c, i) => { fuelCo2 += (c.vol - c.removed) * C[i].km * A.corridorGPerVkm * A.fuelSpeedElasticity * (c.speed / c.speed0 - 1) / 1e6; });
     const newKm = sc.km - ref.km, metroCo2 = (sc.mwh - ref.mwh) * W.grid, roadCo2 = sum('co2') / 1e6, busCo2 = W.cutBuses ? dPkmB * A.busCo2Pkm / 1e6 : 0;
-    const cost = sc.enabled.filter(id => !ref.enabled.includes(id)).reduce((s, id) => s + (lineById[id].cost || 0), 0);
+    const cost = sc.enabled.filter(id => lineById[id] && !ref.enabled.includes(id)).reduce((s, id) => s + (lineById[id].cost || 0), 0)
+      + (ACC ? ACC.cost(sc.access || [])[1] - ACC.cost(ref.access || [])[1] : 0);   // measures: the cost of their parts, each part once
     // time saved by all travellers, in generalised minutes: the change in the logsum ("consumer surplus"), by the rule of a half
     // (Williams 1977; de Jong et al. 2007). Each round trip is two journeys.
     let gain = 0; if (sc !== ref) { const a = sc.R, b = ref.R; for (let i = 0; i < Z * Z; i++) { const d = a.Dm[i] + b.Dm[i]; if (d > 0) gain += d * (a.LS[i] - b.LS[i]); } }
@@ -419,6 +477,6 @@ export function createModel(D, skimBuf, CAL = null) {
       netCo2: metroCo2 - roadCo2 - fuelCo2 - busCo2, hoursSaved, pmKg: sum('pm') / 1000, noxKg: sum('nox') / 1000, cost, newKm, costPerRider: dJ > 0 && cost > 0 ? cost * costUnit / dJ : null, ridersPerKm: newKm > 0 ? dJ / newKm : 0, dFare: sc.fareRev - ref.fareRev };
   }
 
-  return { works: WORKS, workState, city, PAR, WORLD0, fareOf, subFareOf, fareIndex, costUnit, counted, centre: [cLat0, cLng0], cellKm2, lines, lineById, P, H, links, C, Z, zLat, zLng, DK, T0, centreKm, zRural, pop: pop0, jobs: jobs0, popTot, jobTot, landUse, grid: G, cellLat, cellLng, cellZone, run, crowdOf, distribute, scenario, impact, factor, setCal, kFit,
+  return { access: ACC, works: WORKS, workState, city, PAR, WORLD0, fareOf, subFareOf, fareIndex, costUnit, counted, centre: [cLat0, cLng0], cellKm2, lines, lineById, P, H, links, C, Z, zLat, zLng, DK, T0, centreKm, zRural, pop: pop0, jobs: jobs0, popTot, jobTot, landUse, grid: G, cellLat, cellLng, cellZone, run, crowdOf, distribute, scenario, impact, factor, setCal, kFit,
     setBeta: b => { beta = b; }, getBeta: () => beta };
 }

@@ -2,7 +2,7 @@
 // The page stays smooth while this runs. The worker loads the same city pack and builds its own copy of the model.
 import { createModel } from './model.js';
 import { loadCity } from './city.js';
-import { marginalOf } from './marginal.js';
+import { marginalOf, measureMarginalOf } from './marginal.js';
 
 let M = null, OPEN = null, ready = null, job = 0;
 const pause = () => new Promise(r => setTimeout(r, 0));   // lets a newer request in between two lines
@@ -18,7 +18,7 @@ self.onmessage = async e => {
   const mine = job = d.job; await ready; if (!M || job !== mine) return;
   try {
     const ref = M.scenario(OPEN, d.world), cache = new Map();
-    for (const id of d.ids) { if (job !== mine) return; const L = M.lineById[id]; if (L) self.postMessage({ type: 'marginal', job: mine, id, m: marginalOf(M, OPEN, L, d.world, ref, cache) }); await pause(); }
+    for (const id of d.ids) { if (job !== mine) return; const L = M.lineById[id], m = L ? marginalOf(M, OPEN, L, d.world, ref, cache) : measureMarginalOf(M, OPEN, id, d.world, ref, cache); if (m) self.postMessage({ type: 'marginal', job: mine, id, m }); await pause(); }
     if (job === mine) self.postMessage({ type: 'done', job: mine });
   } catch (err) { self.postMessage({ type: 'error', message: String((err && err.message) || err) }); }
 };

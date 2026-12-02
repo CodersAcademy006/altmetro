@@ -5,6 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cleanAccess } from '../src/pack-check.js';
 import { validatePlan, applyTally, summaryFromTally, toCsv, addrKey, CITY_ID, MAX_BODY, PER_CLIENT_DAY, PER_ADDRESS_DAY } from '../src/plan-rules.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,7 +21,8 @@ const send = (res, code, body, type = 'application/json', extra = {}) => { res.w
 export function knownLines(root = ROOT, { tests = true } = {}) {   // tests = false leaves out packs that say "test": true (made-up cities)
   const known = {}; let dirs = []; try { dirs = fs.readdirSync(path.join(root, 'cities')); } catch (e) { /* no city yet */ }
   for (const id of dirs) { if (!CITY_ID.test(id)) continue; try { const read = f => JSON.parse(fs.readFileSync(path.join(root, 'cities', id, f), 'utf8')); if (!tests && read('city.json').test) continue;
-    known[id] = read('data.json').lines.filter(l => l.cat !== 'open').map(l => l.id); } catch (e) { /* not a full pack */ } }
+    const D = read('data.json'), acc = cleanAccess(read('city.json').access, D.lines).access;   // lines, and the measures that help people reach their stations
+    known[id] = [...D.lines.filter(l => l.cat !== 'open').map(l => l.id), ...(acc ? acc.measures.map(m => m.id) : [])]; } catch (e) { /* not a full pack */ } }
   return known;
 }
 

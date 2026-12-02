@@ -13,6 +13,9 @@ export const PACK = pack, CITY_ID = PACK.id, D = PACK.D, CITY = PACK.city, CAL =
 export const fmt = makeFmt(CITY.units);
 export const M = createModel(D, PACK.skim, PACK.CAL), PAR = M.PAR, WORLD0 = M.WORLD0;
 export const OPEN = M.lines.filter(l => l.cat === 'open').map(l => l.id), CAND = M.lines.filter(l => l.cat !== 'open');
+// measures that help people reach the stations of one line (city pack: access). A plan holds them next to its lines.
+export const ACCESS = M.access, ACC = D.access, MEASURES = ACCESS ? ACCESS.measures : [], isMeasure = id => !!ACCESS && ACCESS.isMeasure(id);
+export const isLine = id => !!M.lineById[id];
 // how this city names its rail systems, and its own short texts
 export const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const B = CITY.brand || {};

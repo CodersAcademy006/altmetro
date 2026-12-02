@@ -99,6 +99,7 @@ export function inspect(pack) {
     else { const w = dy.weekend && typeof dy.weekend === 'object' ? dy.weekend : {}; dy.weekend = { metro: isNum(w.metro) && w.metro > 0 && w.metro <= 2 ? w.metro : 1, road: isNum(w.road) && w.road > 0 && w.road <= 2 ? w.road : 1 }; dy.notes = text(dy.notes || '', 600); } }
   if (ab && ab.links != null) ab.links = (Array.isArray(ab.links) ? ab.links : []).filter(l => Array.isArray(l) && l.length >= 2).map(l => [text(l[0], 200), safeUrl(l[1])]).filter(l => l[1]).slice(0, 8);
   if (ab && ab.fitRows != null && !Array.isArray(ab.fitRows)) { warn('city.json: about.fitRows must be a list'); ab.fitRows = []; }
+  if (city.access != null) { const r = cleanAccess(city.access, lines); r.problems.forEach(m => warn('city.json: access: ' + m)); if (!r.access) warn('city.json: access is left out'); }
   // ---- fitted constants
   if (CAL) { if (!isNum(CAL.beta) || !CAL.par || typeof CAL.par !== 'object' || !Object.values(CAL.par).every(isNum)) err('calibration.json: beta and par must be numbers'); if (CAL.k && !Object.values(CAL.k).every(v => isNum(v) && v > 0)) err('calibration.json: station constants must be positive numbers'); }
   else warn('no calibration.json: run node scripts/calibrate.mjs <city>');
@@ -109,7 +110,7 @@ export function inspect(pack) {
 export function cleanPack(pack) {
   const { errors } = inspect(pack);
   if (errors.length) throw new Error(`The city pack "${pack.id}" has ${errors.length} problem${errors.length > 1 ? 's' : ''}: ${errors.slice(0, 3).join('; ')}`);
-  pack.D.city = pack.city; pack.D.roadworks = cleanWorks(pack.works); pack.D.nature = cleanNature(pack.nature, new Set(pack.D.lines.map(l => l.id))); return pack;
+  pack.D.city = pack.city; pack.D.access = cleanAccess(pack.city.access, pack.D.lines).access; pack.D.roadworks = cleanWorks(pack.works); pack.D.nature = cleanNature(pack.nature, new Set(pack.D.lines.map(l => l.id))); return pack;
 }
 // Road works (optional file roadworks.json): flyovers and underpasses being built. Data only; texts cut, links made safe, numbers checked.
 const PHASES = ['building', 'stalled', 'planned', 'night', 'unknown', 'future'];
@@ -145,4 +146,42 @@ export function cleanNature(N, ids) {
   }
   return { asOf: text(N.asOf || '', 10), nearM: num(N.nearM, 500) || 30, rates: N.rates && typeof N.rates === 'object' ? Object.fromEntries(['elev', 'ug', 'ground'].map(k => [k, num(N.rates[k], 1e4)])) : {},
     note: N.note ? text(N.note, 1200) : '', bufferNote: N.bufferNote ? text(N.bufferNote, 1200) : '', sources: (Array.isArray(N.sources) ? N.sources : []).filter(l => Array.isArray(l) && l.length >= 2).map(l => [text(l[0], 200), safeUrl(l[1])]).filter(l => l[1]).slice(0, 20), lines };
+}
+
+// Ways to reach the stations on one stretch of a line (optional city.json "access"): measures such as walkways, links into campuses and
+// shuttles that a plan can hold next to its lines. Data only; numbers checked, texts cut, links made safe. A block with a fault is left out.
+// Returns { access, problems }.
+export function cleanAccess(A, lines) {
+  const problems = [], bad = m => { problems.push(m); return { access: null, problems }; };
+  if (!A || typeof A !== 'object') return { access: null, problems };
+  const L = (lines || []).find(l => l && l.id === A.line); if (!L) return bad(`"line" names a line that does not exist: ${JSON.stringify(A.line)}`);
+  const names = new Set((L.stations || []).map(x => x.name)), lineIds = new Set(lines.map(l => l && l.id)), stn = n => typeof n === 'string' && names.has(n);
+  const num = (v, lo, hi) => isNum(v) && v >= lo && v <= hi, tri = v => Array.isArray(v) && v.length === 3 && v.every(x => num(x, 0, 1e7)) && v[0] <= v[1] && v[1] <= v[2];
+  const pt = q => Array.isArray(q) && q.length === 2 && q.every(isNum) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180;
+  const h = A.hard && typeof A.hard === 'object' ? A.hard : {}, hard = { stations: (Array.isArray(h.stations) ? h.stations : []).filter(stn), walkFactor: num(h.walkFactor, 1, 3) ? h.walkFactor : 1, note: text(h.note || '', 800) };
+  const w = A.walk || {}, k = A.link || {}, sh = A.shuttle || {};
+  if (!(num(w.weight, 0.5, 4) && num(w.lateralKm, 0, 2) && num(w.maxAlongKm, 0, 10) && num(w.fixMin ?? 0, 0, 30) && tri(w.crKm))) return bad('walk needs weight, lateralKm, maxAlongKm, fixMin and crKm [low, middle, high]');
+  if (!(num(k.weight, 0.5, 4) && num(k.detour, 1, 3))) return bad('link needs weight and detour');
+  if (!(num(sh.kmh, 3, 60) && num(sh.fixMin, 0, 60) && num(sh.reachKm, 0, 10) && tri(sh.crStation))) return bad('shuttle needs kmh, fixMin, reachKm and crStation [low, middle, high]');
+  const links = [], seen = new Set();
+  for (const x of Array.isArray(A.links) ? A.links : []) { if (!x || !stn(x.station) || seen.has(x.station) || !pt(x.end) || !pt(x.centre) || !num(x.r, 0, 5) || !num(x.km, 0, 5) || !tri(x.cost)) { problems.push(`a link is not valid: ${JSON.stringify(x && x.station)}`); continue; }
+    seen.add(x.station); links.push({ station: x.station, place: text(x.place || '', LIMIT.name), ha: num(x.ha, 0, 1e5) ? x.ha : 0, r: x.r, km: x.km, end: x.end, centre: x.centre, cost: x.cost }); }
+  const measures = [], ids = new Set();
+  for (const m of Array.isArray(A.measures) ? A.measures.slice(0, 12) : []) {
+    const tag = `measure ${JSON.stringify(m && m.id)}`;
+    if (!m || !ID.test(m.id || '') || ids.has(m.id) || lineIds.has(m.id)) { problems.push(`${tag}: the id is missing, not valid, used twice or the id of a line`); continue; }
+    const p = m.parts || {}, parts = {};
+    if (p.walk != null) { if (!Array.isArray(p.walk) || p.walk.length !== 2 || !p.walk.every(stn) || p.walk[0] === p.walk[1]) { problems.push(`${tag}: parts.walk must be two stations of the line`); continue; } parts.walk = p.walk.slice(); }
+    if (p.links != null) { if (!Array.isArray(p.links) || !p.links.every(n => seen.has(n))) { problems.push(`${tag}: parts.links names a station without a link`); continue; } parts.links = [...new Set(p.links)]; }
+    if (p.shuttle != null) { if (!Array.isArray(p.shuttle) || !p.shuttle.every(stn)) { problems.push(`${tag}: parts.shuttle names a station that the line does not have`); continue; } parts.shuttle = [...new Set(p.shuttle)]; }
+    if (!Object.keys(parts).length) { problems.push(`${tag}: no parts`); continue; }
+    ids.add(m.id); measures.push({ id: m.id, name: text(m.name || m.id, LIMIT.name), sub: text(m.sub || '', 400), group: m.group && ID.test(m.group) ? m.group : null, color: safeColor(m.color), parts });
+  }
+  if (!measures.length) return bad('no valid measures');
+  return { problems, access: { line: L.id, title: text(A.title || 'Getting to the stations', 120), intro: text(A.intro || '', 400), hard,
+    walk: { weight: w.weight, lateralKm: w.lateralKm, maxAlongKm: w.maxAlongKm, fixMin: w.fixMin || 0, crKm: w.crKm },
+    link: { weight: k.weight, detour: k.detour, crFixed: num(k.crFixed, 0, 1e6) ? k.crFixed : 0 },
+    shuttle: { kmh: sh.kmh, fixMin: sh.fixMin, reachKm: sh.reachKm, crStation: sh.crStation, rsKm: tri(sh.rsKm) ? sh.rsKm : null, years: num(sh.years, 0, 60) ? sh.years : null, kmADay: num(sh.kmADay, 0, 1e7) ? sh.kmADay : null, days: num(sh.days, 0, 366) ? sh.days : null },
+    links, measures, notes: (Array.isArray(A.notes) ? A.notes : []).slice(0, 8).map(t => text(t, 600)),
+    sources: (Array.isArray(A.sources) ? A.sources : []).filter(x => Array.isArray(x) && x.length >= 2).map(x => [text(x[0], 200), safeUrl(x[1])]).filter(x => x[1]).slice(0, 16) } };
 }

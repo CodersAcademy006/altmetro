@@ -3,6 +3,8 @@
 import { readCity } from './load.mjs';
 import { createModel } from '../src/model.js';
 import { makeFmt } from '../src/city.js';
+import { cleanAccess } from '../src/pack-check.js';
+import { measureMarginalOf } from '../src/marginal.js';
 const cityArg = process.argv[2] || 'bengaluru', { D, CAL, skim, city } = readCity(cityArg), M = createModel(D, skim, CAL), PAR = M.PAR, WORLD0 = M.WORLD0, fmt = makeFmt(city.units);
 let extra = null; try { extra = await import(`./city-checks/${cityArg}.mjs`); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
 const OPEN = M.lines.filter(l => l.cat === 'open').map(l => l.id), CAND = M.lines.filter(l => l.cat !== 'open');
@@ -132,5 +134,20 @@ if (city.day) { const { dayFactors, cityNow, timeText } = await import('../src/c
     ok(['pinkug', 'irr'].every(id => !NN.lines[id] || NN.lines[id].lakes.every(w => w.under)), 'nature: an underground line touches no lake (it passes under)');
     if (extra && extra.natureTests) extra.natureTests({ M, ok, D, OPEN, WORLD0, today, planNature }); } }
 if (extra && extra.networkTests) extra.networkTests({ M, ok, D });
+// ways to reach the stations (city.json access): measures that a plan holds next to its lines
+if (M.access) { const AC = M.access, MS = AC.measures, line = AC.line, req = []; for (let r = line; r && !req.includes(r); r = M.lineById[r].requires) req.push(r);
+  const M0 = createModel({ ...D, access: null }, skim, CAL), hardOpen = OPEN.some(id => M.lineById[id].stations.some(st => (D.access.hard.stations || []).includes(st.name) && id === line));
+  if (!hardOpen) ok(M0.scenario(OPEN).journeys === today.journeys, 'access: today is the same with and without the access block (it touches no open station)');
+  ok(MS.every(m => M.scenario([...OPEN, m.id]).journeys === today.journeys), 'access: a measure without its line changes nothing');
+  const base = M.scenario([...OPEN, ...req], WORLD0, today), runs = MS.map(m => ({ m, sc: M.scenario([...OPEN, ...req, m.id], WORLD0, today) }));
+  ok(runs.every(r => r.sc.journeys >= base.journeys - 1), 'access: no measure loses riders');
+  ok(runs.every(r => Math.abs(M.impact(r.sc, base).cost - AC.cost([r.m.id])[1]) < 1e-6 && AC.cost([r.m.id]).every(v => v > 0)), 'access: the cost of a measure is the cost of its parts, and above 0');
+  ok(MS.every(m => AC.cost([m.id, m.id]).every((v, k) => v === AC.cost([m.id])[k])), 'access: a measure twice costs once');
+  const all = AC.cost(MS.map(m => m.id)), sum = MS.reduce((t, m) => t + AC.cost([m.id])[1], 0); ok(all[1] <= sum + 1e-6, 'access: measures that share parts pay for them once');
+  ok(runs.every(r => !finite({ j: r.sc.journeys, c: M.impact(r.sc, base).cost })), 'access: no NaN');
+  const mg = MS.map(m => measureMarginalOf(M, OPEN, m.id, WORLD0, today, new Map())); ok(mg.every(g => g && g.dJ >= 0 && Number.isFinite(g.cpr) && g.cost > 0), 'access: every measure has numbers for its switch');
+  const r1 = cleanAccess({ ...city.access, measures: [{ id: line, name: 'x', parts: { shuttle: [] } }] }, D.lines), r2 = cleanAccess({ ...city.access, line: 'no_such_line' }, D.lines), r3 = cleanAccess({ ...city.access, measures: city.access.measures.map(m => ({ ...m, parts: { walk: ['Nowhere', 'Else'] } })) }, D.lines);
+  ok(!r1.access && !r2.access && !r3.access && r1.problems.length && r2.problems.length && r3.problems.length, 'access: a block with a measure named like a line, an unknown line or unknown stations is left out');
+  if (extra && extra.accessTests) extra.accessTests({ M, M0, ok, OPEN, WORLD0, today, base, runs, mg }); }
 console.log(`${pass} passed, ${fail} failed. today: ${Math.round(today.journeys)} journeys in ${tToday} ms; official plan first years +${Math.round(i1.dJ)}, long run +${Math.round(i2.dJ)}; fare elasticity ${(eFare / 0.2).toFixed(2)}, frequency elasticity ${(eFreq / 0.25).toFixed(2)}`);
 process.exit(fail ? 1 : 0);
