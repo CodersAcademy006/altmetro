@@ -526,7 +526,8 @@
   "Rashtreeya Vidyalaya Road": "RV Road",
   "Infosys Foundation Konappana Agrahara": "Konappana Agrahara",
   "Delta Electronics Bommasandra": "Bommasandra",
-  "Kadubeesanahalli (Embassy TechVillage)": "Kadubeesanahalli"
+  "Devarabeesanahalli (Embassy TechVillage)": "Devarabeesanahalli",
+  "Kadubeesanahalli (Kodibeesanahalli)": "Kadubeesanahalli"
  },
  "roadShort": [
   [
@@ -887,8 +888,8 @@
   "hard": {
    "stations": [
     "Bellandur",
-    "Kadubeesanahalli (Embassy TechVillage)",
-    "Kodibisanahalli",
+    "Devarabeesanahalli (Embassy TechVillage)",
+    "Kadubeesanahalli (Kodibeesanahalli)",
     "Marathahalli",
     "ISRO",
     "Doddanakundi",
@@ -953,7 +954,7 @@
     ]
    },
    {
-    "station": "Kadubeesanahalli (Embassy TechVillage)",
+    "station": "Devarabeesanahalli (Embassy TechVillage)",
     "place": "Embassy TechVillage",
     "ha": 41.47,
     "r": 0.36,
@@ -973,7 +974,7 @@
     ]
    },
    {
-    "station": "Kodibisanahalli",
+    "station": "Kadubeesanahalli (Kodibeesanahalli)",
     "place": "Prestige Tech Park",
     "ha": 28.73,
     "r": 0.3,
@@ -1057,17 +1058,17 @@
    {
     "id": "orr_skywalk",
     "group": "skywalk",
-    "name": "Skywalk, Bellandur to Kodibisanahalli",
+    "name": "Skywalk, Bellandur to Kadubeesanahalli",
     "sub": "2.84 km under the viaduct, with links into RMZ Ecospace, Embassy TechVillage and Prestige Tech Park",
     "parts": {
      "walk": [
       "Bellandur",
-      "Kodibisanahalli"
+      "Kadubeesanahalli (Kodibeesanahalli)"
      ],
      "links": [
       "Bellandur",
-      "Kadubeesanahalli (Embassy TechVillage)",
-      "Kodibisanahalli"
+      "Devarabeesanahalli (Embassy TechVillage)",
+      "Kadubeesanahalli (Kodibeesanahalli)"
      ]
     },
     "color": "#f5a524"
@@ -1084,8 +1085,8 @@
      ],
      "links": [
       "Bellandur",
-      "Kadubeesanahalli (Embassy TechVillage)",
-      "Kodibisanahalli",
+      "Devarabeesanahalli (Embassy TechVillage)",
+      "Kadubeesanahalli (Kodibeesanahalli)",
       "ISRO",
       "Doddanakundi",
       "DRDO Sports Complex"
@@ -1100,8 +1101,8 @@
     "parts": {
      "links": [
       "Bellandur",
-      "Kadubeesanahalli (Embassy TechVillage)",
-      "Kodibisanahalli",
+      "Devarabeesanahalli (Embassy TechVillage)",
+      "Kadubeesanahalli (Kodibeesanahalli)",
       "ISRO",
       "Doddanakundi",
       "DRDO Sports Complex"
@@ -1116,8 +1117,8 @@
     "parts": {
      "shuttle": [
       "Bellandur",
-      "Kadubeesanahalli (Embassy TechVillage)",
-      "Kodibisanahalli",
+      "Devarabeesanahalli (Embassy TechVillage)",
+      "Kadubeesanahalli (Kodibeesanahalli)",
       "Marathahalli",
       "ISRO",
       "Doddanakundi",

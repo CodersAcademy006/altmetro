@@ -12,8 +12,8 @@ const LINE = 'blue2a', B = D.lines.find(l => l.id === LINE), st = n => B.station
 const r2 = v => +v.toFixed(2), r3 = v => +v.toFixed(3), r5 = v => +v.toFixed(5);
 
 // the stretch where offices sit inside walled campuses next to the line, and the link from each station into the nearest large campus
-const STRETCH = ['Bellandur', 'Kadubeesanahalli (Embassy TechVillage)', 'Kodibisanahalli', 'Marathahalli', 'ISRO', 'Doddanakundi', 'DRDO Sports Complex'];
-const LINKS = [['Bellandur', 361528993], ['Kadubeesanahalli (Embassy TechVillage)', 232970396], ['Kodibisanahalli', 233001388], ['ISRO', 414833858], ['Doddanakundi', 732010480], ['DRDO Sports Complex', 91237236]];
+const STRETCH = ['Bellandur', 'Devarabeesanahalli (Embassy TechVillage)', 'Kadubeesanahalli (Kodibeesanahalli)', 'Marathahalli', 'ISRO', 'Doddanakundi', 'DRDO Sports Complex'];
+const LINKS = [['Bellandur', 361528993], ['Devarabeesanahalli (Embassy TechVillage)', 232970396], ['Kadubeesanahalli (Kodibeesanahalli)', 233001388], ['ISRO', 414833858], ['Doddanakundi', 732010480], ['DRDO Sports Complex', 91237236]];
 // Marathahalli: no large named campus within about 500 m (research/orr-skywalk.md, section 2b), so no link.
 
 // costs in crore rupees: [low, middle, high]
@@ -50,8 +50,8 @@ const access = {
   shuttle: { kmh: 15, fixMin: 7.5, reachKm: 2.5, crStation: busCr, rsKm: BUS.rsKm, years: BUS.years, kmADay: Math.round(busKmDay), days: BUS.days },
   links,
   measures: [
-    { id: 'orr_skywalk', group: 'skywalk', name: 'Skywalk, Bellandur to Kodibisanahalli', sub: `${kmBetween('Bellandur', 'Kodibisanahalli')} km under the viaduct, with links into RMZ Ecospace, Embassy TechVillage and Prestige Tech Park`,
-      parts: { walk: ['Bellandur', 'Kodibisanahalli'], links: ['Bellandur', 'Kadubeesanahalli (Embassy TechVillage)', 'Kodibisanahalli'] }, color: '#f5a524' },
+    { id: 'orr_skywalk', group: 'skywalk', name: 'Skywalk, Bellandur to Kadubeesanahalli', sub: `${kmBetween('Bellandur', 'Kadubeesanahalli (Kodibeesanahalli)')} km under the viaduct, with links into RMZ Ecospace, Embassy TechVillage and Prestige Tech Park`,
+      parts: { walk: ['Bellandur', 'Kadubeesanahalli (Kodibeesanahalli)'], links: ['Bellandur', 'Devarabeesanahalli (Embassy TechVillage)', 'Kadubeesanahalli (Kodibeesanahalli)'] }, color: '#f5a524' },
     { id: 'orr_skywalk_full', group: 'skywalk', name: 'Skywalk to DRDO Sports Complex', sub: `${kmBetween('Bellandur', 'DRDO Sports Complex')} km, the full corridor if more parks join, with links into 6 campuses`,
       parts: { walk: ['Bellandur', 'DRDO Sports Complex'], links: links.map(l => l.station) }, color: '#f5a524' },
     { id: 'orr_links', name: 'Links from each station into a campus', sub: '6 covered bridges into the nearest large campus. No walkway along the road',
@@ -85,4 +85,4 @@ if (!out.access) out.access = access;
 fs.writeFileSync(CITY, JSON.stringify(out, null, 1) + '\n');
 console.log('links:'); for (const l of links) console.log(`  ${l.station.padEnd(40)} ${l.place.padEnd(40)} ${(l.km * 1000).toFixed(0).padStart(4)} m to the edge, ${l.ha} ha, Rs ${l.cost[1]} cr`);
 console.log(`shuttle: ${Math.round(busKmDay)} km a day, Rs ${busCr.map(v => (v * BUS.stations).toFixed(0)).join(' / ')} cr over ${BUS.years} years for ${BUS.stations} stations`);
-console.log(`walkway: ${kmBetween('Bellandur', 'Kodibisanahalli')} km and ${kmBetween('Bellandur', 'DRDO Sports Complex')} km`);
+console.log(`walkway: ${kmBetween('Bellandur', 'Kadubeesanahalli (Kodibeesanahalli)')} km and ${kmBetween('Bellandur', 'DRDO Sports Complex')} km`);

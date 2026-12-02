@@ -91,6 +91,8 @@ Rules used here:
 
 Source: [Wikipedia, Blue Line (Namma Metro)](https://en.wikipedia.org/wiki/Blue_Line_(Namma_Metro)), read 2 Dec 2026. Our city pack is `cities/bengaluru/data.json`, line `blue2a`.
 
+**City pack names since 2 Dec 2026:** station 6 is "Devarabeesanahalli (Embassy TechVillage)" and station 7 is "Kadubeesanahalli (Kodibeesanahalli)" (`scripts/build_data.py`, RENAME). Brand names stay out of station names, as for Bellandur and Ibbaluru.
+
 ### 2b. Parks next to each station
 
 Distances are **my calculation**: straight line from the city-pack station point to the nearest edge and to the centre of the OSM `landuse=commercial` polygon (`research/osm/landuse.json`, OSM data downloaded 1 Dec 2026). They are not gate distances. A property blog says walking routes are "30 to 80% longer" than straight lines ([mypropertypoint, 24 Nov 2026](https://mypropertypoint.com/blog/tech-parks-in-bangalore-list-nearest-metro)); in Singapore, walk routes were 1.33 times the straight line on average ([Wibowo and Olszewski 2005](https://easts.info/on-line/journal_06/147.pdf)).

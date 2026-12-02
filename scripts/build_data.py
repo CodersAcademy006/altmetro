@@ -15,7 +15,7 @@ pop = json.load(open(f'{B}/popgrid.json'))
 
 RENAME = {'Bilekahalli IIM-B': 'IIM Bangalore (Bilekahalli)', 'N S Palya': 'JP Nagar 4th Phase', 'Suddaguntepalya': 'Tavarekere (S.G. Palya)',
           'Krishnarajapuram': 'Krishnarajapura', 'Rashtriya Military School': 'National Military School', 'InMobi Ibbaluru': 'Ibbaluru',
-          'Prestige Bellandur': 'Bellandur', 'Embassy Tech Village Kadubeesanahalli': 'Kadubeesanahalli (Embassy TechVillage)',
+          'Prestige Bellandur': 'Bellandur', 'Embassy Tech Village Kadubeesanahalli': 'Devarabeesanahalli (Embassy TechVillage)', 'Kodibisanahalli': 'Kadubeesanahalli (Kodibeesanahalli)',   # BMRCL names, 2026
           'Bagmane DRDO Sports Complex': 'DRDO Sports Complex', 'Mysuru Road': 'Mysore Road', 'JP Nagar': 'Jaya Prakash Nagar',
           'Hosahalli': 'Sri Balagangadharanatha Swamiji Station, Hosahalli', 'Ibbalur': 'Ibbaluru', 'Agara': 'Agara Lake',
           'Mahatma Gandhi Road': 'Mahatma Gandhi Road', 'KR Circle': 'KR Circle (Central College)', 'Peenya': 'Peenya'}
@@ -437,7 +437,7 @@ for cid, name, pts, vin, vout, q, note in CORR:
 
 # ------------------------------------------------------------------ jobs hubs (author estimates, thousands of jobs, radius km)
 JOBS = [('City centre (MG Road, Cubbon Park, Vidhana Soudha)', 12.975, 77.605, 350, 1.8), ('Majestic, Chickpet, KR Market', 12.972, 77.576, 300, 1.5), ('Shivajinagar, Cantonment', 12.986, 77.603, 100, 1.0),
- ('Koramangala', 12.934, 77.622, 200, 1.5), ('Indiranagar, Domlur, Embassy Golf Links', 12.962, 77.640, 180, 1.6), ('Bellandur (Ecospace)', 12.927, 77.681, 180, 1.2), ('Kadubeesanahalli (Embassy TechVillage)', 12.934, 77.692, 180, 1.2),
+ ('Koramangala', 12.934, 77.622, 200, 1.5), ('Indiranagar, Domlur, Embassy Golf Links', 12.962, 77.640, 180, 1.6), ('Bellandur (Ecospace)', 12.927, 77.681, 180, 1.2), ('Devarabeesanahalli (Embassy TechVillage)', 12.934, 77.692, 180, 1.2),
  ('Marathahalli', 12.950, 77.699, 120, 1.2), ('Doddanekundi (Bagmane WTC)', 12.980, 77.694, 150, 1.2), ('Whitefield (ITPL, EPIP)', 12.985, 77.735, 250, 1.8), ('Electronic City', 12.845, 77.665, 250, 1.8),
  ('Manyata Tech Park', 13.045, 77.620, 150, 1.0), ('Hebbal', 13.040, 77.592, 50, 1.0), ('Peenya Industrial Area', 13.030, 77.515, 250, 2.0), ('Yeshwanthpur, Malleshwaram', 13.012, 77.556, 120, 1.3),
  ('Rajajinagar', 12.990, 77.553, 60, 1.0), ('Jayanagar, JP Nagar', 12.928, 77.583, 100, 1.3), ('Bannerghatta Road offices', 12.895, 77.600, 80, 1.2), ('BTM, Silk Board, HSR', 12.916, 77.625, 100, 1.3),
