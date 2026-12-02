@@ -40,9 +40,9 @@ const id = hash.digest('hex').slice(0, 12), A = `a/${id}/`;
 let html = read('index.html').toString();
 const swap = (from, to) => { if (!html.includes(from)) throw new Error('index.html changed: cannot find ' + from); html = html.replace(from, to); };
 swap('href="favicon.svg"', `href="${A}favicon.svg"`); swap('href="vendor/maplibre-gl.css"', `href="${A}vendor/maplibre-gl.css"`); swap('href="style.css"', `href="${A}style.css"`);
-swap('src="vendor/maplibre-gl.js"', `src="${A}vendor/maplibre-gl.js"`); swap('src="src/app.js"', `src="${A}src/app.js"`); swap('src="src/theme.js"', `src="${A}src/theme.js"`);
+swap('src="vendor/maplibre-gl.js"', `src="${A}vendor/maplibre-gl.js"`); swap('src="src/app.js"', `src="${A}src/app.js"`);
 swap('<html lang="en">', '<html lang="en" data-gz="1">');
-const mods = [...files.keys()].filter(p => p.startsWith('src/') && p !== 'src/sim-worker.js' && p !== 'src/theme.js'), pack = f => `${A}cities/${DEFAULT_CITY}/${f}`;
+const mods = [...files.keys()].filter(p => p.startsWith('src/') && p !== 'src/sim-worker.js'), pack = f => `${A}cities/${DEFAULT_CITY}/${f}`;
 const hints = [...mods.map(p => `<link rel="modulepreload" href="${A}${p}">`),
   ...['city.json', 'data.json', 'calibration.json'].map(f => `<link rel="preload" as="fetch" crossorigin href="${pack(f)}">`),
   ...(site ? [`<link rel="canonical" href="${site}/">`, `<meta property="og:url" content="${site}/">`] : []),
@@ -50,10 +50,15 @@ const hints = [...mods.map(p => `<link rel="modulepreload" href="${A}${p}">`),
 swap('</head>', hints.join('\n') + '\n</head>');
 
 // ---- write
+// keep the build folders of earlier builds (dist/a/<id>/) in .deploy-cache/: scripts/publish.mjs uploads the live one again,
+// so pages that are open keep working while a new build goes out
+const CACHE = path.join(ROOT, '.deploy-cache', 'a');
+if (fs.existsSync(path.join(DIST, 'a'))) for (const b of fs.readdirSync(path.join(DIST, 'a'))) { const to = path.join(CACHE, b); if (!fs.existsSync(to)) fs.cpSync(path.join(DIST, 'a', b), to, { recursive: true }); }
 fs.rmSync(DIST, { recursive: true, force: true });
 const put = (p, buf) => { const f = path.join(DIST, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); };
 for (const [p, buf] of files) put(A + p, buf);
 put('index.html', html); put('favicon.svg', files.get('favicon.svg'));
+put('boot.js', read('boot.js'));   // the page's first script, at a fixed address: it loads even while a new build reaches the servers (it is not in a build folder)
 const agent = site ? buildAgent({ ROOT, put, site, cityId: DEFAULT_CITY }) : null;   // llms.txt, robots.txt, OKF bundle, AI catalog, MCP card, agent skill, OpenAPI
 if (!agent) put('robots.txt', 'User-agent: *\nAllow: /\n');
 if (SOCIAL) put('social.jpg', read('social.jpg'));   // the picture that chat apps show with a link to the site

@@ -6,8 +6,8 @@ import { loadCity, cityId, makeFmt } from './city.js';
 // where the site files are (the public build puts them in a folder with a version name), and if a gzip copy of the large file exists
 export const ROOT = new URL('../', import.meta.url).href, GZ = document.documentElement.dataset.gz === '1';
 let pack;
-try { pack = await loadCity(cityId(), ROOT, { gzip: GZ }); }
-catch (e) { const m = document.querySelector('#loading-msg'); if (m) m.textContent = 'This city did not load. ' + (e && e.message || ''); throw e; }
+try { pack = await loadCity(cityId(), ROOT, { gzip: GZ }); window.__bootOk?.(); }   // boot.js: the files of this build are here
+catch (e) { const m = document.querySelector('#loading-msg'); if (m) m.textContent = 'This city did not load. ' + (e && e.message || ''); if (/: 404$/.test(e && e.message || '')) window.__bootFail?.(); throw e; }
 // the city pack: all facts of one city (cities/<id>/). It is data, read as JSON.
 export const PACK = pack, CITY_ID = PACK.id, D = PACK.D, CITY = PACK.city, CAL = PACK.CAL || {};
 export const fmt = makeFmt(CITY.units);

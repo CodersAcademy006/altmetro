@@ -39,7 +39,7 @@ export CLOUDFLARE_API_TOKEN=...      # or let your secret store put it in the en
 export CLOUDFLARE_ACCOUNT_ID=...
 wrangler d1 create altmetro-plans --location apac          # put the id it prints into server/wrangler.toml
 wrangler d1 execute altmetro-plans --remote --file server/schema.sql --config server/wrangler.toml
-sh scripts/deploy.sh                                       # tests, build, upload
+sh scripts/deploy.sh                                       # tests, build, upload in two steps (below)
 openssl rand -hex 32 | wrangler secret put ADDR_SALT --config server/wrangler.toml     # REQUIRED: the plan box is closed without it
 openssl rand -hex 24 | wrangler secret put ADMIN_KEY --config server/wrangler.toml     # only needed to download the plans; keep a copy
 ```
@@ -54,6 +54,12 @@ If the domain still has other DNS records (for example from a parking page), del
 ```sh
 sh scripts/deploy.sh
 ```
+
+**Two-step upload** (`scripts/publish.mjs`, run by `deploy.sh`). Cloudflare can take a minute to make new files reachable everywhere.
+So the new build folder (`dist/a/<build>/`) goes up first while the old page stays live; the script waits until every new file
+answers, then uploads the new page. The old build folder stays online, so pages that are already open keep working. Build folders
+that were live are kept in `.deploy-cache/` (not in git; the last 3). If the live one is missing there (a new computer), the upload
+is one step, as before. In the page, `boot.js` (a fixed address, not in a build folder) loads the page again if a file is still missing.
 
 The script runs the plan box tests, writes the list of known lines, builds `dist/` and uploads.
 The build puts all files in a folder named after their content (`dist/a/<id>/`). Browsers keep those files for a year. `index.html` is always fresh.

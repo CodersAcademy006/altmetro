@@ -2,6 +2,8 @@
 submissions/
 # the built public site and Wrangler's local state
 dist/
+# build folders that were live, kept for the two-step publish (scripts/publish.mjs)
+.deploy-cache/
 .wrangler/
 server/.wrangler/
 server/.dev.vars

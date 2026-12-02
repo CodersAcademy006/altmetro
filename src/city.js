@@ -20,7 +20,9 @@ export function cityId(fallback = 'bengaluru') {
 // (it is not text), so the page unpacks the gzip copy itself. An old browser that cannot do this takes the plain file.
 export async function loadCity(id, root = '', opt = {}) {
   if (!ID.test(id)) throw new Error('Bad city name');
-  const base = `${root}cities/${id}/`, get = async (f, kind) => { const r = await fetch(base + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return kind === 'bin' ? r.arrayBuffer() : r.json(); };
+  // a file that does not load is tried again twice (a build that was just published can take a minute to reach every server)
+  const fetchRetry = async u => { for (let i = 0; ; i++) { try { const r = await fetch(u, i ? { cache: 'reload' } : undefined); if (r.ok || r.status !== 404 || i >= 2) return r; } catch (e) { if (i >= 2) throw e; } await new Promise(res => setTimeout(res, 1500 * (i + 1))); } };
+  const base = `${root}cities/${id}/`, get = async (f, kind) => { const r = await fetchRetry(base + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return kind === 'bin' ? r.arrayBuffer() : r.json(); };
   const unpack = async () => { const r = await fetch(base + 'skim.bin.gz'); if (!r.ok || !r.body) throw new Error('no gzip copy'); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
   const skimP = opt.gzip && typeof DecompressionStream !== 'undefined' ? unpack().catch(() => get('skim.bin', 'bin')) : get('skim.bin', 'bin');
   const [city, D, skim, CAL, works, nature] = await Promise.all([get('city.json'), get('data.json'), skimP, get('calibration.json').catch(() => null), get('roadworks.json').catch(() => null), get('nature.json').catch(() => null)]);
