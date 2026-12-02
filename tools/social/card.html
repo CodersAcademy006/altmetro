@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- The link preview picture (social.jpg, 1200 x 630). To remake it: take a new map.png (the site with the official plan on, the panels hidden, 1000 x 1000), open this page at 1200 x 630 with device scale 2, take a screenshot, then: sips -s format jpeg -s formatOptions 88 --resampleWidth 1200 shot.png --out ../../social.jpg -->
+<style>
+:root{--bg:#0b0f17;--ink:#eef2f8;--dim:#a7b2c4;--warn:#f2c029}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.map{position:absolute;inset:0 0 0 520px;background:url(map.png) 52% 46%/780px auto no-repeat}
+.map::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0,rgba(11,15,23,.75) 14%,rgba(11,15,23,0) 34%),linear-gradient(0deg,rgba(11,15,23,.5),rgba(11,15,23,0) 22%)}
+.txt{position:absolute;left:72px;top:64px;bottom:60px;width:600px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;letter-spacing:-.01em}
+.logo{display:grid;grid-template-columns:repeat(2,17px);gap:4px}.logo i{width:17px;height:17px;border-radius:5px}
+h1{margin-top:44px;font-size:76px;line-height:1.02;font-weight:800;letter-spacing:-.035em}
+p{margin-top:26px;font-size:28px;line-height:1.35;color:var(--dim);max-width:520px}
+.url{margin-top:auto;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:700}
+.url b{background:var(--warn);color:#111;border-radius:12px;padding:8px 18px;font-size:28px}
+.url span{color:var(--dim);font-weight:500;font-size:24px}
+</style></head><body>
+<div class="map"></div>
+<div class="txt">
+  <div class="brand"><div class="logo"><i style="background:#b04ad8"></i><i style="background:#2fa84f"></i><i style="background:#f2c029"></i><i style="background:#ff5fb0"></i></div>MetroLuru</div>
+  <h1>Build Bengaluru's next metro.</h1>
+  <p>Switch future lines on. See riders, traffic and air change.</p>
+  <div class="url"><b>altmetro.com</b><span>Free · real ridership</span></div>
+</div>
+</body></html>

@@ -46,7 +46,11 @@ const mods = [...files.keys()].filter(p => p.startsWith('src/') && p !== 'src/si
 const hints = [...mods.map(p => `<link rel="modulepreload" href="${A}${p}">`),
   ...['city.json', 'data.json', 'calibration.json'].map(f => `<link rel="preload" as="fetch" crossorigin href="${pack(f)}">`),
   ...(site ? [`<link rel="canonical" href="${site}/">`, `<meta property="og:url" content="${site}/">`] : []),
-  ...(site && SOCIAL ? [`<meta property="og:image" content="${site}/social.jpg">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">'] : [])];
+  ...(site && SOCIAL ? (() => {   // ?v= changes when the picture changes: chat apps keep a picture per address, so a new picture needs a new address
+    const img = `${site}/social.jpg?v=${crypto.createHash('sha256').update(read('social.jpg')).digest('hex').slice(0, 8)}`, alt = 'MetroLuru: build Bengaluru\'s next metro. A map of the metro and rail lines, and the address altmetro.com.';
+    return [`<meta property="og:image" content="${img}">`, '<meta property="og:image:type" content="image/jpeg">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+      `<meta property="og:image:alt" content="${alt}">`, `<meta name="twitter:image" content="${img}">`, `<meta name="twitter:image:alt" content="${alt}">`, '<meta property="og:site_name" content="MetroLuru (altmetro.com)">'];
+  })() : [])];
 swap('</head>', hints.join('\n') + '\n</head>');
 
 // ---- write
