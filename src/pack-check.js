@@ -4,6 +4,9 @@
 // inspect() lists what is wrong and repairs what is safe to repair. cleanPack() refuses a pack with errors.
 // Used by the site (src/city.js) and by the checker for pack authors (scripts/check-city.mjs).
 
+// a link between two stations of one change station: what it is, and whether it is built
+export const LINK_KINDS = ['concourse', 'subway', 'skywalk', 'travelator', 'walk'], LINK_STATES = ['built', 'building', 'planned', 'unknown'];
+
 export const FORMAT = 1;
 const ID = /^[a-z][a-z0-9_]{1,23}$/, HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const LIMIT = { lines: 200, stations: 6000, pathPoints: 200000, corridors: 200, cells: 600000, zones: 1500, text: 4000, name: 160 };
@@ -74,6 +77,12 @@ export function inspect(pack) {
     for (const s of st) {
       if (!s || !isNum(s.lat) || !isNum(s.lng) || !isNum(s.d)) { err(`${tag}: a station needs name, lat, lng and d (km along the path)`); break; }
       if (s.xferMin != null && !(isNum(s.xferMin) && s.xferMin >= 0 && s.xferMin <= 15)) err(`${tag}: station "${s.name}": xferMin must be 0 to 15 minutes`);
+      if (s.link != null) {   // how this station joins the other lines of the same change station (drawn on the map)
+        const k = s.link; if (typeof k !== 'object' || Array.isArray(k)) { warn(`${tag}: station "${s.name}": link must be an object; left out`); delete s.link; }
+        else { if (!LINK_KINDS.includes(k.kind)) { warn(`${tag}: station "${s.name}": link kind "${k.kind}" unknown; "walk" is used`); k.kind = 'walk'; }
+          if (!LINK_STATES.includes(k.state)) { warn(`${tag}: station "${s.name}": link state "${k.state}" unknown; "unknown" is used`); k.state = 'unknown'; }
+          k.note = k.note == null ? '' : text(k.note, 300); k.src = (Array.isArray(k.src) ? k.src : []).map(safeUrl).filter(Boolean).slice(0, 4); if (k.to != null && !(typeof k.to === 'string' && ID.test(k.to))) { warn(`${tag}: station "${s.name}": link "to" must be a line id; left out`); delete k.to; } }
+      }
       s.name = text(s.name || 'Station', LIMIT.name); if (s.d < last) { err(`${tag}: station "${s.name}" is out of order along the path (d must rise)`); break; } last = s.d;
       if (!inMap(s.lat, s.lng)) warn(`${tag}: station "${s.name}" is outside the people grid`);
     }

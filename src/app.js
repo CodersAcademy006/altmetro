@@ -14,6 +14,7 @@ import { addPortals } from './blackhole.js';
 import { findGaps, DIRS } from './gaps.js';
 import { addWorksLayers, drawWorks, workIcon } from './roadworks.js';
 import { maybeStartTour, startTour } from './tour.js';
+import { hubSpots, linkShort, linkText } from './xlinks.js';
 export { fmt, S, M, D, OPEN, CAND, PAR, WORLD0, CITY, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short };
 
 // ------------------------------------------------------------------ what the city pack says about the screen
@@ -118,7 +119,7 @@ async function initMap() {
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
   map.setPadding(mapPad());
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('style.load', r));
-  for (const id of ['grid', 'homes', 'corridors', 'gaps', 'ghost', 'lines', 'links', 'lakehits', 'access', 'walkarea', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
+  for (const id of ['grid', 'homes', 'corridors', 'gaps', 'ghost', 'lines', 'links', 'lakehits', 'access', 'walkarea', 'xlinks', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
   const z = (a, b) => ['interpolate', ['linear'], ['zoom'], 9, a, 14, b];
   map.addLayer({ id: 'grid', type: 'fill', source: 'grid', paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'v'], 0, 'rgba(0,0,0,0)', 0.15, '#213a5c', 0.4, '#2f7f8f', 0.7, '#e2b93b', 1, '#ff6b4a'], 'fill-opacity': 0.55 } });
   map.addLayer({ id: 'corridors', type: 'line', source: 'corridors', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'rel'], 0, '#b8473f', 0.03, '#c9832e', 0.08, '#c9c13a', 0.15, '#39d98a'], 'line-width': z(['*', ['get', 'w'], 0.55], ['*', ['get', 'w'], 1.9]), 'line-opacity': 0.42 } });
@@ -149,6 +150,14 @@ async function initMap() {
   // walking: the selected station's 800 m circle and the area reachable on foot (stations.json), and a ring in each station's grade colour
   map.addLayer({ id: 'walk-area', type: 'fill', source: 'walkarea', filter: ['==', ['get', 'kind'], 'reach'], layout: { visibility: 'none' }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.22 } });
   map.addLayer({ id: 'walk-line', type: 'line', source: 'walkarea', layout: { visibility: 'none' }, paint: { 'line-color': ['case', ['==', ['get', 'kind'], 'reach'], ['get', 'color'], '#9aa4b2'], 'line-width': 2, 'line-dasharray': ['case', ['==', ['get', 'kind'], 'reach'], ['literal', [1, 0]], ['literal', [2, 2]]] } });
+  // a change station in two buildings: the link between them. Solid = built, dashed = being built or planned, dotted = a walk on the street (no link known)
+  const xl = st => ['==', ['get', 'dash'], st];
+  map.addLayer({ id: 'xlinks-halo', type: 'line', source: 'xlinks', layout: { 'line-cap': 'round' }, paint: { 'line-color': MARK().halo, 'line-width': z(4, 8), 'line-opacity': 0.85 } });
+  map.addLayer({ id: 'xlinks-solid', type: 'line', source: 'xlinks', filter: xl('solid'), layout: { 'line-cap': 'round' }, paint: { 'line-color': MARK().ring, 'line-width': z(2, 4) } });
+  map.addLayer({ id: 'xlinks-dash', type: 'line', source: 'xlinks', filter: xl('dash'), paint: { 'line-color': MARK().ring, 'line-width': z(2, 4), 'line-dasharray': [1.6, 1.1] } });
+  map.addLayer({ id: 'xlinks-dot', type: 'line', source: 'xlinks', filter: xl('dot'), layout: { 'line-cap': 'round' }, paint: { 'line-color': MARK().ring, 'line-width': z(2.2, 4.4), 'line-dasharray': [0.1, 1.9] } });
+  map.addLayer({ id: 'xlinks-label', type: 'symbol', source: 'xlinks', minzoom: 14, layout: { 'symbol-placement': 'line-center', 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-offset': [0, -0.9], 'text-optional': true }, paint: { 'text-color': MARK().text, 'text-halo-color': MARK().halo, 'text-halo-width': 1.4 } });
+  map.addLayer({ id: 'xlinks-hit', type: 'line', source: 'xlinks', paint: { 'line-width': 16, 'line-opacity': 0 } });
   map.addLayer({ id: 'stations', type: 'circle', source: 'stations', paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['get', 'r9'], 13, ['get', 'r13']], 'circle-color': ['get', 'fill'],
     'circle-opacity': ['case', ['get', 'ghost'], 0, 0.92], 'circle-stroke-color': ['case', ['get', 'sel'], MARK().ring, ['get', 'color']], 'circle-stroke-width': ['case', ['get', 'sel'], 3, ['get', 'ghost'], 1, ['has', 'wk'], 3.5, 1.6], 'circle-stroke-opacity': ['case', ['get', 'ghost'], 0.5, 1] } });
@@ -158,6 +167,7 @@ async function initMap() {
   const hover = (layer, tpl) => { map.on('mousemove', layer, e => { map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(tpl((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties).s).addTo(map); }); map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; pop.remove(); }); };
   hover('stations', p => h`${p.name}<small>${p.ghost ? 'Not built. Switch the line on to simulate it.' : fmt.n(p.board) + ' boardings a day (model)'}${p.wk ? ` · walking: ${p.wk}` : ''}</small>`);
   hover('ghost-hit', p => h`${p.name}<small>${p.hint}</small>`);
+  hover('xlinks-hit', p => h`${p.name}: change of line<small>${p.lines}. ${p.text}</small>`);
   hover('corr-hit', p => h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
   hover('lines-hit', p => h`${p.name}<small>${p.hint}</small>`);
   hover('lakehits', p => h`${p.name}<small>${p.text}</small>`);
@@ -173,6 +183,7 @@ async function initMap() {
     select({ type: 'line', id }, false, true); requestAnimationFrame(() => document.querySelector('#trains-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); });
   hover('works-icon', p => h`${p.name}<small>${{ building: 'Being built', stalled: 'Stalled', open: 'Open', planned: 'Planned', night: 'Being built (night work)', past: 'Opened earlier', unknown: 'Status unclear' }[p.state] || ''} · ${S.world.year}</small>`);
   pick('works-icon', p => select({ type: p.type, id: p.id }, false, true)); pick('works-hit', p => select({ type: p.type, id: p.id }, false, true));
+  pick('xlinks-hit', p => select({ type: 'station', id: p.h }, false, true));
   pick('stations', p => select(p.ghost ? { type: 'line', id: p.line } : { type: 'station', id: p.h }, false, true));
   const pickAcc = () => { select({ type: 'line', id: ACCESS.line }, false, true); requestAnimationFrame(() => document.querySelector('#access-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); };
   pick('acc-hit', pickAcc); pick('acc-end', pickAcc);
@@ -196,15 +207,23 @@ function drawLines() {
     text: [w.over ? `${fmt.n(w.over)} m over the water` : '', w.buffer ? `${fmt.n(w.buffer)} m in its ${w.bufM} m buffer zone` : '', !touches(w) ? `within ${near} m for ${fmt.n(w.near)} m` : ''].filter(Boolean).join(', ') }, 'Point', [w.at[1], w.at[0]])) : []));
 }
 function drawStations() {
-  const f = [], maxB = VIEW.stationMax, showR = S.layers.riders;
+  const f = [], xf = [], maxB = VIEW.stationMax, showR = S.layers.riders;
   for (const hb of S.sc.hubs) {
     const L = M.lineById[hb.lines[0]], r = showR ? 2.2 + 13 * Math.sqrt(Math.min(1, hb.board / maxB)) : 3.2, sel = S.sel?.type === 'station' && S.sel.id === hb.h, multi = hb.lines.length > 1;
     const wf = S.layers.walk && D.stations ? stationFacts(hb.h) : null, p = { h: hb.h, name: hb.name, short: short(hb.name), board: Math.round(hb.board), color: multi ? MARK().ring : L.color, fill: multi ? MARK().fill : L.color, r9: r * 0.55, r13: r * 1.5, ghost: false, sel };
     if (wf) { p.color = GR_COL[wf.grade]; p.wk = wf.grade; }   // walking layer: the outline shows the station's walking grade
-    f.push(feat(p, 'Point', [hb.lng, hb.lat]));
+    const sp = multi ? hubSpots(M, hb) : null;
+    if (!sp) { f.push(feat(p, 'Point', [hb.lng, hb.lat])); continue; }
+    // a change station in more than one building: a dot for each, where it stands, and the links between them
+    for (const s of sp.spots) { const one = s.lines.length === 1, own = M.P[s.plats[0]].name, k = s === sp.anchor ? 1 : 0.75;
+      f.push(feat({ ...p, color: one ? M.lineById[s.lines[0]].color : MARK().ring, fill: one ? M.lineById[s.lines[0]].color : MARK().fill, r9: p.r9 * k, r13: p.r13 * k,
+        short: s === sp.anchor ? p.short : own !== hb.name ? short(own) : '', ...(wf ? { color: p.color } : {}) }, 'Point', [s.lng, s.lat])); }
+    const names = ls => ls.map(id => M.lineById[id].name).join(' and ');
+    for (const k of sp.links) xf.push(feat({ h: hb.h, name: hb.name, dash: k.state === 'built' ? 'solid' : k.state === 'unknown' ? 'dot' : 'dash', label: linkShort(k), text: linkText(k), lines: `${names(k.from.lines)} to ${names(k.to.lines)}` }, 'LineString', [[k.from.lng, k.from.lat], [k.to.lng, k.to.lat]]));
   }
   for (const L of CAND) if (!S.chosen.has(L.id)) for (const s of L.stations) f.push(feat({ name: s.name, line: L.id, color: L.color, fill: L.color, r9: 1.2, r13: 4, ghost: true, sel: false, board: 0 }, 'Point', [s.lng, s.lat]));
-  map.getSource('stations').setData(fc(f));
+  map.getSource('stations').setData(fc(f)); map.getSource('xlinks').setData(fc(xf));
+  const split = xf.length > 0; if (split !== S.splitHubs) { S.splitHubs = split; drawLegend(); }
 }
 // Ways to reach the stations of one line (city pack: access). Drawn when the line is in the plan or selected.
 // Parts in the plan are solid; when the line is selected, the parts of the other options are faint and dashed.
@@ -295,6 +314,7 @@ function drawLegend() {
     ${L.walk && D.stations ? row(h`<svg width="40" height="14">${'ABCDE'.split('').map((g, i) => h`<circle cx="${4 + i * 8}" cy="7" r="3" fill="none" stroke="${GR_COL[g]}" stroke-width="2"/>`)}</svg>`, 'Street layout for walking around each station, A (green) to E (red). Click a station: its 800 m circle (dashed) and the area people can reach on foot in 800 m.') : ''}
     ${L.gaps && row(h`<svg width="40" height="12"><line x1="3" y1="9" x2="13" y2="3" stroke="#f6c453" stroke-width="2" stroke-linecap="round"/><line x1="17" y1="9" x2="27" y2="3" stroke="#f08a24" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="10" x2="39" y2="2" stroke="#e0413b" stroke-width="4.5" stroke-linecap="round"/></svg>`, 'Gaps: road journeys of 5 km or more that no metro line runs along. Each stroke points the way people travel. Thicker and redder = more.')}
     ${L.works && h`${row(h`${['w-flyover-building', 'w-underpass-building', 'w-metro'].map(n => h`<img alt="" src="${workIcon(n)}" width="16" height="16">`)}`, `Being built in ${S.world.year}: flyover, underpass, metro or rail works.`)}${row(h`<img alt="" src="${workIcon('w-stalled')}" width="16" height="16"><img alt="" src="${workIcon('w-open')}" width="16" height="16"><img alt="" src="${workIcon('w-planned')}" width="16" height="16">`, 'Stalled, open by then, only planned.')}${row(h`<svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#ff9f1c" stroke-width="5"/><line x1="0" y1="4" x2="40" y2="4" stroke="#14171d" stroke-width="5" stroke-dasharray="3 4.5"/></svg>`, 'Striped: the stretch under works.')}${row(h`<img alt="" src="${workIcon('w-past')}" width="16" height="16">`, 'Past flyovers: click one to see what it did.')}`}
+    ${S.splitHubs ? row(h`<svg width="40" height="16"><line x1="9" y1="8" x2="31" y2="8" stroke="${MARK().ring}" stroke-width="2" stroke-dasharray="3 2.5"/><circle cx="7" cy="8" r="5" fill="#2f7fe8"/><circle cx="33" cy="8" r="4" fill="#8e6bd9"/></svg>`, 'A change of line between two buildings. The line between them: solid = link built, dashed = planned or being built, dotted = a walk on the street. Zoom in for metres and minutes.') : ''}
     ${row(h`<svg width="40" height="6"><line x1="0" y1="3" x2="40" y2="3" stroke="#aab" stroke-width="2" stroke-dasharray="3 5"/></svg>`, 'Not built yet. Click a line to inspect it.')}
     ${D.nature ? row(h`<svg width="40" height="16"><circle cx="20" cy="8" r="6.5" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="2"/></svg>`, `Click a new line: a ring marks each lake it touches or passes within ${D.nature.nearM} m of.`) : ''}
     <div class="lg tl">Time runs 60 times faster: 1 second = 1 minute. Models are not to scale.</div></details>`);
@@ -485,6 +505,7 @@ function themeMarks() { if (!map || !map.getLayer('stations')) return; const k =
   paint('station-labels', 'text-color', k.text); paint('station-labels', 'text-halo-color', k.halo);   // names: dark on light, light on dark
   paint('acc-label', 'text-color', k.text); paint('acc-label', 'text-halo-color', k.halo); paint('acc-end', 'circle-stroke-color', k.halo);
   paint('works-icon', 'text-color', k.works); paint('works-icon', 'text-halo-color', k.halo); paint('works-past', 'line-color', k.past);
+  for (const id of ['xlinks-solid', 'xlinks-dash', 'xlinks-dot']) paint(id, 'line-color', k.ring); paint('xlinks-halo', 'line-color', k.halo); paint('xlinks-label', 'text-color', k.text); paint('xlinks-label', 'text-halo-color', k.halo);
   drawStations(); drawLegend(); }
 const themeButton = $('#btn-theme');
 function setTheme(theme) {

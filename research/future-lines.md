@@ -187,6 +187,25 @@ General criticism for all of section C:
   - Against: MP Tejasvi Surya (BJP, Bangalore South) says prioritise suburban rail to Tumakuru. [IBTimes](https://www.ibtimes.co.in/govt-firm-metro-extension-tumakuru-city-ktaka-minister-hits-out-tejasvi-surya-892704). MP PC Mohan (Bangalore Central) warns of land-price speculation. Satya Arikutharam: a metro stopping every 2 km is too slow for a 60 km route. [Oneindia Nov 2025](https://www.oneindia.com/bengaluru/bengaluru-tumakuru-metro-project-advances-56-6-km-green-line-to-serve-nelamangala-dobbspet-7920071.html). At 34 km/h average, 60 km takes nearly 2 hours, same as bus or train; SWR plans to quadruple Bengaluru - Tumakuru tracks (Rs 3,500 crore); MoHUA unlikely to approve unless PPP. [DH Nov 2025](https://www.deccanherald.com/india/karnataka/bengaluru/despite-feasibility-debate-bmrcl-to-prepare-dpr-for-bengaluru-tumakuru-metro-3800301)
   - For: Parameshwara: thousands commute daily; Nelamangala, Dabaspet, Kyathasandra growing; 70,000-acre industrial hub; PPP investors (incl. one from Qatar) interested. [IBTimes](https://www.ibtimes.co.in/govt-firm-metro-extension-tumakuru-city-ktaka-minister-hits-out-tejasvi-surya-892704)
 
+#### C1a. Idea to test: metro to Nelamangala, suburban rail to Tumakuru (3 Dec 2026)
+
+Not in any plan. Line id `nelamangala`: the first 10.6 km of the Tumakuru line (Madavara, Makali, Dasanapura, Nelamangala; 6 stops), a train every 10 min. Cost is my estimate at the Tumakuru DPR rate, Rs 346 crore/km = Rs 3,670 crore.
+
+Why: in the model, about two thirds of the Tumakuru metro's boardings are between Madavara and Nelamangala. Beyond Nelamangala the stops are 4-5 km apart, and suburban rail is faster (45 km/h against 34 km/h).
+
+Model results, today's city (new journeys a day; official or estimated cost; the Mallige Line, being built, is in the "before" run):
+
+| Option | New journeys | Cost (Rs crore) | Per new daily journey |
+|---|---|---|---|
+| Metro to Tumakuru | +52,353 | 20,649 | Rs 39.4 lakh |
+| Suburban to Tumakuru, train every 30 min | +19,039 | 5,690 | Rs 29.9 lakh |
+| Suburban to Tumakuru, train every 10 min | +27,641 | 5,690 | Rs 20.6 lakh |
+| Metro to Nelamangala only | +34,578 | 3,670 | Rs 10.6 lakh |
+| Mix: Nelamangala metro + suburban every 30 min | +46,133 | 9,360 | Rs 20.3 lakh |
+| Mix: Nelamangala metro + suburban every 10 min | +52,124 | 9,360 | Rs 18.0 lakh |
+
+Built together, the Tumakuru metro and the Tumakuru suburban line serve the same people: suburban rail on top of the metro adds only +6,014 journeys. Suburban train costs and the 10-min gap are my assumptions; Railways have not agreed to the line.
+
 ### C2. Purple Line extension: Challaghatta - Bidadi (Mysuru Road)
 
 - **Status:** FEAS (done). [Oneindia Oct 2026](https://www.oneindia.com/bengaluru/bengaluru-metro-phase-4-215-km-network-plan-areas-to-get-connectivity-inner-ring-metro-left-out-8243403.html)

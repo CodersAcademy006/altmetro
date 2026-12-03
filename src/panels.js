@@ -7,6 +7,7 @@ import { fill } from './city.js';
 import { stateOf, PAST } from './roadworks.js';
 import { lineNature, planNature, lakeName, touches, isClose, BASIS } from './nature.js';
 import { lineDay, advise, hoursText, HOURS } from './service.js';
+import { hubSpots, linkText } from './xlinks.js';
 const NAT = D.nature;   // cost to nature of building lines (optional nature.json)
 
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
@@ -129,7 +130,9 @@ export function renderDetail() {
   if (sel.type === 'station') {
     const s = S.sc.hubs.find(x => x.h === sel.id); if (!s) { put(el, h`<div class="empty">This station is not in your plan now.</div>`); return; }
     const was = S.ref.hubs.find(x => x.h === sel.id), o = s.obs, RD = D.ridership || {}, top = o && RD.top ? RD.top[M.H[s.h].obsName] : null, hours = !!(o && o.hb && o.he), mb = hours ? sumH(o.hb, 5, 12) : 0, me = hours ? sumH(o.he, 5, 12) : 0;
+    const sp = s.lines.length > 1 ? hubSpots(M, s) : null, nm = ls => ls.map(id => M.lineById[id].name).join(' and ');
     put(el, h`<div class="sec"><div class="big" style="font-size:22px">${s.name}</div><div style="margin-top:8px">${pills(s.lines)}</div></div>
+      ${sp ? h`<div class="sec"><h3>Changing lines here</h3>${sp.links.map(k => h`<p class="note" style="color:var(--ink)"><b>${nm(k.from.lines)} to ${nm(k.to.lines)}:</b> ${linkText(k)}${k.note ? ' ' + k.note : ''}${k.src.length ? h` Source: ${k.src.map((u, i) => h`${i ? ' · ' : ''}<a href="${u}" target="_blank" rel="noopener">${host(u)}</a>`)}` : ''}</p>`)}<p class="note">Separate buildings. The time counts the walk, the stairs and the change; the wait for the next train comes on top.</p></div>` : ''}
       ${o ? h`<div class="sec"><h3>Real count${RD.period ? ', ' + RD.period : ''}</h3><div class="big">${fmt.n(o.board)}</div><div class="sub">people board here on an average day. ${fmt.n(o.exit)} get off.</div>
         ${o.boardWk != null && o.boardWe != null ? h`<div class="kv" style="margin-top:8px"><span>Weekday</span><b>${fmt.n(o.boardWk)}</b><span>Weekend</span><b>${fmt.n(o.boardWe)}</b></div>` : ''}</div>
         ${hours ? h`<div class="sec"><h3>A weekday, hour by hour</h3>${hourChart(o)}<p class="note">${mb > me * 1.25 ? 'More people enter in the morning: mostly homes around here.' : me > mb * 1.25 ? 'More people arrive in the morning: mostly jobs around here.' : 'Morning flow is balanced: a mix of homes and jobs.'}</p></div>` : ''}

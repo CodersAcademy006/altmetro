@@ -60,7 +60,7 @@ Only `format`, `map.center` and the keys of `par` that differ from the defaults 
 | `traffic` | `mix`: shares of the vehicle models on the roads (`scooter`, `car`, `auto`, `bus`). `busiest`: vehicles a day of the widest road |
 | `day` | Optional. The clock: `tz` (time zone, for example `Asia/Kolkata`), `metro` (24 numbers: share of a weekday's metro riders in each hour, 0 = no trains), `road` (24 numbers: road traffic in each hour, the peak hour = 1), `weekend` (`metro`, `road`: weekend day against a weekday), `notes`. It changes only the map: trains, vehicles and people. Without it there is no clock and the map shows the peak hour |
 | `areas` | Words for the answer "Where do you live?" (keys: `central`, `north`, `south`, `east`, `west`, `outside`, `not-here`) |
-| `text` | Short texts of the city: notes under World sliders (`year`, `fare`, `subFreq`, `subDprFare`, `path`), `cityFooter`, `forecastNote`, `countNote`, `gridNote`, `gridToday`, `climateNote`, `modes` |
+| `text` | Short texts of the city: notes under World sliders (`year`, `fare`, `subFreq`, `subDprFare`, `path`), `cityFooter`, `forecastNote`, `countNote`, `countWay` (the words after the total that counts each line a rider uses, on the share picture, for example "counted BMRCL's way"), `gridNote`, `gridToday`, `climateNote`, `modes` |
 | `about` | The city part of "Data and model": `real` and `estimated` ([[title, text], …]), `limits`, `fitRows`, `settingSources`, `references`, `sources` ([[data, source, link], …]), `footer`, `links` |
 
 | `access` | Optional. Ways to reach the stations on one stretch of a line, as switches in that line's panel. See below |
@@ -121,7 +121,7 @@ A line:
 | `id`, `name`, `color` | The id has small letters, digits and `_` |
 | `cat` | `"open"` (runs today) or the key of a group in `city.json` |
 | `mode` | Leave out for metro. `"sub"` for the second rail system (own speed, train gap, train size, fare) |
-| `km`, `path`, `stations` | Length, the track as [[lat, lng], …], and stations as `{ "name", "lat", "lng", "d" }` (d = km along the path, rising). A station may add `xferMin`: extra minutes to change lines there (0 to 15), for deep platforms or a long link to the other line |
+| `km`, `path`, `stations` | Length, the track as [[lat, lng], …], and stations as `{ "name", "lat", "lng", "d" }` (d = km along the path, rising). A station may add `xferMin`: extra minutes to change lines there (0 to 15), for deep platforms or a long link to the other line. A station may also add `link`: how it joins the other lines of the same change station, `{ "to", "kind", "state", "note", "src" }` (to: the id of the line it leads to, left out when it leads to all of them; src: up to 4 source links). kind: `concourse` (one hall), `subway` (a walkway under the road), `skywalk`, `travelator` or `walk` (on the street). state: `built`, `building`, `planned` or `unknown`. When the stations of a change station are more than 80 m apart, the map draws each one and a link between them (solid when built, dashed when building or planned, dotted for a street walk or an unknown link) |
 | `tunnelKm` | Optional. For a line that is partly underground: [[from, to], …] km along the path. The road works and the cost to nature use it |
 | `headway`, `kmh`, `trainCap` | Minutes between trains (all-day average), speed with stops, people in a train. The defaults come from `par` |
 | `counted` | `true` if `ridership` has real counts for its stations |

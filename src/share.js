@@ -1,14 +1,14 @@
 // Share a plan on social media: a picture (the map of the plan, its numbers, and a call to try it) and a short text with the link.
 // The picture and the text are made in this browser. Nothing is sent to the site.
 import { h, $ } from './dom.js';
-import { S, M, CITY, NAMES as N, fmt, isLine, isMeasure } from './core.js';
+import { S, M, CITY, NAMES as N, TEXT, fmt, isLine, isMeasure } from './core.js';
 import { planMapImage, toast } from './app.js';
 import { grade } from './panels.js';
 import { planLink, show } from './submit.js';
 
 const B = CITY.brand || {};
 // 1080 x 1350 (4:5): the tallest picture that Instagram and LinkedIn show whole in the feed; X and WhatsApp show it too
-const W = 1080, H = 1350, HEAD = 120, MAP_H = 790, BAR = 100;
+const W = 1080, H = 1350, HEAD = 120, MAP_H = 750, BAR = 100;
 const shortName = L => L.name.replace(/ \(.*/, '');
 const site = () => location.host.replace(/^www\./, '');
 const fileName = () => (String(B.title || 'plan').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'plan') + '-plan.png';
@@ -16,11 +16,15 @@ const fileName = () => (String(B.title || 'plan').toLowerCase().replace(/[^a-z0-
 // the facts of the plan, once, for the picture and the text
 function planFacts() {
   const im = S.imp, g = grade(), lines = [...S.chosen].filter(isLine).map(id => M.lineById[id]).sort((a, b) => (S.sc.lineStats[b.id]?.board || 0) - (S.sc.lineStats[a.id]?.board || 0));
-  return { im, g, lines, measures: [...S.chosen].filter(isMeasure).length, km: Math.round(im.newKm || 0), more: (im.dJ >= 0 ? '+' : '−') + fmt.lakh(Math.abs(im.dJ)), cost: fmt.cr(im.cost) };
+  // the totals too: "+5 lakh" alone reads as small next to an operator's headline count, which counts each line a rider uses
+  const sc = S.sc, perLine = sc.journeys + sc.hubs.reduce((a, x) => a + x.xfer, 0);
+  return { im, g, lines, measures: [...S.chosen].filter(isMeasure).length, km: Math.round(im.newKm || 0), more: (im.dJ >= 0 ? '+' : '−') + fmt.lakh(Math.abs(im.dJ)), cost: fmt.cr(im.cost),
+    total: fmt.lakh(sc.journeys), perLine: fmt.lakh(perLine) };
 }
+const countWay = () => TEXT.countWay || 'counting each line used';
 export function shareText(f = planFacts()) {
   const n = f.lines.length, tags = (B.shareTags || []).join(' ');
-  return `My ${N.rail} plan for ${CITY.name}: ${n} new ${n === 1 ? 'line' : 'lines'}${f.measures ? ` and ${f.measures} ${f.measures === 1 ? 'way' : 'ways'} to reach the stations` : ''}, ${f.more} journeys a day, for ${f.cost}${f.g ? `. Grade ${f.g.g}` : ''}.`
+  return `My ${N.rail} plan for ${CITY.name}: ${n} new ${n === 1 ? 'line' : 'lines'}${f.measures ? ` and ${f.measures} ${f.measures === 1 ? 'way' : 'ways'} to reach the stations` : ''}, ${f.more} journeys a day (${f.perLine} a day in all, ${countWay()}), for ${f.cost}${f.g ? `. Grade ${f.g.g}` : ''}.`
     + ` Can you build a better one? Try it yourself: ${planLink()}${tags ? '\n\n' + tags : ''}`;
 }
 
@@ -77,9 +81,10 @@ export async function makeCard(f = planFacts()) {
   let y = HEAD + MAP_H + 92, px = 104; x.font = font(px, 800); while (px > 60 && x.measureText(f.more).width > W - 300) x.font = font(px -= 4, 800);
   x.fillStyle = c.ink; x.fillText(f.more, 44, y);
   x.fillStyle = c.dim; x.font = font(28, 500); x.fillText('more journeys a day', 48, y + 42);
+  x.font = font(24, 500); x.fillText(fit(x, `${f.total} journeys a day in all · ${f.perLine} ${countWay()}`, W - 96), 48, y + 80);
   if (f.g) { const bx = W - 48 - 130, by = y - 88; x.fillStyle = f.g.color; x.beginPath(); x.roundRect(bx, by, 130, 130, 24); x.fill();
     x.fillStyle = '#141414'; x.textAlign = 'center'; x.font = font(80, 800); x.fillText(f.g.g, bx + 65, by + 88); x.font = font(20, 700); x.fillText('GRADE', bx + 65, by + 118); x.textAlign = 'left'; }
-  y += 96; const n = f.lines.length;
+  y += 136; const n = f.lines.length;
   const parts = [[f.cost, 'cost'], [String(n), n === 1 ? 'new line' : 'new lines'], ...(f.km ? [[fmt.n(f.km) + ' km', 'of track']] : [])];
   let tx = 48; for (const [v, t] of parts) { x.fillStyle = c.ink; x.font = font(34, 700); x.fillText(v, tx, y); tx += x.measureText(v).width + 10; x.fillStyle = c.dim; x.font = font(28, 500); x.fillText(t, tx, y); tx += x.measureText(t).width + 34; }
   // the lines of the plan: a coloured dot and the name, two rows at most

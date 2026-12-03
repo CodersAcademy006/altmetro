@@ -621,6 +621,7 @@
   "path": "Low: the UN outlook of 2025. Central: near the water board's medium path. High: the pace of the 2017 master plan. See \"Data and model\".",
   "cityFooter": "Open stations are fitted to real BMRCL counts (Sep 2025). New lines come from a transport model. Read them as rough sizes, not forecasts. See \"Data and model\".",
   "forecastNote": "India's auditor (CAG) found that Namma Metro carried far fewer riders than its project reports forecast.",
+  "countWay": "counted BMRCL's way",
   "countNote": "The model is fitted to the Sep 2025 count. It differs a little here because trains now run more often on the Yellow Line and the Pink Line has opened.",
   "gridNote": "India's grid is 0.727 today",
   "year": "New homes go where the city grew since 2011, until an area is full. Roads get slower as the city grows.",
@@ -808,6 +809,11 @@
     "BMTC riders, fleet, fares, bus lane",
     "Deccan Herald reports 2023 to 2026; BMTC; Azim Premji University (2025)",
     "https://github.com/sandeepkelvadi/altmetro/blob/main/research/bmtc.md"
+   ],
+   [
+    "Links between the stations of a change station (Silk Board travelator tender, KR Puram skywalk, Hebbal hub plan); the station's panel names the report for each",
+    "Oneindia, News Karnataka, Swarajya",
+    "https://www.oneindia.com/bengaluru/silk-board-travelator-58-99-crore-plan-to-cut-250m-walk-for-namma-metro-yellow-blue-line-switch-8048947.html"
    ],
    [
     "Future lines: route, cost, status, debate",

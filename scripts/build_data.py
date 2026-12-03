@@ -244,6 +244,16 @@ add('tumakuru', 'Tumakuru extension', '#2fa84f', 'outward', spec([first('green')
     forText='Tumakuru district minister says thousands commute daily and a 70,000-acre industrial hub is coming.',
     againstText='At metro speed, 60 km takes about 2 hours, the same as a bus. MP Tejasvi Surya and transport experts say suburban rail is the right tool. MP PC Mohan warns of land speculation.',
     sources=[S+'www.thenewsminute.com/karnataka/karnataka-govt-receives-dpr-for-madavara-tumakuru-metro-project', S+'www.deccanherald.com/india/karnataka/bengaluru/despite-feasibility-debate-bmrcl-to-prepare-dpr-for-bengaluru-tumakuru-metro-3800301'])
+# The first part of the Tumakuru line only, as an idea to test: the metro where most of its riders are, and suburban rail
+# (sub_tumakuru) for the long run. The same stops as the Tumakuru line on this stretch; cost at the Tumakuru DPR rate per km.
+TEJ_EARLY = S+'www.deccanherald.com/india/karnataka/bengaluru/is-it-the-right-option-building-metro-from-bengaluru-to-tumakuru-is-urban-planning-nightmare-tejasvi-surya-3800648'
+NELA_COST = 'Cost is my estimate: Rs 346 crore per km, the rate of the Tumakuru project report (Rs 20,649 crore for 59.6 km). No official estimate exists.'
+add('nelamangala', 'Nelamangala extension (first part of the Tumakuru line)', '#2fa84f', 'outward', spec([first('green'), ('Makali', 13.073, 77.447), ('Dasanapura', 13.085, 77.425), ('Nelamangala', 13.098, 77.3946)], n=6, auto_prefix='NH48'),
+    km=10.6, cost=3670, costEst=True, costNote=NELA_COST, through='green', origin='citizen', status='Idea to test. Not in any plan', target='Not set',
+    route='Madavara to Nelamangala along NH48', build='Elevated, about 6 stations', stationsNote='The stops of the Tumakuru line on this stretch. Positions are indicative.',
+    forText='Most riders of the Tumakuru metro would board between Madavara and Nelamangala (model). Suburban rail is faster and cheaper for the long run to Tumakuru.',
+    againstText='Not studied by BMRCL. Pick it or the Tumakuru extension: both run on the same stretch.',
+    sources=[S+'www.thenewsminute.com/karnataka/karnataka-govt-receives-dpr-for-madavara-tumakuru-metro-project', TEJ_EARLY])
 add('bidadi', 'Bidadi extension', '#b04ad8', 'outward', spec([last('purple'), ('Bidadi', 12.7989, 77.387)], n=13, auto_prefix='Mysuru Rd'),
     km=15.6, cost=5460, costEst=True, costNote=EST, through='purple', status='Feasibility study done', target='Not set', route='Challaghatta to Bidadi along Mysuru Road', build='Elevated, 13 stations',
     proposedBy='D K Shivakumar (2023)', stationsNote='Station list not published. Positions are indicative.',
@@ -312,7 +322,7 @@ add('irr', 'Inner Ring Line', '#19c3d6', 'citizen', manual(irr), km=34, cost=342
     againstText='BMRCL says a fully underground line is very costly. Left out of the Phase 4 list in 2026.',
     sources=[S+'en.wikipedia.org/wiki/Inner_Ring_Line', S+'www.moneycontrol.com/news/business/bengaluru-traffic-iisc-bats-for-inner-ring-underground-metro-over-dks-tunnel-road-plan-11612841.html'])
 add('oar', 'Old Airport Road line', '#8e6bd9', 'citizen', spec(along_road(st('pinkug', 'National Military School'), 'oar/road-line.json', [('Domlur', 12.96109, 77.63797), ('Murugeshpalya', 12.95928, 77.65565), ('HAL', 12.95848, 77.6663),
-    ('Marathahalli', 12.95682, 77.70262, {'xferMin': 2}), ('Kundalahalli Gate', 12.95579, 77.71481), ('Varthur Kodi', 12.9564, 77.7456)]), n=12, auto_prefix='Old Airport Rd', mode='straight'),
+    ('Marathahalli', 12.95682, 77.70262, {'xferMin': 2, 'link': {'to': 'blue2a', 'kind': 'subway', 'state': 'planned', 'note': 'Not designed yet. The Blue Line station was built with no room for this line, so the two need a late link inside the paid area, as at MG Road: a walkway under the junction or a skywalk to the Blue Line concourse, with lifts and escalators at both ends. Its cost is not in the line cost.'}}), ('Kundalahalli Gate', 12.95579, 77.71481), ('Varthur Kodi', 12.9564, 77.7456)]), n=12, auto_prefix='Old Airport Rd', mode='straight'),
     # along the road (research/oar/README.md): from Vellara Junction to the west end of HAL Old Airport Road, then Old Airport Road and Varthur Road.
     # Stops on the road at the main junctions (OpenStreetMap): Domlur, Murugeshpalya (Wind Tunnel Road), HAL (Suranjan Das Road), Marathahalli (Outer Ring Road),
     # Kundalahalli Gate, and Varthur Kodi, the T-junction with the Dommasandra line (DH, Dec 2026). 12 stations: the BMRCL tender (The Hindu, 3 Dec 2026).
@@ -478,8 +488,26 @@ add('kengunte', 'Kengeri to Kengunte', '#3fb6a8', 'old', spec([st('purple', 'Ken
 
 
 
+# how the stations of one change station are joined (the map draws the link; src/xlinks.js). Only links with a source; the rest show "no link known".
+OI_SB = S+'www.oneindia.com/bengaluru/silk-board-travelator-58-99-crore-plan-to-cut-250m-walk-for-namma-metro-yellow-blue-line-switch-8048947.html'
+NK_SB = S+'newskarnataka.com/bengaluru/silk-board-to-get-elevated-walkway-with-first-metro-travelator/09042026/'
+OI_KR = S+'www.oneindia.com/bengaluru/kr-puram-skywalk-foot-over-bridge-link-metro-railway-station-completed-public-access-begins-early-3915489.html'
+SW_HEB = S+'swarajyamag.com/infrastructure/bengaluru-hebbal-flyover-to-transform-into-multi-modal-transit-hub-with-suburban-rail-and-metro-stations'
+HEB_NOTE = 'Plan for a transport hub at the Hebbal flyover (BMRCL and K-RIDE, 2023): all its stations joined by foot over-bridges. No design or date is published.'
+LINKS = [
+    ('blue2a', 'Central Silk Board', dict(to='yellow', kind='travelator', state='planned', src=[OI_SB, NK_SB],
+        note='BMRCL tender of April 2026: an elevated walkway with a travelator (the first in Namma Metro), about Rs 59 crore, 9 months after the contract award. Without it, riders cross the junction on foot (about 250 m).')),
+    ('parijaata', 'Krishnarajapuram', dict(to='purple', kind='skywalk', state='built', src=[OI_KR],
+        note='A skywalk over the Outer Ring Road joins the Purple Line station and KR Puram railway station. Open since August 2024.')),
+    ('blue2b', 'Hebbal', dict(to='red', kind='skywalk', state='planned', src=[SW_HEB], note=HEB_NOTE)),
+    ('mallige', 'Hebbal', dict(to='red', kind='skywalk', state='planned', src=[SW_HEB], note=HEB_NOTE)),
+]
+for lid, name, k in LINKS:
+    st_ = next(x for x in next(L for L in LINES if L['id'] == lid)['stations'] if x['name'] == name)
+    st_['link'] = k
+
 for L in LINES:
-    if L['id'] in ('tumakuru', 'bidadi', 'harohalli', 'hosur', 'devanahalli', 'doddaballapur', 'southarc'): L['headway'] = 10   # far outward metro lines: a train every 10 minutes (assumption)
+    if L['id'] in ('tumakuru', 'nelamangala', 'bidadi', 'harohalli', 'hosur', 'devanahalli', 'doddaballapur', 'southarc'): L['headway'] = 10   # far outward metro lines: a train every 10 minutes (assumption)
 
 # ------------------------------------------------------------------ road corridors
 CMP = 'Comprehensive Mobility Plan draft 2019 (counts from 2015-16)'
