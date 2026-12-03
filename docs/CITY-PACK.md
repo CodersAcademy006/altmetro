@@ -121,7 +121,8 @@ A line:
 | `id`, `name`, `color` | The id has small letters, digits and `_` |
 | `cat` | `"open"` (runs today) or the key of a group in `city.json` |
 | `mode` | Leave out for metro. `"sub"` for the second rail system (own speed, train gap, train size, fare) |
-| `km`, `path`, `stations` | Length, the track as [[lat, lng], …], and stations as `{ "name", "lat", "lng", "d" }` (d = km along the path, rising) |
+| `km`, `path`, `stations` | Length, the track as [[lat, lng], …], and stations as `{ "name", "lat", "lng", "d" }` (d = km along the path, rising). A station may add `xferMin`: extra minutes to change lines there (0 to 15), for deep platforms or a long link to the other line |
+| `tunnelKm` | Optional. For a line that is partly underground: [[from, to], …] km along the path. The road works and the cost to nature use it |
 | `headway`, `kmh`, `trainCap` | Minutes between trains (all-day average), speed with stops, people in a train. The defaults come from `par` |
 | `counted` | `true` if `ridership` has real counts for its stations |
 | `cost`, `costEst` | Cost in the pack's cost unit; `true` if it is an estimate |

@@ -57,6 +57,7 @@ export function inspect(pack) {
     if (!(isNum(L.km) && L.km > 0)) err(`${tag}: "km" must be a positive number`);
     for (const k of ['kmh', 'headway', 'trainCap', 'cost', 'official']) if (L[k] != null && !(isNum(L[k]) && L[k] >= 0)) err(`${tag}: "${k}" must be a number`);
     for (const k of ['kmh', 'headway']) if (L[k] != null && !(L[k] > 0)) err(`${tag}: "${k}" must be more than 0`);
+    if (L.tunnelKm != null && !(Array.isArray(L.tunnelKm) && L.tunnelKm.every(r => Array.isArray(r) && isNum(r[0]) && isNum(r[1]) && r[1] > r[0]))) err(`${tag}: "tunnelKm" must be a list of [from, to] km along the path`);
     if (L.cat !== 'open' && !isNum(L.cost)) warn(`${tag}: no cost; it counts as 0`);
     if (L.cat !== 'open' && city.costRisk && city.costRisk.stages && !(L.costStage && city.costRisk.stages[L.costStage])) warn(`${tag}: costStage "${L.costStage}" is not in city.json costRisk.stages; its likely cost is its official cost`);
     if (L.origin != null && !['open', 'official', 'gov', 'citizen'].includes(L.origin)) { warn(`${tag}: unknown "origin"; "gov" is used`); L.origin = 'gov'; }
@@ -72,6 +73,7 @@ export function inspect(pack) {
     for (const p of path) if (!Array.isArray(p) || !isNum(p[0]) || !isNum(p[1])) { err(`${tag}: a path point is not [latitude, longitude]`); break; }
     for (const s of st) {
       if (!s || !isNum(s.lat) || !isNum(s.lng) || !isNum(s.d)) { err(`${tag}: a station needs name, lat, lng and d (km along the path)`); break; }
+      if (s.xferMin != null && !(isNum(s.xferMin) && s.xferMin >= 0 && s.xferMin <= 15)) err(`${tag}: station "${s.name}": xferMin must be 0 to 15 minutes`);
       s.name = text(s.name || 'Station', LIMIT.name); if (s.d < last) { err(`${tag}: station "${s.name}" is out of order along the path (d must rise)`); break; } last = s.d;
       if (!inMap(s.lat, s.lng)) warn(`${tag}: station "${s.name}" is outside the people grid`);
     }

@@ -105,7 +105,7 @@ export function createModel(D, skimBuf, CAL = null) {
   const P = [], links = [];
   for (const L of lines) {
     const st = L.loop ? L.stations.slice(0, -1) : L.stations;
-    L._p = st.map((s, k) => { const p = { i: P.length, line: L.id, k, name: s.name, lat: s.lat, lng: s.lng, d: s.d, approx: !!s.approx }; P.push(p); return p; });
+    L._p = st.map((s, k) => { const p = { i: P.length, line: L.id, k, name: s.name, lat: s.lat, lng: s.lng, d: s.d, approx: !!s.approx, xfer: Math.max(0, Math.min(15, +s.xferMin || 0)) }; P.push(p); return p; });
     for (let k = 0; k + 1 < L._p.length; k++) links.push({ a: L._p[k].i, b: L._p[k + 1].i, km: Math.max(0.3, L._p[k + 1].d - L._p[k].d), line: L.id, d0: L._p[k].d, d1: L._p[k + 1].d });
     if (L.loop) { const n = L.stations.length; links.push({ a: L._p[L._p.length - 1].i, b: L._p[0].i, km: Math.max(0.3, L.stations[n - 1].d - L.stations[n - 2].d), line: L.id, d0: L.stations[n - 2].d, d1: L.stations[n - 1].d }); }
   }
@@ -348,7 +348,7 @@ export function createModel(D, skimBuf, CAL = null) {
     for (const l of actLinks) { const m = l.km / kmhOf(l.line) * 60; adj.get(l.a).push([l.b, cr ? m * (1 + cr.ab[l.i]) : m, l.i, m]); adj.get(l.b).push([l.a, cr ? m * (1 + cr.ba[l.i]) : m, l.i, m]); }
     for (const h of actH) { const m = H[h].plats.filter(x => on.has(P[x].line));
       for (const x of m) for (const y of m) if (x !== y) { if (through(P[x].line, P[y].line)) { adj.get(x).push([y, 0.01, -1, 0]); continue; }
-        const fix = A.transferMin + (sub(P[x].line) !== sub(P[y].line) ? A.systemChangeMin : 0) + 12 * havKm(P[x].lat, P[x].lng, P[y].lat, P[y].lng);
+        const fix = A.transferMin + (sub(P[x].line) !== sub(P[y].line) ? A.systemChangeMin : 0) + 12 * havKm(P[x].lat, P[x].lng, P[y].lat, P[y].lng) + P[x].xfer + P[y].xfer;   // xfer: a station's own extra minutes (deep platforms, a long link)
         adj.get(x).push([y, fix + wait(P[y].line), -1, fix + waitMin(headway(P[y].line))]); } }
     const GT = new Float64Array(nH * nH).fill(Infinity), KM = new Float64Array(nH * nH), KMS = new Float64Array(nH * nH), MIN = new Float64Array(nH * nH), IVT = new Float64Array(nH * nH), prevAll = [];
     const dist = new Float64Array(P.length), dkm = new Float64Array(P.length), dks = new Float64Array(P.length), dmin = new Float64Array(P.length), div = new Float64Array(P.length), prev = new Int32Array(P.length), prevLink = new Int32Array(P.length);

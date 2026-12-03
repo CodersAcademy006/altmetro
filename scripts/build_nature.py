@@ -194,11 +194,12 @@ LBY = {l['id']: l for l in D['lines']}
 def sd(lid, name):   # km along a line at a station
     return next(x['d'] for x in LBY[lid]['stations'] if x['name'].startswith(name))
 def mid(lid, a, b): return (sd(lid, a) + sd(lid, b)) / 2
-UG_ALL = {'pinkug', 'irr', 'oar', 'hskmth'}
+UG_ALL = {'pinkug', 'irr', 'hskmth'}
 # Tunnels on lines that are partly underground (km along the line's shape, for the lakes a tunnel passes under).
 # Red Line (research/nature.md, section 4): underground from a point between Koramangala 2nd and 3rd Block north to Mekhri Circle;
 # Ganga Nagar and Hebbal are elevated. Airport rail link: the last 3.5 km to the terminal are underground (K-RIDE).
 UG_SPANS = {'red': [(mid('red', 'Ganga Nagar', 'Mekhri Circle'), mid('red', 'Koramangala 2nd Block', 'Koramangala 3rd Block'))],
+            **{l['id']: [tuple(r) for r in l['tunnelKm']] for l in LINES if l.get('tunnelKm')},   # a line's own tunnel (data.json tunnelKm; the Old Airport Road line)
             'sampige_air': [(max(0, LBY['sampige_air']['stations'][-1]['d'] - 3.5), 99)]}
 # km by kind of track, where a line is not all one kind
 BUILD = {'red': {'ug': 14.28, 'elev': round(LBY['red']['km'] - 14.28, 2)},       # 14.44 km underground in the 2024 report, less 160 m in the revised one
@@ -206,7 +207,8 @@ BUILD = {'red': {'ug': 14.28, 'elev': round(LBY['red']['km'] - 14.28, 2)},      
          'kanaka': {'elev': 9, 'ground': round(LBY['kanaka']['km'] - 9, 2)},     # 9 km on viaduct
          'sampige': {'elev': 19, 'ground': round(LBY['sampige']['km'] - 19, 2)}, # 19 km on viaduct
          'sampige_air': {'ground': 5, 'ug': 3.5},                                # 5.5 km at ground level, 3.5 km underground (of 8.5)
-         'parijaata': {'ground': LBY['parijaata']['km']}}
+         'parijaata': {'ground': LBY['parijaata']['km']},
+         'oar': {'ug': 12, 'elev': round(LBY['oar']['km'] - 12, 2)}}                 # our assumption: 12 km underground to Marathahalli, the rest elevated (research/oar/README.md)
 def build_km(l):
     km, t = l['km'], (l.get('build') or '').lower()
     if l['id'] in UG_ALL: return {'ug': km}

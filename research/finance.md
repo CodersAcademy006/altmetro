@@ -159,6 +159,17 @@ The gap is mostly about who "owns" the foreign loans [inference]: GoI signs them
 
 State budget 2025-26 for Namma Metro: Rs 2,110 cr = Rs 1,000 cr interest-free sub debt for loan repayment + Rs 500 cr equity for Phase 3 + Rs 500 cr loans + Rs 100 cr tax reimbursement + Rs 10 cr cash loss (S22).
 
+### How the four corridors of Dec 2026 may be paid for (tender terms)
+
+From the terms of the 2 Dec 2026 tenders, as read by [The Hindu, 3 Dec 2026](https://www.thehindu.com/news/cities/bangalore/bmrcl-to-explore-double-decker-option-for-bengaluru-metro-ppp-funding-for-four-proposed-corridors-spanning-88-km/article71772139.ece):
+
+- Consultants must test PPP, BOT (build, operate, transfer), DBFOT (design, build, finance, operate, transfer) and developer finance, and the government-funded company model used for Phases 1, 2, 2A and 2B.
+- Under the Metro Rail Policy 2017, a city must look at PPP before it can ask the Centre for money. Central help can be: viability gap funding for a PPP project; a grant of 10% of the eligible project cost; or equity and subordinate debt of up to 20% of the eligible cost, shared with the State.
+- The studies check money over 30 years: building cost, land, running and upkeep, fare income and other income.
+- The same tenders ask for a flyover-cum-metro (double-decker) check where traffic needs it. The Phase 3 double-decker failed the Union 14% economic return test (MoHUA, RITES and IISc) and was cut back to about 11 km of flyovers at bottlenecks (The Hindu); see `future-lines.md` (Orange Line).
+
+None of this changes the simulator's numbers: it counts the cost of a line, not who pays it.
+
 ### Value capture and non-loan funding
 
 | Instrument | What happened | Source |
