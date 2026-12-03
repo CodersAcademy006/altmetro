@@ -69,14 +69,16 @@ def need(stations):
 lines = {L['id']: L for L in D['lines']}
 open_st = [(s['name'], s['lat'], s['lng']) for L in D['lines'] if L['cat'] == 'open' for s in L['stations']]
 needs = {n: v + ('open',) for n, v in need(open_st).items()}
+approx_need = set()
 for L in D['lines']:
     if L['cat'] == 'open': continue
     chain = [L]; r = L.get('requires')
     while r and r in lines: chain.append(lines[r]); r = lines[r].get('requires')
     ctx = open_st + [(s['name'], s['lat'], s['lng']) for C in chain for s in C['stations']]
     got = need(ctx)
-    for s in L['stations']:
-        if s['name'] not in needs: needs[s['name']] = got[s['name']] + (L['id'],)
+    for s in L['stations']:   # a station placed by hand wins over an auto-placed stop of the same name ('approx')
+        if s['name'] not in needs or (not s.get('approx') and s['name'] in approx_need): needs[s['name']] = got[s['name']] + (L['id'],); approx_need.discard(s['name'])
+        if s['name'] in needs and s.get('approx') and needs[s['name']][-1] == L['id']: approx_need.add(s['name'])
 
 # ---- put it together
 out = {}

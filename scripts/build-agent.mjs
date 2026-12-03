@@ -101,7 +101,8 @@ export function agentData(cityId, site) {
     o.throughTheDay = dayOut(sc, o.id); }
   // ---- getting to the stations (stations.json): walking grade, feeders, parking, people beyond a walk
   const ST = D.stations, stationAccess = [];
-  if (ST) { const byName = new Map(); for (const L of M.lines) for (const s of L.stations) { const e = byName.get(s.name) || byName.set(s.name, { lines: new Set(), ends: false, lat: s.lat, lng: s.lng }).get(s.name); e.lines.add(L.id); }
+  if (ST) { const byName = new Map(); for (const L of M.lines) for (const s of L.stations) { const e = byName.get(s.name) || byName.set(s.name, { lines: new Set(), ends: false, lat: s.lat, lng: s.lng, approx: !!s.approx }).get(s.name); e.lines.add(L.id);
+      if (e.approx && !s.approx) Object.assign(e, { lat: s.lat, lng: s.lng, approx: false }); }   // a station placed by hand wins over an auto-placed stop of the same name
     for (const L of M.lines) { const st = L.loop ? L.stations.slice(0, -1) : L.stations; for (const s of [st[0], st[st.length - 1]]) if (byName.get(s.name)) byName.get(s.name).ends = true; }
     for (const [name, f] of Object.entries(ST.stations)) { const e = byName.get(name); if (!e) continue; const far = Math.hypot((e.lat - M.centre[0]) * 110.574, (e.lng - M.centre[1]) * 111.32 * Math.cos(M.centre[0] * Math.PI / 180)) > 14;
       stationAccess.push({ name, lines: [...e.lines].map(id => lineOf[id].name), open: [...e.lines].some(id => lineOf[id].open),

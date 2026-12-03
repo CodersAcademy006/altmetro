@@ -1,0 +1,14 @@
+[out:json][timeout:120];
+(
+  // the road itself: Old Airport Road and Varthur Road (Vellara Junction to Varthur Kodi)
+  way["highway"]["name"~"Old Airport Road|Airport Road|Varthur Road|Marathahalli"](12.945,77.595,12.975,77.76);
+  // grade separators in the same box: bridges (flyovers) and tunnels (underpasses)
+  way["highway"]["bridge"](12.945,77.595,12.975,77.76);
+  way["highway"]["tunnel"](12.945,77.595,12.975,77.76);
+  way["highway"="construction"](12.945,77.595,12.975,77.76);
+);
+out tags geom;
+(
+  node["highway"="traffic_signals"](12.945,77.595,12.975,77.76);
+);
+out;

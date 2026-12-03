@@ -133,6 +133,21 @@ def spec(anchors, n=None, names=None, mode='road', auto_prefix='', pins=None):
         segs.append(seg)
     return sts, segs
 
+def along_road(start, line_file, stops):
+    """anchors for a line drawn along one road: a start station, then the road's centre line (research/<line_file>, made by
+    scripts/road_line.py) with the named stops put on it in order. From the start to the road's first point the line is straight
+    (no road is named for it; a line underground can pass under buildings)."""
+    pts = json.load(open(os.path.join(B, line_file)))['points']
+    stops = sorted(stops, key=lambda s: project(pts, (s[1], s[2]))[0])
+    out, k = [start], 0
+    for p in pts:
+        d = project(pts, tuple(p))[0]
+        while k < len(stops) and project(pts, (stops[k][1], stops[k][2]))[0] <= d: out.append(stops[k]); k += 1
+        out.append((None, p[0], p[1]))
+    out += stops[k:]
+    last = max(i for i, a in enumerate(out) if a[0])   # the line ends at its last stop, not at the end of the road's data
+    return out[:last + 1]
+
 LINES = []
 def add(id, name, color, cat, stations_segs, **kw):
     sts, segs = stations_segs
@@ -261,7 +276,7 @@ add('tavarekere', 'Tavarekere extension', '#9aa4b2', 'outward', spec([last('grey
     forText='Extends the Grey Line to a growing edge of the city.', againstText='Deccan Herald: it "could invite criticism that the metro is expanding outward rather than focusing on core areas".',
     sources=[S+'www.deccanherald.com/india/karnataka/bengaluru/kadabagere-tavarekere-line-in-bengaluru-added-to-namma-metros-phase-3a-3980334'])
 add('southarc', 'South-east arc (Kalena Agrahara to Kadugodi)', '#16b8a6', 'outward', spec([first('pink'), ('Bannerghatta', 12.812, 77.577), ('Jigani', 12.7808, 77.641), ('Anekal Road', 12.745, 77.70),
-    ('Attibele', 12.7751, 77.7709), ('Sarjapur', 12.8601, 77.7861), ('Dommasandra Circle', 12.8777, 77.7535), ('Varthur Kodi', 12.9556, 77.7405), st('purple', 'Kadugodi Tree Park')], n=50, auto_prefix='Arc'),
+    ('Attibele', 12.7751, 77.7709), ('Sarjapur', 12.8601, 77.7861), ('Dommasandra Circle', 12.8777, 77.7535), ('Varthur Kodi', 12.9564, 77.7456), st('purple', 'Kadugodi Tree Park')], n=50, auto_prefix='Arc'),
     km=68, cost=23800, costEst=True, costNote=EST, status='Feasibility study', target='Build from 2029 at the earliest', route='Kalena Agrahara, Bannerghatta, Jigani, Attibele, Sarjapur, Varthur, Kadugodi', build='About 50 stations',
     proposedBy='BMRCL (Phase 4 list)', stationsNote='Station list not published. Positions are indicative.',
     forText='Links the industrial areas of Jigani and Attibele with Sarjapur and Whitefield without going through the centre.', againstText='The longest line ever proposed here, through thin suburbs. Planned before the city core has full coverage.',
@@ -289,13 +304,16 @@ add('irr', 'Inner Ring Line', '#19c3d6', 'citizen', manual(irr), km=34, cost=342
     forText='Crosses every radial line, so most trips need one change at most. IISc says it would lift total metro ridership by 77% and cut vehicles 5.3%.',
     againstText='BMRCL says a fully underground line is very costly. Left out of the Phase 4 list in 2026.',
     sources=[S+'en.wikipedia.org/wiki/Inner_Ring_Line', S+'www.moneycontrol.com/news/business/bengaluru-traffic-iisc-bats-for-inner-ring-underground-metro-over-dks-tunnel-road-plan-11612841.html'])
-add('oar', 'Old Airport Road line', '#8e6bd9', 'citizen', spec([st('pinkug', 'National Military School'), ('Domlur', 12.9625, 77.6382), ('Murugeshpalya', 12.9589, 77.6556), ('HAL', 12.9585, 77.668),
-    ('Marathahalli', 12.9565, 77.701), ('Kundalahalli Gate', 12.9559, 77.7148), ('Varthur Kodi', 12.9556, 77.7405)], n=13, auto_prefix='Old Airport Rd', mode='straight'),
+add('oar', 'Old Airport Road line', '#8e6bd9', 'citizen', spec(along_road(st('pinkug', 'National Military School'), 'oar/road-line.json', [('Domlur', 12.96109, 77.63797), ('Murugeshpalya', 12.95928, 77.65565), ('HAL', 12.95848, 77.6663),
+    ('Marathahalli', 12.95699, 77.70103), ('Kundalahalli Gate', 12.95579, 77.71481), ('Varthur Kodi', 12.9564, 77.7456)]), n=13, auto_prefix='Old Airport Rd', mode='straight'),
+    # along the road (research/oar/README.md): from Vellara Junction to the west end of HAL Old Airport Road, then Old Airport Road and Varthur Road.
+    # Stops on the road at the main junctions (OpenStreetMap): Domlur, Murugeshpalya (Wind Tunnel Road), HAL (Suranjan Das Road), Marathahalli (Outer Ring Road),
+    # Kundalahalli Gate, and Varthur Kodi, the T-junction with the Dommasandra line (DH, Dec 2026).
     km=17, cost=10200, costEst=True, costNote='Cost not published for this route. Estimate at Rs 600 crore per km, the rate of the 2023 action plan (MG Road to Hope Farm, 16 km, Rs 9,600 crore).', origin='gov',
     status='Project report tendered for Vellara Junction to Varthur Kodi, 17 km (Dec 2026)', target='Not set',
     route='Vellara Junction (Pink Line), Domlur, HAL, Marathahalli, Varthur Kodi', build='Underground (planned)', proposedBy='Karnataka planning department and FICCI (2023); BMRCL project report tender (2026)',
-    stationsNote='Station list not published. Positions are indicative. Vellara Junction is the Pink Line station at National Military School.',
-    note='BMRCL sought bids on 2 Dec 2026 for a detailed project report on Vellara Junction to Varthur Kodi (17 km), along Old Airport Road. The 2023 idea ran from MG Road to Hope Farm. A BMRCL wall map of about 2018-19 joined this route with Hosakerehalli to Marathahalli as one line, Varthur to Hosakerehalli (26 km).',
+    stationsNote='Station list not published. The line is drawn along Old Airport Road and Varthur Road (OpenStreetMap), with stops at the main junctions; positions are indicative. Vellara Junction is the Pink Line station at National Military School.',
+    note='BMRCL sought bids on 2 Dec 2026 for a detailed project report on Vellara Junction to Varthur Kodi (17 km), along Old Airport Road. The 2023 idea ran from MG Road to Hope Farm. A BMRCL wall map of about 2018-19 joined this route with Hosakerehalli to Marathahalli as one line, Varthur to Hosakerehalli (26 km). The road already has grade separators (OpenStreetMap, Dec 2026): Domlur flyover, Wind Tunnel Road underpass (being built), Suranjan Das Road underpass, the Outer Ring Road underpass and the railway bridge at Marathahalli, and the Kundalahalli underpass; a KRDCL flyover is planned at Varthur Kodi. An underground line passes under them, so its stations must sit beside them, not on top.',
     forText='Old Airport Road has no metro and cannot be widened. A direct line from the centre to Marathahalli and Varthur.', againstText='Underground and costly. Left out of the 2026 priority list before the project report was tendered.',
     news=NEWS_VARTHUR, sources=[S+'www.saptashwatv.com/bengaluru/bengaluru-metro-expansion-4-new-lines-88-km-airport-connectivity-36434.html', S+'www.moneycontrol.com/news/business/bengaluru-metro-plans-two-more-airport-links-seeks-bids-for-studies-on-four-88-km-corridors-14093584.html', S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
 add('hskmth', 'Hosakerehalli to Marathahalli', '#d96bb0', 'citizen', spec([('Hosakerehalli', 12.9295, 77.5445), ('Girinagar', 12.9401, 77.5445), ('Chamarajpet', 12.9578, 77.5665), ('Town Hall', 12.9642, 77.5884),
@@ -460,7 +478,7 @@ CORR = [
  ('bellary', 'Ballari Road (Airport Road)', [(12.9834, 77.5876), (13.0131, 77.5844), (13.044, 77.5932), (13.1018, 77.6002), (13.1884, 77.6446), (13.1982, 77.7129)], 124000, 53600, 'B', 'Peak hour 8,654 vehicles Hebbal to Airport, scaled to a day. City edge 53,609 a day. '+CMP),
  ('bannerghatta', 'Bannerghatta Road', [(12.9412, 77.6024), (12.8957, 77.5996), (12.8716, 77.5937), (12.812, 77.577)], 81000, 17300, 'C', 'Peak hour 11,397 vehicles at one junction, all arms (2015); half is used, scaled to a day. City edge 17,304 a day. '+CMP),
  ('sarjapur', 'Sarjapur Road', [(12.9297, 77.6184), (12.9247, 77.6482), (12.9121, 77.6817), (12.9043, 77.7025), (12.8777, 77.7535), (12.8601, 77.7861)], 60000, 19100, 'C', 'Old count: peak hour 2,131 vehicles near ORR (2015), about 30,000 a day. Doubled here, because the 2025 police study found demand at 2 to 3 times capacity. City edge 19,094 a day.'),
- ('oldairport', 'Old Airport Road and Varthur Road', [(12.973, 77.617), (12.9625, 77.6382), (12.9589, 77.6556), (12.9565, 77.701), (12.9559, 77.7148), (12.9556, 77.7405), (12.9698, 77.75)], 93000, 60000, 'C', 'Peak hour 13,037 vehicles at Victoria Road junction, all arms (2015); half is used, scaled to a day. Outer value is my estimate.'),
+ ('oldairport', 'Old Airport Road and Varthur Road', [(12.973, 77.617), 'oar/road-line.json', (12.96123, 77.7476), (12.9698, 77.75)], 93000, 60000, 'C', 'Peak hour 13,037 vehicles at Victoria Road junction, all arms (2015); half is used, scaled to a day. Outer value is my estimate.'),
  ('whitefield', 'Whitefield Main Road (ITPL)', [(12.9999, 77.6777), (12.9888, 77.7113), (12.9876, 77.7378), (12.9873, 77.7539)], 90000, 50000, 'C', 'Kundalahalli junction 89,599 vehicles a day; Hoodi Main Road peak hour 3,468, about 50,000 a day. '+CMP),
  ('magadi', 'Magadi Road', [(12.9743, 77.5456), (12.988, 77.518), (12.989, 77.4495), (12.965, 77.3971)], 70000, 41200, 'C', 'City edge 41,221 a day ('+CMP+'). Inner value is my estimate.'),
  ('kanakapura', 'Kanakapura Road', [(12.9152, 77.5736), (12.896, 77.5701), (12.8617, 77.53), (12.795, 77.507), (12.682, 77.473)], 70000, 22700, 'C', 'City edge 22,695 a day ('+CMP+'). Inner value is my estimate.'),
@@ -474,9 +492,15 @@ CORR = [
 SPLIT = {'hosur': 4, 'tumkur': 3, 'mysore': 3, 'oldmadras': 2, 'bellary': 3, 'bannerghatta': 2, 'sarjapur': 3, 'magadi': 2, 'kanakapura': 2}
 corridors = []
 def road(cid, name, pts, vol, q, note):
+    # a point list may hold the file of a road's centre line (scripts/road_line.py): it is used as it is, without the router,
+    # because the router's turns and one-way rules can make loops at junctions. After it, the corridor goes on in straight steps.
+    exp, after = [], set()
+    for p in pts:
+        if isinstance(p, str): f = json.load(open(os.path.join(B, p)))['points']; exp += [tuple(x) for x in f]; after.update(range(len(exp) - len(f), len(exp)))
+        else: exp.append(p)
     route = []
-    for p, r in zip(pts, pts[1:]):
-        seg = follow(p, r, 'road', 1.5); route += seg if not route else seg[1:]
+    for n, (p, r) in enumerate(zip(exp, exp[1:])):
+        seg = [p, r] if n in after else follow(p, r, 'road', 1.5); route += seg if not route else seg[1:]
     route = simplify(route, 15)
     corridors.append(dict(id=cid, name=name, volIn=vol, volOut=vol, q=q, note=note, km=round(plen(route)/1000, 1), path=[[round(a, 5), round(b, 5)] for a, b in route],
                           outer=cid.endswith('_out') or cid == 'doddaballapur'))   # outer = open highway outside the city: faster base speed

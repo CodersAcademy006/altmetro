@@ -170,14 +170,17 @@ def measure(lat, lng):
             'startM': round(start_off * 1000), 'parking': [{'kind': p['kind'], 'cap': p['cap'], 'fee': p['fee'], 'name': p['name'][:60], 'metro': p['pr'], 'm': round(km((lat, lng), p['at']) * 1000)} for p in sorted(pk, key=lambda p: km((lat, lng), p['at']))][:8],
             'ring': ring}
 
-out = {}; done = {}
+out = {}; done = {}; exact = set()   # one record per name: a station placed by hand wins over an auto-placed stop of the same name ('approx')
 for L in D['lines']:
     for s in L['stations']:
         k = (round(s['lat'], 4), round(s['lng'], 4))
         if k not in done: done[k] = measure(s['lat'], s['lng'])
         m = done[k]
         if m is None: continue
-        out.setdefault(s['name'], {**m, 'lines': []})['lines'].append(L['id'])
+        n = s['name']
+        if n in out and n not in exact and not s.get('approx'): out[n] = {**m, 'lines': out[n]['lines']}
+        out.setdefault(n, {**m, 'lines': []})['lines'].append(L['id'])
+        if not s.get('approx'): exact.add(n)
 json.dump({'asOf': '2026-12-02', 'walkKm': WALK_KM, 'stations': out}, open(os.path.join(R, 'station_walk.json'), 'w'))
 vals = sorted(out.items(), key=lambda kv: kv[1]['reach'])
 print('stations', len(out), 'no street within 250 m:', sum(1 for v in done.values() if v is None))
