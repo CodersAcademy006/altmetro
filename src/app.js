@@ -75,36 +75,36 @@ async function setBaseMap(t) {
   for (const l of st.layers) map.addLayer(l, before);
   baseIds = new Set(st.layers.map(l => l.id));
 }
-// A picture of the plan, for sharing (share.js): the base map, the open lines faint, the lines of the plan bold.
-// It uses a hidden map of its own, so the map on the screen does not move. Returns { canvas, credit }, or null when no map can be drawn.
+// A picture of the plan, for sharing (share.js). A hidden map of its own draws only the quiet base map (place names of cities and towns,
+// no other labels), so the map on the screen does not move. share.js draws the lines on top, so that it can fade the base map first.
+// Returns { canvas, credit, project } (project: [lat, lng] to pixels of the canvas), or null when no map can be drawn.
 export async function planMapImage(w, h, ratio = 2) {
   if (!window.maplibregl) return null;
-  const mine = [...S.chosen].filter(isLine).map(id => M.lineById[id]), open = M.lines.filter(L => L.cat === 'open');
-  const pts = [...mine, ...open].flatMap(L => L.path); if (!pts.length) return null;
-  const lat = pts.map(p => p[0]), lng = pts.map(p => p[1]), dark = theme() !== 'light', halo = dark ? '#0b0f17' : '#ffffff';
-  const lineFc = list => fc(list.map(L => feat({ color: L.color }, 'LineString', L.path.map(p => [p[1], p[0]]))));
+  // the frame: the lines of the plan (today's lines run on past its edges), at least about 17 km across, so one short line is not blown up
+  const mine = [...S.chosen].filter(isLine).map(id => M.lineById[id]), pts = (mine.length ? mine : M.lines.filter(L => L.cat === 'open')).flatMap(L => L.path); if (!pts.length) return null;
+  const lat = pts.map(p => p[0]), lng = pts.map(p => p[1]), dark = theme() !== 'light', MIN = 0.155;
+  for (const a of [lat, lng]) { const lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < MIN) a.push((lo + hi) / 2 - MIN / 2, (lo + hi) / 2 + MIN / 2); }
   const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
   box.style.cssText = `position:fixed;left:-${w + 200}px;top:0;width:${w}px;height:${h}px;pointer-events:none`; document.body.append(box);
   const wait = (ev, ms) => new Promise(r => { const t = setTimeout(r, ms); m2.once(ev, () => { clearTimeout(t); r(); }); });
   let m2;
   try {
-    const st = await baseStyle(dark ? 'dark' : 'light');
-    m2 = new maplibregl.Map({ container: box, style: st, bounds: [[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], fitBoundsOptions: { padding: 24 },
+    const st = JSON.parse(JSON.stringify(await baseStyle(dark ? 'dark' : 'light')));
+    // keep the names of towns only: road names, shops and village names make the picture busy
+    st.layers = st.layers.filter(l => l.type !== 'symbol' || /town/i.test(l.id));   // the city's own name is in the title; the line would run over it
+    m2 = new maplibregl.Map({ container: box, style: st, bounds: [[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], fitBoundsOptions: { padding: 44 },
       interactive: false, attributionControl: false, pixelRatio: ratio, fadeDuration: 0, canvasContextAttributes: { preserveDrawingBuffer: true } });
     m2.on('styleimagemissing', e => { if (!m2.hasImage(e.id)) m2.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
-    await wait('load', 8000);
-    m2.addSource('open', { type: 'geojson', data: lineFc(open) }); m2.addSource('mine', { type: 'geojson', data: lineFc(mine) });
-    m2.addSource('st', { type: 'geojson', data: fc(mine.flatMap(L => L.stations.map(s => feat({ color: L.color }, 'Point', [s.lng, s.lat])))) });
-    const round = { 'line-cap': 'round', 'line-join': 'round' };
-    m2.addLayer({ id: 'open', type: 'line', source: 'open', layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': 2.4, 'line-opacity': 0.6 } });
-    m2.addLayer({ id: 'mine-glow', type: 'line', source: 'mine', layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': 14, 'line-blur': 7, 'line-opacity': 0.45 } });
-    m2.addLayer({ id: 'mine-halo', type: 'line', source: 'mine', layout: round, paint: { 'line-color': halo, 'line-width': 7.5 } });
-    m2.addLayer({ id: 'mine', type: 'line', source: 'mine', layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': 4.6 } });
-    m2.addLayer({ id: 'st', type: 'circle', source: 'st', paint: { 'circle-radius': 2.6, 'circle-color': halo, 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.6 } });
-    await wait('idle', 9000);
+    await wait('load', 8000); await wait('idle', 9000);
     const c = document.createElement('canvas'); c.width = Math.round(w * ratio); c.height = Math.round(h * ratio); c.getContext('2d').drawImage(m2.getCanvas(), 0, 0, c.width, c.height);
     const credit = [...new Set(Object.values(st.sources || {}).map(s => String(s.attribution || '').replace(/<[^>]*>/g, '').replace(/&copy;/g, '©').trim()).filter(Boolean))].join(' ');
-    return { canvas: c, credit: credit || '© OpenStreetMap contributors' };
+    const k = c.width / w;
+    const proj = new Map(); const project = p => { const key = p[0] + ',' + p[1]; let v = proj.get(key); if (!v) { const q = m2.project([p[1], p[0]]); v = [q.x * k, q.y * k]; proj.set(key, v); } return v; };
+    // project every point that share.js may need while the map still exists
+    for (const L of M.lines) for (const p of L.path) project(p);
+    for (const L of M.lines) for (const s of L.stations) project([s.lat, s.lng]);
+    for (const hb of S.sc.hubs) project([hb.lat, hb.lng]);
+    return { canvas: c, credit: credit || '© OpenStreetMap contributors', project: p => proj.get(p[0] + ',' + p[1]) || null };
   } catch (e) { return null; }
   finally { try { m2?.remove(); } catch (e) { /* already gone */ } box.remove(); }
 }
