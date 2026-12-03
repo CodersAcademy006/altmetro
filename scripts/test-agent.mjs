@@ -79,7 +79,10 @@ ok(body.includes('/okf/places/') && body.includes('custom connector') && body.in
 const okf = p => fs.readFileSync(path.join(DIST, 'okf', ...p.split('/')), 'utf8');
 const vmd = okf('places/varthur.md'), lmd = okf('lines/whitefield_link.md'), wmd = okf('roadworks/varthur.md');
 ok(vmd.includes('type: "Place"') && vmd.includes('(../roadworks/varthur.md)') && vmd.includes('B (82)') && vmd.includes('# Latest news') && vmd.includes('(varthur-kodi.md)'), 'okf: the Varthur place page has the flyover, the walking grades, the news and a link to Varthur Kodi');
-ok(okf('places/index.md').includes('(varthur.md)') && okf('index.md').includes('(places/index.md)'), 'okf: the place list is linked from the bundle index');
+ok(okf('places/index.md').includes('(https://altmetro.com/okf/places/varthur.md)') && okf('lines/index.md').includes('(https://altmetro.com/okf/lines/oar.md)') && okf('index.md').includes('(places/index.md)'), 'okf: the place and line lists give full addresses, and the bundle index links the places');
+const AJ0 = mod.default[Object.keys(mod.default)[0]], firstKeys = Object.keys(AJ0).slice(0, 4).join();
+ok(firstKeys === 'generatedAt,site,startHere,placePages' && AJ0.placePages.Varthur === 'https://altmetro.com/okf/places/varthur.md' && AJ0.lines.every(l => l.page === `https://altmetro.com/okf/lines/${l.id}.md`) && AJ0.roadworks.works.every(w => w.page), 'agent data: the full address of every page is near the top and on each line and road work');
+ok(llms.indexOf('## Start here') > 0 && llms.indexOf('## Start here') < 1500 && !/\.md\.(\s|$)/m.test(llms), 'llms.txt starts with the exact addresses, and no address has a full stop glued to it');
 ok(lmd.includes('# Latest news') && lmd.includes('# Road works near this line') && lmd.includes('(../roadworks/varthur.md)') && lmd.includes('(../places/varthur.md)'), 'okf: a line page has its news, the road works near it and links to its places');
 ok(wmd.includes('# Rail lines near it') && wmd.includes('(../lines/oar.md)') && wmd.includes('# Latest news'), 'okf: a road work page has the rail lines near it and its news');
 ok(llms.includes('/okf/places/index.md') && llms.includes('get_place') && !full.includes('<!-- okf/places/'), 'llms.txt points to the places; llms-full.txt leaves the place pages out');
