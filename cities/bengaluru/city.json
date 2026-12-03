@@ -5,6 +5,7 @@
  "brand": {
   "title": "MetroLuru",
   "tagline": "Namma Metro simulator",
+  "shareTags": ["#NammaMetro", "#Bengaluru"],
   "pageTitle": "MetroLuru: build Bengaluru's next metro and rail lines",
   "description": "An interactive map of Namma Metro with real station ridership. Switch future metro and suburban rail lines on, see what happens to ridership, traffic and air, and send your plan.",
   "logo": [

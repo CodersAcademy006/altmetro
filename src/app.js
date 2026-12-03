@@ -75,6 +75,39 @@ async function setBaseMap(t) {
   for (const l of st.layers) map.addLayer(l, before);
   baseIds = new Set(st.layers.map(l => l.id));
 }
+// A picture of the plan, for sharing (share.js): the base map, the open lines faint, the lines of the plan bold.
+// It uses a hidden map of its own, so the map on the screen does not move. Returns { canvas, credit }, or null when no map can be drawn.
+export async function planMapImage(w, h, ratio = 2) {
+  if (!window.maplibregl) return null;
+  const mine = [...S.chosen].filter(isLine).map(id => M.lineById[id]), open = M.lines.filter(L => L.cat === 'open');
+  const pts = [...mine, ...open].flatMap(L => L.path); if (!pts.length) return null;
+  const lat = pts.map(p => p[0]), lng = pts.map(p => p[1]), dark = theme() !== 'light', halo = dark ? '#0b0f17' : '#ffffff';
+  const lineFc = list => fc(list.map(L => feat({ color: L.color }, 'LineString', L.path.map(p => [p[1], p[0]]))));
+  const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = `position:fixed;left:-${w + 200}px;top:0;width:${w}px;height:${h}px;pointer-events:none`; document.body.append(box);
+  const wait = (ev, ms) => new Promise(r => { const t = setTimeout(r, ms); m2.once(ev, () => { clearTimeout(t); r(); }); });
+  let m2;
+  try {
+    const st = await baseStyle(dark ? 'dark' : 'light');
+    m2 = new maplibregl.Map({ container: box, style: st, bounds: [[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], fitBoundsOptions: { padding: 24 },
+      interactive: false, attributionControl: false, pixelRatio: ratio, fadeDuration: 0, canvasContextAttributes: { preserveDrawingBuffer: true } });
+    m2.on('styleimagemissing', e => { if (!m2.hasImage(e.id)) m2.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
+    await wait('load', 8000);
+    m2.addSource('open', { type: 'geojson', data: lineFc(open) }); m2.addSource('mine', { type: 'geojson', data: lineFc(mine) });
+    m2.addSource('st', { type: 'geojson', data: fc(mine.flatMap(L => L.stations.map(s => feat({ color: L.color }, 'Point', [s.lng, s.lat])))) });
+    const round = { 'line-cap': 'round', 'line-join': 'round' };
+    m2.addLayer({ id: 'open', type: 'line', source: 'open', layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': 2.4, 'line-opacity': 0.6 } });
+    m2.addLayer({ id: 'mine-glow', type: 'line', source: 'mine', layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': 14, 'line-blur': 7, 'line-opacity': 0.45 } });
+    m2.addLayer({ id: 'mine-halo', type: 'line', source: 'mine', layout: round, paint: { 'line-color': halo, 'line-width': 7.5 } });
+    m2.addLayer({ id: 'mine', type: 'line', source: 'mine', layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': 4.6 } });
+    m2.addLayer({ id: 'st', type: 'circle', source: 'st', paint: { 'circle-radius': 2.6, 'circle-color': halo, 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.6 } });
+    await wait('idle', 9000);
+    const c = document.createElement('canvas'); c.width = Math.round(w * ratio); c.height = Math.round(h * ratio); c.getContext('2d').drawImage(m2.getCanvas(), 0, 0, c.width, c.height);
+    const credit = [...new Set(Object.values(st.sources || {}).map(s => String(s.attribution || '').replace(/<[^>]*>/g, '').replace(/&copy;/g, '©').trim()).filter(Boolean))].join(' ');
+    return { canvas: c, credit: credit || '© OpenStreetMap contributors' };
+  } catch (e) { return null; }
+  finally { try { m2?.remove(); } catch (e) { /* already gone */ } box.remove(); }
+}
 async function initMap() {
   const base = await baseStyle(); baseIds = new Set(base.layers.map(l => l.id)); baseTheme = theme();
   map = new maplibregl.Map({ container: 'map', style: base, center: MAPV.center, zoom: MAPV.zoom ?? 10.5, minZoom: MAPV.minZoom ?? 8, maxZoom: MAPV.maxZoom ?? 16, maxPitch: 60, attributionControl: false });

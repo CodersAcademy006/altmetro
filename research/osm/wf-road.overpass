@@ -1,0 +1,6 @@
+[out:json][timeout:120];
+(
+  // the road from Varthur Kodi north to Whitefield (Hope Farm, Kadugodi): Whitefield Main Road and its other names
+  way["highway"]["name"~"Whitefield|Varthur|Hagadur|Kadugodi|Channasandra|Hope Farm",i](12.950,77.735,13.000,77.765);
+);
+out tags geom;

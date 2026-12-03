@@ -5,6 +5,7 @@ import { S, M, D, CAND, WORLD0, CITY, CITY_ID, TEXT, NAMES as N, PATHS, fmt, ACC
 import { toast, setPlan, isToday, select } from './app.js';
 import { grade, MISSIONS } from './panels.js';
 import { MODES, AREAS, WORLD_KEYS } from './plan-rules.js';
+import { openShare } from './share.js';
 
 // Where the plan box lives. Same site by default. For a plan box on another address, set window.METRO_CONFIG = { api: 'https://…/api' }
 // in a small script file that index.html loads before app.js (not in the page itself: the site allows no inline scripts).
@@ -49,7 +50,7 @@ function payload(extra) {
 }
 
 // ---- dialog
-function show(body) { put($('#dlg-body'), body); $('#dlg').hidden = false; $('#dlg .modal-box').scrollTop = 0; const first = $('#dlg-body select') || $('#dlg-x'); if (first) first.focus({ preventScroll: true }); }   // keyboard users land inside the dialog
+export function show(body) { put($('#dlg-body'), body); $('#dlg').hidden = false; $('#dlg .modal-box').scrollTop = 0; const first = $('#dlg-body select') || $('#dlg-x'); if (first) first.focus({ preventScroll: true }); }   // keyboard users land inside the dialog
 export function closeDlg() { $('#dlg').hidden = true; }
 const pill = id => { const x = M.lineById[id] || ACCESS.byId[id]; return h`<span class="pill"><i style="background:${x.color}"></i>${shortName(x)}</span>`; };
 const opts = (list, txt, cur) => h`<option value="">I prefer not to say</option>${list.map(k => k === cur ? h`<option value="${k}" selected>${txt[k]}</option>` : h`<option value="${k}">${txt[k]}</option>`)}`;
@@ -108,20 +109,22 @@ function showCrowd(sum, opt) {
     <div class="crowd">${rows.map(r => h`<div class="crow" data-id="${r.L.id}" title="${r.c} of ${n} plans"><span class="nm">${shortName(r.L)}${r.mine ? h`<em>yours</em>` : ''}</span><span class="bx"><i style="width:${Math.max(0.5, r.share / max * 100)}%;background:${(ORIGIN[r.L.origin] || ORIGIN.gov)[0]}"></i></span><span class="vl">${pc(r.share)}</span></div>`)}</div>
     <p class="note">Share of plans that include each line. Click a line to read about it.</p>
     ${MEASURES.length ? h`<h3 class="crowd-h">${ACC.title}</h3><div class="crowd">${MEASURES.map(m => ({ m, share: n ? (sum.lines[m.id] || 0) / n : 0, c: sum.lines[m.id] || 0 })).map(r => h`<div class="crow" data-id="${ACCESS.line}" title="${r.c} of ${n} plans"><span class="nm">${r.m.name}${S.chosen.has(r.m.id) ? h`<em>yours</em>` : ''}</span><span class="bx"><i style="width:${Math.max(0.5, r.share / max * 100)}%;background:${r.m.color}"></i></span><span class="vl">${pc(r.share)}</span></div>`)}</div>` : ''}`}
-    <div class="acts">${wanted.length ? h`<button class="btn primary" id="cr-load">Load the people's plan</button>` : ''}${S.chosen.size ? h`<button class="btn" id="cr-link">Copy a link to my plan</button>` : ''}<button class="btn" id="cr-x">Close</button><span id="cr-msg" class="note" role="status"></span></div>`);
+    <div class="acts">${wanted.length ? h`<button class="btn primary" id="cr-load">Load the people's plan</button>` : ''}${opt.thanks && [...S.chosen].some(isLine) ? h`<button class="btn${wanted.length ? '' : ' primary'}" id="cr-share">Share my plan</button>` : ''}${S.chosen.size ? h`<button class="btn" id="cr-link">Copy a link to my plan</button>` : ''}<button class="btn" id="cr-x">Close</button><span id="cr-msg" class="note" role="status"></span></div>`);
   $('#cr-x').onclick = closeDlg;
   if ($('#cr-load')) $('#cr-load').onclick = () => { setPlan(wanted.map(r => r.L.id), null); closeDlg(); toast(`The people's plan: the ${wanted.length} lines that more than half of the plans include.`, 4500); };
+  if ($('#cr-share')) $('#cr-share').onclick = openShare;
   if ($('#cr-link')) $('#cr-link').onclick = async () => { try { await navigator.clipboard.writeText(planLink()); $('#cr-msg').textContent = 'Link copied.'; } catch (e) { $('#cr-msg').textContent = planLink(); } };
   document.querySelectorAll('#dlg .crow').forEach(el => { el.onclick = () => { closeDlg(); select({ type: 'line', id: el.dataset.id }); }; });
 }
 
-// ---- the two buttons in the Lines pane
+// ---- the buttons in the Lines pane
 export function drawSendState() {
   const b = $('#btn-submit'), sent = store.get(SENT), now = [...S.chosen].sort().join('.'); if (!b) return;
+  const sh = $('#btn-share'); if (sh) sh.disabled = ![...S.chosen].some(isLine);
   b.disabled = !S.chosen.size; b.textContent = sent && sent.lines.join('.') === now && now ? 'Plan sent ✓' : sent ? 'Send my new plan' : 'Send my plan';
 }
 export function initSubmit() {
-  $('#btn-submit').onclick = openSubmit; $('#btn-crowd').onclick = openCrowd; $('#dlg-x').onclick = closeDlg;
+  $('#btn-submit').onclick = openSubmit; $('#btn-crowd').onclick = openCrowd; if ($('#btn-share')) $('#btn-share').onclick = openShare; $('#dlg-x').onclick = closeDlg;
   $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDlg(); }); addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(); });
   drawSendState();
 }

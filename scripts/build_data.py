@@ -94,8 +94,8 @@ def spec(anchors, n=None, names=None, mode='road', auto_prefix='', pins=None):
     pts = [(a[1], a[2]) for a in anchors]
     if mode == 'road':
         route = []
-        for p, q in zip(pts, pts[1:]):
-            seg = follow(p, q, 'road', 1.5); route += seg if not route else seg[1:]
+        for a, b in zip(anchors, anchors[1:]):   # a step to or from a point of a road's centre line (along_road: no name) is straight
+            p, q = (a[1], a[2]), (b[1], b[2]); seg = follow(p, q, 'road', 1.5) if a[0] and b[0] else [p, q]; route += seg if not route else seg[1:]
     else:
         route = pts
     total = plen(route)
@@ -276,7 +276,7 @@ add('tavarekere', 'Tavarekere extension', '#9aa4b2', 'outward', spec([last('grey
     forText='Extends the Grey Line to a growing edge of the city.', againstText='Deccan Herald: it "could invite criticism that the metro is expanding outward rather than focusing on core areas".',
     sources=[S+'www.deccanherald.com/india/karnataka/bengaluru/kadabagere-tavarekere-line-in-bengaluru-added-to-namma-metros-phase-3a-3980334'])
 add('southarc', 'South-east arc (Kalena Agrahara to Kadugodi)', '#16b8a6', 'outward', spec([first('pink'), ('Bannerghatta', 12.812, 77.577), ('Jigani', 12.7808, 77.641), ('Anekal Road', 12.745, 77.70),
-    ('Attibele', 12.7751, 77.7709), ('Sarjapur', 12.8601, 77.7861), ('Dommasandra Circle', 12.8777, 77.7535), ('Varthur Kodi', 12.9564, 77.7456), st('purple', 'Kadugodi Tree Park')], n=50, auto_prefix='Arc'),
+    ('Attibele', 12.7751, 77.7709), ('Sarjapur', 12.8601, 77.7861), ('Dommasandra Circle', 12.88355, 77.7521), ('Varthur Kodi', 12.9564, 77.7456), st('purple', 'Kadugodi Tree Park')], n=50, auto_prefix='Arc'),   # Dommasandra Circle: the junction on Sarjapur Road where the road to Varthur starts, next to the Red Line station (not the village south of the road)
     km=68, cost=23800, costEst=True, costNote=EST, status='Feasibility study', target='Build from 2029 at the earliest', route='Kalena Agrahara, Bannerghatta, Jigani, Attibele, Sarjapur, Varthur, Kadugodi', build='About 50 stations',
     proposedBy='BMRCL (Phase 4 list)', stationsNote='Station list not published. Positions are indicative.',
     forText='Links the industrial areas of Jigani and Attibele with Sarjapur and Whitefield without going through the centre.', againstText='The longest line ever proposed here, through thin suburbs. Planned before the city core has full coverage.',
@@ -429,8 +429,10 @@ add('airport_east', 'Kattamanallur Gate to Airport', '#8ccf3f', 'outward', spec(
     forText='A second airport line, from the east. Serves Budigere Cross, Budigere and the Aerospace Park, and meets the Hoskote line at Kattamanallur Gate.',
     againstText='Only a feasibility study has been tendered. Much of the route runs through villages and new layouts with few people today. The Blue Line already reaches the airport.',
     sources=TSRC)
-add('whitefield_link', 'Dommasandra to Kattamanallur Gate', '#b5651d', 'outward', spec([st('red', 'Dommasandra'), ('Varthur', 12.9407, 77.747), ('Varthur Kodi', 12.9564, 77.7456), ('Hagadur', 12.9649, 77.7559),
-    st('purple', 'Whitefield (Kadugodi)'), ('Kannamangala', 13.0245, 77.7674), ('Kattamanallur Gate', 13.0518, 77.7641)], n=11, auto_prefix='Whitefield Rd'),
+add('whitefield_link', 'Dommasandra to Kattamanallur Gate', '#b5651d', 'outward', spec([st('red', 'Dommasandra'), ('Varthur', 12.9407, 77.747)]
+    # Varthur Kodi to Kadugodi along Whitefield Main Road and Whitefield - Hoskote Road (OpenStreetMap centre line), with a stop where Hagadur Road meets it
+    + along_road(('Varthur Kodi', 12.9564, 77.7456), 'wf/road-line.json', [('Hagadur Road', 12.96136, 77.74763), st('purple', 'Whitefield (Kadugodi)')])
+    + [('Kannamangala', 13.0245, 77.7674), ('Kattamanallur Gate', 13.0518, 77.7641)], n=11, auto_prefix='Whitefield Rd'),
     km=21, cost=7350, costEst=True, costNote=EST, status='Detailed project report tendered (Dec 2026)', target='Not set', route='Dommasandra (Sarjapur Road) to Kattamanallur Gate (Old Madras Road) via Varthur and Whitefield',
     build='About 11 stations (indicative)', proposedBy='BMRCL (tender of 2 Dec 2026)', stationsNote=TEND,
     note='BMRCL request for proposal BMRCL/DPR/Two Corridors/Consultancy/2026/162 of 2 Dec 2026; bids open 5 Jan 2027. The same tender covers Vellara Junction to Varthur Kodi, close to the Old Airport Road line here.',
@@ -477,7 +479,7 @@ CORR = [
  ('oldmadras', 'Old Madras Road', [(12.9765, 77.6267), (12.9859, 77.6449), (12.9999, 77.6777), (13.0462, 77.7504), (13.073, 77.7921)], 121000, 58600, 'C', 'Tin Factory junction 2.43 lakh vehicles a day on all arms; half is used here. City edge 58,611 a day. '+CMP),
  ('bellary', 'Ballari Road (Airport Road)', [(12.9834, 77.5876), (13.0131, 77.5844), (13.044, 77.5932), (13.1018, 77.6002), (13.1884, 77.6446), (13.1982, 77.7129)], 124000, 53600, 'B', 'Peak hour 8,654 vehicles Hebbal to Airport, scaled to a day. City edge 53,609 a day. '+CMP),
  ('bannerghatta', 'Bannerghatta Road', [(12.9412, 77.6024), (12.8957, 77.5996), (12.8716, 77.5937), (12.812, 77.577)], 81000, 17300, 'C', 'Peak hour 11,397 vehicles at one junction, all arms (2015); half is used, scaled to a day. City edge 17,304 a day. '+CMP),
- ('sarjapur', 'Sarjapur Road', [(12.9297, 77.6184), (12.9247, 77.6482), (12.9121, 77.6817), (12.9043, 77.7025), (12.8777, 77.7535), (12.8601, 77.7861)], 60000, 19100, 'C', 'Old count: peak hour 2,131 vehicles near ORR (2015), about 30,000 a day. Doubled here, because the 2025 police study found demand at 2 to 3 times capacity. City edge 19,094 a day.'),
+ ('sarjapur', 'Sarjapur Road', [(12.9297, 77.6184), (12.9247, 77.6482), (12.9121, 77.6817), (12.9043, 77.7025), (12.88159, 77.75743), (12.8601, 77.7861)], 60000, 19100, 'C', 'Old count: peak hour 2,131 vehicles near ORR (2015), about 30,000 a day. Doubled here, because the 2025 police study found demand at 2 to 3 times capacity. City edge 19,094 a day.'),
  ('oldairport', 'Old Airport Road and Varthur Road', [(12.973, 77.617), 'oar/road-line.json', (12.96123, 77.7476), (12.9698, 77.75)], 93000, 60000, 'C', 'Peak hour 13,037 vehicles at Victoria Road junction, all arms (2015); half is used, scaled to a day. Outer value is my estimate.'),
  ('whitefield', 'Whitefield Main Road (ITPL)', [(12.9999, 77.6777), (12.9888, 77.7113), (12.9876, 77.7378), (12.9873, 77.7539)], 90000, 50000, 'C', 'Kundalahalli junction 89,599 vehicles a day; Hoodi Main Road peak hour 3,468, about 50,000 a day. '+CMP),
  ('magadi', 'Magadi Road', [(12.9743, 77.5456), (12.988, 77.518), (12.989, 77.4495), (12.965, 77.3971)], 70000, 41200, 'C', 'City edge 41,221 a day ('+CMP+'). Inner value is my estimate.'),

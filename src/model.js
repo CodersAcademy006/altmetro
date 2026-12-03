@@ -133,7 +133,8 @@ export function createModel(D, skimBuf, CAL = null) {
     // joins a station but never moves it: today's city, the fit and the numbers of every older line stay exactly as they were.
     const rank = x => STAGE[lineById[P[x].line].cat] ?? 3, best = Math.min(...m.map(rank)), top = m.filter(x => rank(x) === best), first = Math.min(...top.map(x => lineOrder.get(P[x].line)));
     const w = best === 0 ? top : top.filter(x => lineOrder.get(P[x].line) === first);   // open today: the average of the open platforms (as fitted)
-    return { id: hubIndex.get(h), plats: m, lat: w.reduce((s, x) => s + P[x].lat, 0) / w.length, lng: w.reduce((s, x) => s + P[x].lng, 0) / w.length, name: P[open ?? m[0]].name, obsName: open != null ? P[open].name : null };
+    // the name: an open station's; else a stop placed by hand (a real place) before a stop that the model placed and named from the map
+    return { id: hubIndex.get(h), plats: m, lat: w.reduce((s, x) => s + P[x].lat, 0) / w.length, lng: w.reduce((s, x) => s + P[x].lng, 0) / w.length, name: P[open ?? m.find(x => !P[x].approx) ?? m[0]].name, obsName: open != null ? P[open].name : null };
   });
   P.forEach(p => p.hub = hubIndex.get(hubOf[p.i]));
   const through = (a, b) => lineById[a].through === b || lineById[b].through === a;

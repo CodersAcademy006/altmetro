@@ -39,7 +39,7 @@ Only `format`, `map.center` and the keys of `par` that differ from the defaults 
 | `format` | `1` |
 | `id`, `name` | The id of the pack (same as the folder) and the name of the city |
 | `test` | `true` for a made-up city: it is not put on the public site |
-| `brand` | `title`, `tagline`, `pageTitle`, `description`, `logo` (4 colours), `railName` ("metro"), `subName` and `subTrain` (the second rail system and one of its trains), `disclaimer`, `attribution` (shown on the map) |
+| `brand` | `title`, `tagline`, `pageTitle`, `description`, `logo` (4 colours), `railName` ("metro"), `subName` and `subTrain` (the second rail system and one of its trains), `disclaimer`, `attribution` (shown on the map), `shareTags` (up to 5 hashtags added to the text of a shared plan, for example `["#NammaMetro"]`) |
 | `map` | `center` [longitude, latitude], `zoom`, `minZoom`, `maxZoom` |
 | `view` | Sizes on the map: `stationMax` (boardings of the largest circle), `peopleCellMax`, `jobsCellMax`, `cellLabel` ("540 m") |
 | `centre` | [latitude, longitude] of the city centre. Distances "from the centre" use it |

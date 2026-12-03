@@ -41,7 +41,8 @@ export function inspect(pack) {
   if (city.money != null) { const m = city.money; if (!m || typeof m !== 'object') { err('city.json: money must be an object'); city.money = null; }
     else { for (const k of ['fare', 'nonFare', 'running', 'interest', 'fx', 'depreciation', 'loss', 'runPerKm', 'borrow', 'rate', 'years']) if (m[k] != null && !isNum(m[k])) { err(`city.json: money.${k} must be a number`); m[k] = null; }
       for (const k of ['year', 'fareRise', 'runPerKmNote', 'loanNote', 'source']) if (m[k] != null) m[k] = text(m[k], 600); } }
-  if (city.brand) { const b = city.brand; for (const k of Object.keys(b)) if (typeof b[k] === 'string') b[k] = text(b[k], 300); if (Array.isArray(b.logo)) b.logo = b.logo.slice(0, 4).map(c => safeColor(c)); }
+  if (city.brand) { const b = city.brand; for (const k of Object.keys(b)) if (typeof b[k] === 'string') b[k] = text(b[k], 300); if (Array.isArray(b.logo)) b.logo = b.logo.slice(0, 4).map(c => safeColor(c));
+    b.shareTags = Array.isArray(b.shareTags) ? b.shareTags.filter(t => typeof t === 'string').slice(0, 5).map(t => text(t, 40)) : []; }
   // ---- lines
   const lines = Array.isArray(D.lines) ? D.lines : []; if (!lines.length) err('data.json: no lines'); if (lines.length > LIMIT.lines) err(`data.json: more than ${LIMIT.lines} lines`);
   const ids = new Set(), groups = new Set((city.groups || []).map(g => g[0])); let nSt = 0, nPts = 0;
