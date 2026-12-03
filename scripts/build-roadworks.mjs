@@ -9,7 +9,7 @@ const byId = new Map(osm.map(e => [e.id, e])), byName = new Map(); for (const e 
 const line = e => e.geometry.map(g => [+g.lat.toFixed(5), +g.lon.toFixed(5)]);
 const r1 = v => +v.toFixed(1);
 const works = P.projects.map(p => { const r = impact(p, P.params), years = p.start ? Math.max(0, (NOW - new Date(p.start + '-01')) / 3.156e10) : 0, lost = r.extraDuringVehHoursADay * 300 * years;
-  return { id: p.id, name: p.name, kind: p.kind, road: p.road, status: p.status, phase: p.phase, start: p.start || null, target: p.target || null, cost: p.cost || null, note: p.note || null,
+  return { id: p.id, name: p.name, kind: p.kind, road: p.road, status: p.status, phase: p.phase, start: p.start || null, target: p.target || null, cost: p.cost || null, note: p.note || null, news: p.news || [],
     sources: p.sources || [], corridor: p.corridor, at: p.at, approxPosition: !!p.approxPosition, path: (p.osmWays || []).map(id => byId.get(id)).filter(Boolean).map(line),
     impact: { before: r1(r.before.perVehMin), building: r1(r.during.perVehMin), opened: r1(r.opened.perVehMin), longRun: r1(r.longRun.perVehMin), longNoBuild: r1(r.longNoBuild.perVehMin),
       divertedPerHour: r.during.divertedPerHour, junctionRelief: r.junctionReliefAtOpening, nextSignalDelayFactor: r1(1 + r.downstreamChangeAtOpening), yearsUnderWork: r1(years),

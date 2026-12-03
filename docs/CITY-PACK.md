@@ -129,6 +129,7 @@ A line:
 | `requires`, `through`, `loop` | A line that must be built first; a line whose trains run through; `true` for a ring |
 | `origin` | Who stands behind it: `official`, `gov`, `citizen` (used by "What people chose") |
 | texts | `status`, `target`, `opened`, `route`, `note`, `forText`, `againstText`, `proposedBy`, `official` (forecast), `officialNote`, `sources` (links) |
+| `news` | Optional. Dated news, newest first, at most 6: [{`d`: date text, `t`: what happened, `src`: link}]. Shown on the agent pages of the line and on the place pages near it (not on the map screen). Road works in roadworks.json can have `news` too |
 
 **Shared stations.** Stations of different lines that are less than 600 m apart (or 1.5 km with the same name) are one station, where riders change lines.
 It sits where its most advanced line puts it: open today, then being built, then approved or `sub`, then the rest; between lines at the same stage, the one listed first.

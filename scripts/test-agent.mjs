@@ -50,7 +50,7 @@ const mod = await import('../server/agent-data.js'), handle = makeMcp(mod.defaul
 const rpc = async (method, params) => (await (await handle(new Request('https://x.example/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }))).json());
 const list = (await rpc('tools/list', {})).result.tools.map(t => t.name);
 ok(list.join() === MCP_TOOLS.map(t => t[0]).join() && card.tools.map(t => t.name).join() === list.join(), 'mcp: the server, the build and the server card list the same tools');
-const ask = { get_line: { line: 'purple' }, get_station: { name: 'Majestic' }, make_plan_link: { lines: ['red'] }, search: { query: 'hebbal' }, get_trains: { line: 'purple' }, get_station_access: { name: 'Indiranagar' }, get_how_to: { feature: 'gaps' } };
+const ask = { get_line: { line: 'purple' }, get_station: { name: 'Majestic' }, make_plan_link: { lines: ['red'] }, search: { query: 'hebbal' }, get_trains: { line: 'purple' }, get_station_access: { name: 'Indiranagar' }, get_how_to: { feature: 'gaps' }, get_place: { name: 'Varthur' } };
 for (const t of list) { const r = await rpc('tools/call', { name: t, arguments: ask[t] || {} }); ok(r.result && !r.result.isError, `mcp: ${t} answers${r.result?.isError ? ': ' + r.result.content[0].text : ''}`); }
 const how = (await rpc('tools/call', { name: 'get_how_to', arguments: {} })).result.structuredContent; ok(how.features.length === FEATURES.length && !how.features.some(f => f.ui), 'mcp: get_how_to lists every feature');
 const tr = (await rpc('tools/call', { name: 'get_trains', arguments: { line: 'purple' } })).result.structuredContent; ok(tr.trains?.maker && tr.throughTheDay?.hourly?.length === 19, 'mcp: get_trains gives the maker and the hours of a line');
@@ -66,4 +66,22 @@ const page = await handle(new Request('https://x.example/mcp', { method: 'GET', 
 ok(page.status === 200 && /text\/markdown/.test(page.headers.get('content-type')) && body.includes('/okf/stations/access.md') && body.includes('/llms.txt') && body.includes('get_station_access'), 'mcp: a plain GET gets a page with the plain-page routes and the tools');
 ok((await handle(new Request('https://x.example/mcp', { method: 'GET', headers: { Accept: 'text/event-stream' } }))).status === 405, 'mcp: a GET for an event stream still gets 405');
 ok(fs.readFileSync(path.join(DIST, 'okf', 'stations', 'access.md'), 'utf8').includes('# Most walkable open stations'), 'okf: the station page starts with the most walkable open stations');
+// places: one answer for one area (server/places.js), and links between the pages
+const place = async name => (await rpc('tools/call', { name: 'get_place', arguments: { name } })).result;
+const vt = (await place('Varthur')).structuredContent, vk = (await place('varthur kodi')).structuredContent;
+ok(vt.name === 'Varthur' && vt.lines.some(l => l.id === 'whitefield_link') && vt.stations.every(s => s.km <= 1.5) && vt.stations.some(s => s.walkingGrade), 'mcp: get_place gives the lines and the stations with walking grades near an area');
+ok(vt.roadWorks.some(w => w.id === 'varthur' && w.delayMinutesPerVehicleMorningPeak?.longNoBuild > 0) && vt.roadWorks.every(w => w.kind !== 'metro'), 'mcp: get_place gives the flyovers near an area with their delays');
+const keys = vt.latestNews.map(n => n.source + '|' + n.date);
+ok(vt.latestNews.length >= 2 && vt.latestNews.every(n => n.date && n.text && n.about) && new Set(keys).size === keys.length, 'mcp: get_place gives dated news, each story once');
+ok(vt.seeAlso.some(q => q.name === 'Varthur Kodi') && ['oar', 'southarc', 'whitefield_link'].every(id => vk.lines.some(l => l.id === id)) && vk.mapLink.endsWith('#p=oar.southarc.whitefield_link'), 'mcp: get_place points to places with the same name, and Varthur Kodi has its three lines');
+const nop = await place('Nowhere at all'); ok(nop.isError && nop.content[0].text.includes('/okf/places/index.md'), 'mcp: get_place with an unknown name is an error that points to the list of places');
+ok(body.includes('/okf/places/') && body.includes('custom connector') && body.includes('A good question'), 'mcp: the plain GET page points to the place pages, the connector steps and a good question');
+const okf = p => fs.readFileSync(path.join(DIST, 'okf', ...p.split('/')), 'utf8');
+const vmd = okf('places/varthur.md'), lmd = okf('lines/whitefield_link.md'), wmd = okf('roadworks/varthur.md');
+ok(vmd.includes('type: "Place"') && vmd.includes('(../roadworks/varthur.md)') && vmd.includes('B (82)') && vmd.includes('# Latest news') && vmd.includes('(varthur-kodi.md)'), 'okf: the Varthur place page has the flyover, the walking grades, the news and a link to Varthur Kodi');
+ok(okf('places/index.md').includes('(varthur.md)') && okf('index.md').includes('(places/index.md)'), 'okf: the place list is linked from the bundle index');
+ok(lmd.includes('# Latest news') && lmd.includes('# Road works near this line') && lmd.includes('(../roadworks/varthur.md)') && lmd.includes('(../places/varthur.md)'), 'okf: a line page has its news, the road works near it and links to its places');
+ok(wmd.includes('# Rail lines near it') && wmd.includes('(../lines/oar.md)') && wmd.includes('# Latest news'), 'okf: a road work page has the rail lines near it and its news');
+ok(llms.includes('/okf/places/index.md') && llms.includes('get_place') && !full.includes('<!-- okf/places/'), 'llms.txt points to the places; llms-full.txt leaves the place pages out');
+const AJ = mod.default[Object.keys(mod.default)[0]]; ok(AJ.lines.find(l => l.id === 'orange').latestNews?.[0]?.source && AJ.roadworks.works.find(w => w.id === 'varthur').news.length === 3, 'agent data: lines and road works carry dated news with sources');
 console.log(`${pass} passed, ${fail} failed (agents)`); process.exit(fail ? 1 : 0);

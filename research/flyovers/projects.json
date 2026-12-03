@@ -299,7 +299,7 @@
    "name": "Varthur elevated corridor",
    "kind": "flyover",
    "road": "Varthur Road",
-   "status": "unconfirmed status",
+   "status": "Planned by KRDCL. May become part of a metro double-decker (news, Dec 2026)",
    "peakVehPerHour": 2000,
    "lanes": 2,
    "lanesDuring": 1,
@@ -314,13 +314,35 @@
     1420862333,
     1435013052
    ],
-   "sources": [],
+   "sources": [
+    "https://www.deccanherald.com/india/karnataka/bengaluru/connectivity-boost-two-new-namma-metro-lines-may-meet-at-t-junction-in-varthur-4239833",
+    "https://www.deccanherald.com/india/karnataka/bengaluru/krishna-byre-gowda-orders-bmrcl-and-krdcl-to-align-elevated-road-with-future-metro-corridor-4166150",
+    "https://newskarnataka.com/bengaluru/flyover-or-metro-varthur-residents-push-back-against-rs-190-crore-project/04062025"
+   ],
    "at": [
     12.9572,
     77.74558
    ],
    "corridor": "oldairport",
-   "phase": "unknown"
+   "phase": "unknown",
+   "note": "The planned Dommasandra to Kattamanallur Gate and Old Airport Road metro lines meet on this road. The delays here are for the flyover alone, not for a double-decker.",
+   "news": [
+    {
+     "d": "Dec 2026",
+     "t": "Two new metro lines may meet at a T-junction in Varthur, on the road of this flyover. Two options are discussed: move the metro around the flyover (the land would cost a lot), or build one double-decker for the metro and the road. With the double-decker, BMRCL builds the road deck and KRDCL drops this flyover. No decision yet.",
+     "src": "https://www.deccanherald.com/india/karnataka/bengaluru/connectivity-boost-two-new-namma-metro-lines-may-meet-at-t-junction-in-varthur-4239833"
+    },
+    {
+     "d": "Oct 2026 (about)",
+     "t": "Minister Krishna Byre Gowda told BMRCL and KRDCL to align this elevated road with the future metro corridor.",
+     "src": "https://www.deccanherald.com/india/karnataka/bengaluru/krishna-byre-gowda-orders-bmrcl-and-krdcl-to-align-elevated-road-with-future-metro-corridor-4166150"
+    },
+    {
+     "d": "Jun 2025",
+     "t": "Varthur residents asked for a metro line instead of the Rs 190 crore flyover.",
+     "src": "https://newskarnataka.com/bengaluru/flyover-or-metro-varthur-residents-push-back-against-rs-190-crore-project/04062025"
+    }
+   ]
   },
   {
    "id": "mehkri",

@@ -11,6 +11,8 @@ const isNum = v => typeof v === 'number' && Number.isFinite(v);
 export const safeUrl = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : null; } catch (e) { return null; } };
 export const safeColor = (c, fallback = '#8892a0') => typeof c === 'string' && HEX.test(c) ? c : fallback;
 const text = (v, max = LIMIT.text) => v == null ? v : String(v).slice(0, max);
+// dated news items on a line or a road work: { d: '2026-12', t: 'what happened', src: 'https://...' }, newest first, at most 6
+export const cleanNews = v => (Array.isArray(v) ? v : []).filter(n => n && typeof n === 'object' && n.d && n.t).slice(0, 6).map(n => ({ d: String(n.d).slice(0, 24), t: String(n.t).slice(0, 600), src: safeUrl(n.src) || null }));
 
 export function inspect(pack) {
   const errors = [], warnings = [], err = m => { if (errors.length < 60) errors.push(m); }, warn = m => { if (warnings.length < 60) warnings.push(m); };
@@ -58,6 +60,7 @@ export function inspect(pack) {
     if (L.cat !== 'open' && city.costRisk && city.costRisk.stages && !(L.costStage && city.costRisk.stages[L.costStage])) warn(`${tag}: costStage "${L.costStage}" is not in city.json costRisk.stages; its likely cost is its official cost`);
     if (L.origin != null && !['open', 'official', 'gov', 'citizen'].includes(L.origin)) { warn(`${tag}: unknown "origin"; "gov" is used`); L.origin = 'gov'; }
     for (const k of ['status', 'target', 'opened', 'route', 'build', 'note', 'costNote', 'stationsNote', 'forText', 'againstText', 'proposedBy', 'officialNote', 'contractsNote']) if (L[k] != null) L[k] = text(L[k]);
+    if (L.news != null) { const n = cleanNews(L.news); if (n.length !== (Array.isArray(L.news) ? L.news.length : -1)) warn(`${tag}: a news item is not valid (it needs "d" and "t"); it was dropped`); L.news = n; }
     if (L.contracts != null) { const ok = (Array.isArray(L.contracts) ? L.contracts : []).filter(c => c && typeof c === 'object' && c.w && (c.cr == null || (isNum(c.cr) && c.cr >= 0)));
       if (ok.length !== (Array.isArray(L.contracts) ? L.contracts.length : -1)) warn(`${tag}: a contract is not valid (it needs "w", and "cr" must be a number or null); it was dropped`);
       L.contracts = ok.slice(0, 20).map(c => ({ w: text(c.w, 200), by: text(c.by || '', 120), cr: c.cr ?? null, when: text(c.when || '', 40), src: safeUrl(c.src) || null, gst: c.gst === 'excl' || c.gst === 'incl' ? c.gst : null, ended: !!c.ended })); }
@@ -148,7 +151,7 @@ export function cleanWorks(R) {
   const num = v => (isNum(v) ? v : 0), links = s => (Array.isArray(s) ? s : []).map(safeUrl).filter(Boolean).slice(0, 8);
   const works = R.works.filter(w => w && ID.test(String(w.id || '')) && pt(w.at)).slice(0, 80).map(w => ({ id: w.id, name: text(w.name || w.id, 120), kind: ['underpass', 'metro'].includes(w.kind) ? w.kind : 'flyover', line: w.line ? String(w.line).slice(0, 24) : null,
     road: text(w.road || '', 120), status: text(w.status || '', 160), phase: PHASES.includes(w.phase) ? w.phase : 'unknown', start: text(w.start || '', 10) || null, target: text(w.target || '', 10) || null,
-    cost: w.cost ? text(w.cost, 80) : null, note: w.note ? text(w.note, 400) : null, sources: links(w.sources), corridor: String(w.corridor || ''), at: w.at, approxPosition: !!w.approxPosition, path: paths(w.path),
+    cost: w.cost ? text(w.cost, 80) : null, note: w.note ? text(w.note, 400) : null, news: cleanNews(w.news), sources: links(w.sources), corridor: String(w.corridor || ''), at: w.at, approxPosition: !!w.approxPosition, path: paths(w.path),
     impact: w.impact && typeof w.impact === 'object' ? Object.fromEntries(Object.entries(w.impact).map(([k, v]) => [k, num(v)])) : null }));
   const past = (Array.isArray(R.past) ? R.past : []).filter(p => p && ID.test(String(p.id || ''))).slice(0, 40).map(p => ({ id: p.id, name: text(p.name || p.id, 120), opened: text(p.opened || '', 80), cost: p.cost ? text(p.cost, 80) : null,
     evidence: (Array.isArray(p.evidence) ? p.evidence : []).slice(0, 6).map(e => text(e, 400)), sources: links(p.sources), at: pt(p.at) ? p.at : null, path: paths(p.path) }));

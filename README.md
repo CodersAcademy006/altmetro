@@ -116,7 +116,8 @@ The public build makes these from the city pack (`scripts/build-agent.mjs`). Not
 | WebMCP in the page | `list_lines`, `simulate_plan` (runs the model in the browser), `show_plan`, `get_current_plan`. Code: `src/webmcp.js` |
 | `/llms.txt`, `/llms-full.txt` | What the site is and where everything is, in Markdown |
 | `/agent/bengaluru.json` | Lines, counted stations, ready-made plans with model results |
-| `/okf/index.md`, `/okf.tar.gz` | Open Knowledge Format bundle: lines, stations, plans, method, research notes |
+| `/okf/index.md`, `/okf.tar.gz` | Open Knowledge Format bundle: lines, stations, places, road works, plans, method, research notes |
+| `/okf/places/<name>.md` | One page per area with a station (`server/places.js`): lines, stations with walking grades, flyovers with delays, lakes and dated news near it. MCP: `get_place`. Start here for a question about one area |
 | `/.well-known/ai-catalog.json` | Agentic Resource Discovery catalog |
 | `/.well-known/mcp/server-card.json`, `/.well-known/agent-skills/`, `/.well-known/api-catalog`, `/openapi.json` | Discovery files |
 

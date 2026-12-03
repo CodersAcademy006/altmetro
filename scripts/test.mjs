@@ -7,7 +7,7 @@ import { cleanAccess } from '../src/pack-check.js';
 import { measureMarginalOf } from '../src/marginal.js';
 import { lineDay, advise, gapAt, hoursText } from '../src/service.js';
 import { findGaps } from '../src/gaps.js';
-import { cleanHourly, cleanStations } from '../src/pack-check.js';
+import { cleanHourly, cleanStations, cleanNews } from '../src/pack-check.js';
 const cityArg = process.argv[2] || 'bengaluru', { D, CAL, skim, city } = readCity(cityArg), M = createModel(D, skim, CAL), PAR = M.PAR, WORLD0 = M.WORLD0, fmt = makeFmt(city.units);
 let extra = null; try { extra = await import(`./city-checks/${cityArg}.mjs`); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
 const OPEN = M.lines.filter(l => l.cat === 'open').map(l => l.id), CAND = M.lines.filter(l => l.cat !== 'open');
@@ -187,6 +187,8 @@ if (M.access) { const AC = M.access, MS = AC.measures, line = AC.line, req = [];
     ok(M.setCostBasis('nonsense') === 'official', 'cost: an unknown basis falls back to official');
     M.setCostBasis(R.default || 'likely');
     const st = C.find(l => l.costStage === 'study'); if (st) ok(Math.abs(st.costLikely - st.costOfficial * (1 + R.stages.study.up[0])) <= 10, 'cost: likely = official x (1 + stage rise), rounded to 10');
+    const NW = M.lines.filter(l => l.news?.length); ok(NW.every(l => l.news.every(n => n.d && n.t && (n.src == null || /^https?:/.test(n.src)))), 'news: dated news on lines has a date, a text and a safe link');
+    { const n = cleanNews([{ d: 'Dec 2026', t: 'a', src: 'javascript:alert(1)' }, { t: 'no date' }, { d: '2026', t: 'b', src: 'https://example.org/' }]); ok(n.length === 2 && n[0].src === null && n[1].src === 'https://example.org/', 'news: an item without a date is dropped and an unsafe link is removed'); }
     const K = M.lines.filter(l => l.contracts); if (K.length) ok(K.every(l => l.contracts.every(c => c.w && (c.cr == null || c.cr > 0) && c.when)) && K.every(l => l.contracts.filter(c => !c.ended && c.cr).reduce((t, c) => t + c.cr, 0) < l.costOfficial), 'cost: contracts awarded are valid and smaller than the line cost');
     const m = city.money; if (m) ok(m.fare > 0 && m.running > 0 && m.runPerKm > 0 && m.borrow > 0 && m.borrow < 1 && m.years > 0, 'money: the running-network figures are there');
   } else ok(M.costBasis() === 'official' && C.every(l => l.cost === l.costOfficial && l.costLikely === l.costOfficial), 'cost: a city without costRisk counts the official cost'); }

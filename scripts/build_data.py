@@ -147,6 +147,14 @@ def add(id, name, color, cat, stations_segs, **kw):
     LINES.append(L); print(f'{id:12} {len(sts):3} stations  shape {km:6.1f} km  official {kw.get("km")}')
 
 S = 'https://'
+# dated news (newest first) shown on the agent pages of a line or a road work: d = date, t = what happened, src = the report
+DH_VARTHUR = S+'www.deccanherald.com/india/karnataka/bengaluru/connectivity-boost-two-new-namma-metro-lines-may-meet-at-t-junction-in-varthur-4239833'
+DH_ALIGN = S+'www.deccanherald.com/india/karnataka/bengaluru/krishna-byre-gowda-orders-bmrcl-and-krdcl-to-align-elevated-road-with-future-metro-corridor-4166150'
+HANS_DD = S+'www.thehansindia.com/news/cities/bengaluru/bengaluru-double-decker-metro-plan-shelved-1136602'
+NEWS_VARTHUR = [
+    dict(d='Dec 2026', t='The Dommasandra to Kattamanallur Gate line and the Vellara Junction to Varthur Kodi line may meet at a T-junction in Varthur. A KRDCL flyover is planned on the same road. Two options are discussed: move the metro around the flyover (the land would cost a lot), or build one double-decker for the metro and the road. With the double-decker, BMRCL builds the road deck and KRDCL drops its flyover. No decision yet.', src=DH_VARTHUR),
+    dict(d='Oct 2026 (about)', t='Minister Krishna Byre Gowda told BMRCL and KRDCL to align the Varthur elevated road with the future metro corridor.', src=DH_ALIGN)]
+NEWS_PHASE3_DD = [dict(d='28 Oct 2026', t='BMRCL dropped the Phase 3 double-decker (a road deck above the metro, about Rs 9,700 crore). The Union housing ministry did not approve it. Smaller works replace it: flyovers at the Sarakki signal (1.36 km), Kamakya to Hosakerehalli (1.56 km), Sumanahalli (about 600 m) and Kadabagere to Herohalli (4 km), and a tunnel road of about 2 km at Goraguntepalya.', src=HANS_DD)]
 # ------------------------------------------------------------------ open today
 add('purple', 'Purple Line', '#b04ad8', 'open', from_osm('purple'), km=43.49, headway=6, counted=True, opened='2011 to 2023', status='Open',
     route='Whitefield (Kadugodi) to Challaghatta', note='East-west spine. 37 stations.', sources=[S+'en.wikipedia.org/wiki/Purple_Line_(Namma_Metro)'])
@@ -182,12 +190,12 @@ add('orange', 'Orange Line (ORR West)', '#f08a24', 'approved', from_osm('orange1
     status='Approved, not started', target='2032', route='JP Nagar 4th Phase to Kempapura along the west Outer Ring Road', build='Elevated, 22 stations',
     forText='With the Blue Line it closes the first full metro ring. Crosses Purple and Green lines and the Pink Line.',
     againstText='Approved in 2024, but no civil work by late 2026. The double-decker flyover plan was shelved in Oct 2026 after IISc said it would cut the benefit by half.',
-    sources=[S+'en.wikipedia.org/wiki/Orange_Line_(Namma_Metro)', S+'www.thehansindia.com/news/cities/bengaluru/bengaluru-double-decker-metro-plan-shelved-1136602'])
+    news=NEWS_PHASE3_DD, sources=[S+'en.wikipedia.org/wiki/Orange_Line_(Namma_Metro)', S+'www.thehansindia.com/news/cities/bengaluru/bengaluru-double-decker-metro-plan-shelved-1136602'])
 add('grey', 'Grey Line (Magadi Road)', '#9aa4b2', 'approved', from_osm('orange2'), km=12.5, cost=4371, costEst=True,
     costNote='Share of the Rs 15,611 crore Phase 3 cost, split by length.', official=175000, officialNote='DPR 2022',
     status='Approved, not started', target='2032', route='Hosahalli to Kadabagere along Magadi Road', build='Elevated, 9 stations',
     forText='Serves dense west Bengaluru. Meets the Purple and Orange lines.', againstText='Short line. Depends on the Orange Line for much of its value.',
-    sources=[S+'en.wikipedia.org/wiki/Grey_Line_(Namma_Metro)'])
+    news=NEWS_PHASE3_DD, sources=[S+'en.wikipedia.org/wiki/Grey_Line_(Namma_Metro)'])
 RED_UG = ('Mekhri Circle', 'Palace Guttahalli', 'Bengaluru Golf Course', 'Basaveshwara Circle', 'KR Circle', 'Town Hall', 'Shanthi Nagar', 'NIMHANS', 'Dairy Circle', 'Koramangala 2nd Block', 'Koramangala 3rd Block')
 add('red', 'Red Line (Hebbal to Sarjapur)', '#e23d3d', 'approved', from_osm('red', ug=RED_UG), km=37.8, cost=26271, costEst=False, costStage='dpr', costNote='Revised project report sent to the Union government on 29 Apr 2026 (BMRCL Annual Report 2025-26).',
     official=640000, officialNote='revised DPR 2026 (reported, not confirmed)',
@@ -257,7 +265,7 @@ add('southarc', 'South-east arc (Kalena Agrahara to Kadugodi)', '#16b8a6', 'outw
     km=68, cost=23800, costEst=True, costNote=EST, status='Feasibility study', target='Build from 2029 at the earliest', route='Kalena Agrahara, Bannerghatta, Jigani, Attibele, Sarjapur, Varthur, Kadugodi', build='About 50 stations',
     proposedBy='BMRCL (Phase 4 list)', stationsNote='Station list not published. Positions are indicative.',
     forText='Links the industrial areas of Jigani and Attibele with Sarjapur and Whitefield without going through the centre.', againstText='The longest line ever proposed here, through thin suburbs. Planned before the city core has full coverage.',
-    sources=[S+'www.deccanherald.com/india/karnataka/bengaluru/namma-metro-bmrcl-plans-bengalurus-longest-route-72-km-50-stations-sports-complex-link-3771501'])
+    news=NEWS_VARTHUR[:1], sources=[S+'www.deccanherald.com/india/karnataka/bengaluru/namma-metro-bmrcl-plans-bengalurus-longest-route-72-km-50-stations-sports-complex-link-3771501'])
 add('doddaballapur', 'Doddaballapur extension', '#2f7fe8', 'outward', spec([st('blue2b', 'Yelahanka'), ('Rajanukunte', 13.1691, 77.56), ('Doddaballapur', 13.293, 77.5431)], n=12, auto_prefix='SH9'),
     km=32, cost=11200, costEst=True, costNote=EST+' Length is measured along the road. No official length exists.', requires='blue2b', status='Asked for in the Assembly. No study', target='Not set', route='Yelahanka to Doddaballapur via Rajanukunte', build='About 12 stations',
     proposedBy='Doddaballapur MLA Dheeraj Muniraju (2026)', stationsNote='No station list exists. Positions are indicative.',
@@ -289,7 +297,7 @@ add('oar', 'Old Airport Road line', '#8e6bd9', 'citizen', spec([st('pinkug', 'Na
     stationsNote='Station list not published. Positions are indicative. Vellara Junction is the Pink Line station at National Military School.',
     note='BMRCL sought bids on 2 Dec 2026 for a detailed project report on Vellara Junction to Varthur Kodi (17 km), along Old Airport Road. The 2023 idea ran from MG Road to Hope Farm. A BMRCL wall map of about 2018-19 joined this route with Hosakerehalli to Marathahalli as one line, Varthur to Hosakerehalli (26 km).',
     forText='Old Airport Road has no metro and cannot be widened. A direct line from the centre to Marathahalli and Varthur.', againstText='Underground and costly. Left out of the 2026 priority list before the project report was tendered.',
-    sources=[S+'www.saptashwatv.com/bengaluru/bengaluru-metro-expansion-4-new-lines-88-km-airport-connectivity-36434.html', S+'www.moneycontrol.com/news/business/bengaluru-metro-plans-two-more-airport-links-seeks-bids-for-studies-on-four-88-km-corridors-14093584.html', S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
+    news=NEWS_VARTHUR, sources=[S+'www.saptashwatv.com/bengaluru/bengaluru-metro-expansion-4-new-lines-88-km-airport-connectivity-36434.html', S+'www.moneycontrol.com/news/business/bengaluru-metro-plans-two-more-airport-links-seeks-bids-for-studies-on-four-88-km-corridors-14093584.html', S+'www.thenewsminute.com/article/bengaluru-could-get-4-new-metro-lines-2032-174370'])
 add('hskmth', 'Hosakerehalli to Marathahalli', '#d96bb0', 'citizen', spec([('Hosakerehalli', 12.9295, 77.5445), ('Girinagar', 12.9401, 77.5445), ('Chamarajpet', 12.9578, 77.5665), ('Town Hall', 12.9642, 77.5884),
     ('Richmond Circle', 12.9635, 77.597), ('Austin Town', 12.9613, 77.6153), ('Domlur', 12.9625, 77.6382), ('HAL', 12.9585, 77.668), ('Marathahalli', 12.958, 77.7013)], n=18, auto_prefix='Central', mode='straight'),
     km=21, cost=14700, costEst=True, costNote='Cost not published. Estimate at Rs 700 crore per km for a mostly underground line.', status='Shelved in 2018. Listed as "awaiting priority" in 2026', target='Not set',
@@ -410,7 +418,7 @@ add('whitefield_link', 'Dommasandra to Kattamanallur Gate', '#b5651d', 'outward'
     note='BMRCL request for proposal BMRCL/DPR/Two Corridors/Consultancy/2026/162 of 2 Dec 2026; bids open 5 Jan 2027. The same tender covers Vellara Junction to Varthur Kodi, close to the Old Airport Road line here.',
     forText='A north-south link on the east side: Sarjapur Road (Red Line at Dommasandra), Varthur, Whitefield (Purple Line) and Old Madras Road, without going through the centre.',
     againstText='Only the detailed project report has been tendered. No approval or money yet. Between Dommasandra and Kadugodi it runs close to the planned South-east arc.',
-    sources=TSRC)
+    news=NEWS_VARTHUR, sources=TSRC)
 
 # ------------------------------------------------------------------ old plans: on a BMRCL wall map of about 2018-19 ("Metro Corridor Phase 1 to Phase 5"), not in any later plan
 POSTER = 'BMRCL wall map "Metro Corridor Phase 1 to Phase 5" (about 2018-19)'

@@ -3,9 +3,10 @@
 // No tool can send a plan: the count is for people.
 // Protocol: answers both the stateless 2026-07-28 form (server/discover, no handshake) and the older
 // initialize handshake (2025-03-26 to 2025-11-25), so today's clients work too.
+import { findPlace, placeFacts } from './places.js';
 const VERSIONS = ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26'];
 const INFO = { name: 'altmetro', title: 'Bengaluru metro simulator (altmetro.com)', version: '1.0.0' };
-const INSTRUCTIONS = 'Start with get_how_to to learn the site. Facts and model results for Bengaluru\'s metro and suburban rail (altmetro.com). Open stations use real BMRCL counts; future lines use a transport model: rough sizes, not forecasts. To simulate a plan, make a link with make_plan_link and open it: the model runs in the page. Do not send plans on a person\'s behalf.';
+const INSTRUCTIONS = 'Start with get_how_to to learn the site. For a question about one area, call get_place first. Facts and model results for Bengaluru\'s metro and suburban rail (altmetro.com). Open stations use real BMRCL counts; future lines use a transport model: rough sizes, not forecasts. To simulate a plan, make a link with make_plan_link and open it: the model runs in the page. Do not send plans on a person\'s behalf.';
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const str = (d, extra = {}) => ({ type: 'string', description: d, ...extra });
 const TOOLS = [
@@ -19,6 +20,7 @@ const TOOLS = [
     lines: { type: 'array', items: { type: 'string' }, description: 'ids of future lines (see list_lines)' }, year: { type: 'integer', description: 'year of the city, 2026 to 2051' }, path: str('growth path', { enum: ['low', 'central', 'high'] }),
     fare: { type: 'number', description: 'metro fares as a factor of today (0.5 to 2)' }, freq: { type: 'number', description: 'metro trains per hour as a factor (0.5 to 2)' }, longRun: { type: 'boolean', description: 'long run: people move homes and jobs; freed roads fill again' } }, required: ['lines'] } },
   { name: 'get_roadworks', description: 'Flyovers and underpasses being built or stalled in Bengaluru: status, start, target, cost, and modelled delay per vehicle (morning peak) before work, while built, at opening, and 5 years on with and without the flyover. Also what past flyovers did (Silk Board, Hebbal and others).', inputSchema: { type: 'object', properties: { id: str('optional: one project id, for example "ejipura"') } } },
+  { name: 'get_place', description: 'Everything near one area in one answer (start here for a question about a place, for example "Varthur" or "Marathahalli"): the rail lines there with model results and cost, the stations within 1.5 km with their walking grade, the road works (flyovers) within 2 km with modelled delays, the lakes near the lines, dated news, and a map link that simulates the future lines together.', inputSchema: { type: 'object', properties: { name: str('area or station name, for example "Varthur"') }, required: ['name'] } },
   { name: 'search', description: 'Search lines and counted stations by name.', inputSchema: { type: 'object', properties: { query: str('words to look for') }, required: ['query'] } },
   { name: 'get_how_to', description: 'How to use the site: every feature (map, lines, world, city, trains through the day, gaps, walking, feeders, train facts, plan box and more), where it is on the screen, how to use it, and which tool gives the same facts. Start here to explain the site to a person.', inputSchema: { type: 'object', properties: { feature: str('a feature id or words from its name (optional), for example "gaps" or "walking"') } } },
   { name: 'get_trains', description: 'The trains of a line (or all lines): maker, where built, signalling, timetable, and how full the busiest part is hour by hour, with advice on hours that need more trains (and the gap that would do it) or could run fewer. Open lines use real hourly counts where the city has them.', inputSchema: { type: 'object', properties: { line: str('line id or name (optional; without it, a summary of every line)') } } },
@@ -78,6 +80,9 @@ export function makeMcp(DATA, summary) {
       return { method: A.walkingMethod, grades: A.walkingGrades, notes: A.stationNotes, matched: hits.length,
         ...(sort ? { ranking: `${sort === 'worst_walking' ? 'lowest' : 'highest'} walking score first; equal scores in name order` } : {}),
         stations: hits.slice(0, n).map((s, i) => (sort ? { rank: i + 1, ...s } : s)), page: `${A.site}/okf/stations/access.md` }; },
+    get_place: ({ name } = {}) => { if (!String(name || '').trim()) throw new Error(`Give a place name, for example "Varthur". All places: ${A.site}/okf/places/index.md`); const { place, all } = findPlace(A, name); if (place) return placeFacts(A, place);
+      const k = norm(name).split(' ')[0] || '', near = all.filter(p => norm(p.name).includes(k.slice(0, 4))).slice(0, 8).map(p => p.name);
+      throw new Error(`No place "${name}".${near.length ? ` Close names: ${near.join(', ')}.` : ''} All places: ${A.site}/okf/places/index.md`); },
     get_feeder_gaps: () => ({ note: (A.stationNotes || [])[2] || null, stations: A.feederGaps || [] }),
     get_access_options: () => { if (!A.accessOptions) throw new Error('This city has no access options.'); return A.accessOptions; },
     search: ({ query }) => { const k = norm(query), words = k.split(' ').filter(Boolean), hit = s => words.every(w => norm(s).includes(w));
@@ -109,13 +114,28 @@ This address is an MCP server: Streamable HTTP, POST JSON-RPC, read-only, no sig
 
 ## No MCP client? Read the same data as plain pages
 
+- Start here for a question about one area: ${A.site}/okf/places/index.md (one page each, for example ${A.site}/okf/places/varthur.md): lines, stations and walking grades, flyovers and their delays, lakes and dated news near it
+- Each line: ${A.site}/okf/lines/index.md (model results, cost, news, its stations with walking grades, road works near it)
+- Flyovers and underpasses with modelled delays: ${A.site}/okf/roadworks/index.md
 - Walking grade (A to E, 0 to 100), feeder buses and parking at every station, open and future: ${A.site}/okf/stations/access.md
 - Guide for AI agents (what the site has, where each thing is): ${A.site}/llms.txt
 - Every line, station, plan and method as Markdown: ${A.site}/okf/index.md
 - All the data in one JSON file: ${A.site}/agent/${A.city.id}.json
 - The live map and simulator: ${A.site}/
 
-When you answer from this data, link to the altmetro.com pages above.
+When you answer from this data, link to the altmetro.com pages above. Give each number with the page it came from. Say what you could not open.
+
+## Use all the tools
+
+A web fetch can read the pages above, but it cannot call the tools. To call them, add this address as a connector:
+
+- Claude: Settings, Connectors, Add custom connector, then paste ${A.site}/mcp
+- ChatGPT: turn on developer mode, then add a custom connector (MCP) with ${A.site}/mcp
+- Any MCP client: add a Streamable HTTP server with ${A.site}/mcp (no sign-in)
+
+## A good question to ask
+
+> Use altmetro.com. Read ${A.site}/llms.txt first, then the place page of the area. Give each number with its altmetro.com link. Say what you could not open.
 
 ## Tools
 
