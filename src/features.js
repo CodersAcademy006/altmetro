@@ -10,7 +10,7 @@
 
 export const FEATURES = [
   { id: 'map', name: 'The map', where: 'The middle of the screen',
-    what: 'Every open and future metro and suburban rail line. Open lines are solid; future lines are dashed until you add them to your plan. Station circles grow with boardings. Where two lines meet in separate buildings (more than 80 m apart), each building has its own circle, joined by a line: solid when the link is built, dashed when it is planned or being built, dotted when only a street walk is known. The station\'s panel says how far apart they are and how long a change takes.',
+    what: 'Every open and future metro and suburban rail line. Open lines are solid; future lines are dashed until you add them to your plan. With the Riders layer on (off at the start), each section of line is drawn as wide as the riders on it in a day (both ways, one scale for every plan; point at it for the number), station dots grow a little with boardings, and figures walk to the stations. Where two lines meet in separate buildings (more than 80 m apart), each building has its own circle, joined by a line: solid when the link is built, dashed when it is planned or being built, dotted when only a street walk is known. The station\'s panel says how far apart they are and how long a change takes.',
     how: ['Drag to move, scroll or pinch to zoom.', 'Click a line, a station or a road to open its facts in the Selected tab.', 'The miniature trains, vehicles and people move with the model.'],
     agent: 'list_lines, get_line, get_station; /agent/<city>.json', ui: { sections: ['Facts', 'Changing lines here'] } },
   { id: 'lines', name: 'Build the network (Lines tab)', where: 'Left panel, Lines tab',
@@ -66,7 +66,7 @@ export const FEATURES = [
   { id: 'roadworks', name: 'Road works', where: 'Road works map layer; a work\'s panel', what: 'Flyovers and underpasses being built or stalled, metro works, their status, and the delay per vehicle before, during and after.',
     how: ['Switch on Road works and click an icon.'], agent: 'get_roadworks', ui: { layers: ['works'], sections: ['Delay for each vehicle', 'What it did'] } },
   { id: 'layers', name: 'Map layers', where: 'Bottom bar (desktop) or the Layers button (phone)',
-    what: 'Riders (station size and walking figures), Road traffic (roads coloured by relief, moving vehicles), Trains (moving trains), People and Jobs (where they are), Crowding (how full each piece of track is at the peak), Walking, Gaps, Road works, 3D tilt, and Hide panels.',
+    what: 'Riders (rider bands: line width = riders a day on each section; station size and walking figures; off at the start), Road traffic (roads coloured by relief, moving vehicles), Trains (moving trains), People and Jobs (where they are), Crowding (how full each piece of track is at the peak), Walking, Gaps, Road works, 3D tilt, and Hide panels.',
     how: ['Press a layer button to switch it; keys 1 to 8 do the same on a keyboard.'], agent: 'not needed: the same facts come from the tools',
     ui: { layers: ['riders', 'traffic', 'people', 'jobs', 'crowd'], buttons: ['btn-layers', 'btn-tilt', 'btn-hide', 'btn-panels'], sections: ['What moves on the map'] } },
   { id: 'clock', name: 'Time of day (Run the day)', where: 'The clock above the map', what: 'The map follows the time of day: trains, traffic and people change by hour. "Run the day" plays one day in about a minute.',

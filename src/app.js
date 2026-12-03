@@ -23,6 +23,7 @@ const BRAND = CITY.brand || {}, MAPV = CITY.map || {}, FITTED = M.counted.size >
 const CATS = CITY.groups && CITY.groups.length ? CITY.groups : [...new Set(CAND.map(l => l.cat))].map(c => [c, cap(c)]);
 // sizes on the map: boardings of the largest station circle, vehicles a day of the widest road, people and jobs of a full cell
 const cellKm = Math.sqrt(M.cellKm2), VW = CITY.view || {}, pCap = VW.peopleCellMax || Math.round(PAR.maxDensity * M.cellKm2 / 500) * 500 || 1, jCap = VW.jobsCellMax || Math.round(pCap * 1.15);
+const FLOW_MAX = Math.max(1, ...S.today.linkFlow);   // riders a day on the busiest section today: the width scale of the rider bands
 const VIEW = { stationMax: VW.stationMax || Math.max(2000, 1.5 * Math.max(...S.today.hubs.map(x => x.board), 0)), roadMax: (CITY.traffic && CITY.traffic.busiest) || Math.max(1, ...M.C.map(c => c.vol)), pCap, jCap, cellLabel: VW.cellLabel || Math.round(cellKm * 100) * 10 + ' m' };
 // how good is a line on its own (see ratingOf)
 const RATE = { strongRpk: 0.4, strongCost: 0, weakRpk: 0.15, weakCost: 0, ...(CITY.rating || {}) };
@@ -119,7 +120,7 @@ async function initMap() {
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });   // the base style names a pattern image that its sprite does not hold
   map.setPadding(mapPad());
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('style.load', r));
-  for (const id of ['grid', 'homes', 'corridors', 'gaps', 'ghost', 'lines', 'links', 'lakehits', 'access', 'walkarea', 'xlinks', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
+  for (const id of ['grid', 'homes', 'corridors', 'gaps', 'ghost', 'flows', 'lines', 'links', 'lakehits', 'access', 'walkarea', 'xlinks', 'stations']) map.addSource(id, { type: 'geojson', data: fc([]) });
   const z = (a, b) => ['interpolate', ['linear'], ['zoom'], 9, a, 14, b];
   map.addLayer({ id: 'grid', type: 'fill', source: 'grid', paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'v'], 0, 'rgba(0,0,0,0)', 0.15, '#213a5c', 0.4, '#2f7f8f', 0.7, '#e2b93b', 1, '#ff6b4a'], 'fill-opacity': 0.55 } });
   map.addLayer({ id: 'corridors', type: 'line', source: 'corridors', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'rel'], 0, '#b8473f', 0.03, '#c9832e', 0.08, '#c9c13a', 0.15, '#39d98a'], 'line-width': z(['*', ['get', 'w'], 0.55], ['*', ['get', 'w'], 1.9]), 'line-opacity': 0.42 } });
@@ -132,10 +133,15 @@ async function initMap() {
   map.addLayer({ id: 'ghost', type: 'line', source: 'ghost', filter: ['!', ['get', 'sub']], layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 3.8, 2.4], 'line-dasharray': [1.2, 1.8], 'line-opacity': ['case', ['get', 'sel'], 1, 0.6] } });
   map.addLayer({ id: 'ghost-sub', type: 'line', source: 'ghost', filter: ['get', 'sub'], paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 3.8, 2.4], 'line-dasharray': [4, 1.2, 0.5, 1.2], 'line-opacity': ['case', ['get', 'sel'], 1, 0.6] } });
   map.addLayer({ id: 'ghost-hit', type: 'line', source: 'ghost', paint: { 'line-width': 16, 'line-opacity': 0 } });
+  // rider bands (Riders layer): each section of line as wide as the riders on it, both ways, on one scale for every plan
+  map.addLayer({ id: 'flows', type: 'line', source: 'flows', layout: { 'line-cap': 'butt', 'line-join': 'round', visibility: 'none' }, paint: { 'line-color': ['get', 'color'], 'line-opacity': 0.5,
+    'line-width': ['interpolate', ['linear'], ['zoom'], 9, ['+', 1.5, ['*', ['get', 'w'], 20]], 11, ['+', 2, ['*', ['get', 'w'], 44]], 13, ['+', 3, ['*', ['get', 'w'], 64]], 15, ['+', 5, ['*', ['get', 'w'], 96]]] } });
   map.addLayer({ id: 'lines-glow', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': z(7, 20), 'line-blur': 8, 'line-opacity': ['case', ['get', 'sel'], 0.75, 0.3] } });
   map.addLayer({ id: 'lines', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': z(2.6, 6.5) } });
   map.addLayer({ id: 'lines-ties', type: 'line', source: 'lines', filter: ['get', 'sub'], paint: { 'line-color': '#0b0f17', 'line-width': z(1.5, 3.6), 'line-dasharray': [0.7, 1.5] } });   // suburban rail is drawn like a railway on a map
   map.addLayer({ id: 'lines-hit', type: 'line', source: 'lines', paint: { 'line-width': 16, 'line-opacity': 0 } });
+  // with the Riders layer on, the bands take the pointer: a section's own number, and a click opens its line
+  map.addLayer({ id: 'flows-hit', type: 'line', source: 'flows', layout: { visibility: 'none' }, paint: { 'line-width': ['interpolate', ['linear'], ['zoom'], 9, ['+', 10, ['*', ['get', 'w'], 20]], 11, ['+', 12, ['*', ['get', 'w'], 44]], 15, ['+', 14, ['*', ['get', 'w'], 96]]], 'line-opacity': 0 } });
   map.addLayer({ id: 'links', type: 'line', source: 'links', layout: { visibility: 'none' }, paint: { 'line-color': ['interpolate', ['linear'], ['get', 'load'], 0, '#3b82f6', 0.5, '#39d98a', 0.9, '#ffc857', 1.2, '#ff5a4d'], 'line-width': z(['+', 1.5, ['*', ['get', 'load'], 5]], ['+', 3, ['*', ['get', 'load'], 12]]) } });
   // ways to reach the stations (city pack: access): a walkway beside the line, links into campuses, shuttle routes. Faint and dashed: not in the plan.
   const ghostOp = (a, b) => ['case', ['get', 'ghost'], a, b], isK = k => ['==', ['get', 'kind'], k];
@@ -164,17 +170,19 @@ async function initMap() {
   map.addLayer({ id: 'station-labels', type: 'symbol', source: 'stations', minzoom: 11.6, filter: ['!', ['get', 'ghost']], layout: { 'text-field': ['get', 'short'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'symbol-sort-key': ['-', 0, ['get', 'board']] }, paint: { 'text-color': '#e8edf5', 'text-halo-color': '#0b0f17', 'text-halo-width': 1.4 } });
 
   const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
-  const hover = (layer, tpl) => { map.on('mousemove', layer, e => { map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(tpl((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties).s).addTo(map); }); map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; pop.remove(); }); };
+  const hover = (layer, tpl) => { map.on('mousemove', layer, e => { const t = tpl((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties, e); if (!t) return; map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(t.s).addTo(map); }); map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; pop.remove(); }); };
   hover('stations', p => h`${p.name}<small>${p.ghost ? 'Not built. Switch the line on to simulate it.' : fmt.n(p.board) + ' boardings a day (model)'}${p.wk ? ` · walking: ${p.wk}` : ''}</small>`);
   hover('ghost-hit', p => h`${p.name}<small>${p.hint}</small>`);
+  hover('flows-hit', p => h`${p.line}<small>${p.from} to ${p.to}: ${p.text} riders a day, both ways (model)</small>`);
   hover('xlinks-hit', p => h`${p.name}: change of line<small>${p.lines}. ${p.text}</small>`);
-  hover('corr-hit', p => h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
-  hover('lines-hit', p => h`${p.name}<small>${p.hint}</small>`);
+  const railUnder = e => S.layers.riders && map.queryRenderedFeatures(e.point, { layers: ['flows-hit'] }).length > 0;   // a rider band over a road: the band's number wins
+  hover('corr-hit', (p, e) => railUnder(e) ? null : h`${p.name}<small>${fmt.lakh(p.vol)} vehicles a day${p.rel > 0.001 ? ' · ' + (p.rel * 100).toFixed(1) + '% fewer in this plan' : ''}</small>`);
+  hover('lines-hit', p => S.layers.riders ? null : h`${p.name}<small>${p.hint}</small>`);
   hover('lakehits', p => h`${p.name}<small>${p.text}</small>`);
 
   hover('gaps-n', p => h`Gap ${p.n}: ${p.dir}<small>${p.text}</small>`);
   hover('acc-hit', p => h`${p.name}<small>${p.hint}</small>`); hover('acc-end', p => h`${p.name}<small>${p.hint}</small>`);
-  let handled = false; const pick = (layer, fn) => map.on('click', layer, e => { if (handled) return; handled = true; setTimeout(() => handled = false, 0); fn((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties); });
+  let handled = false; const pick = (layer, fn, skip = () => false) => map.on('click', layer, e => { if (handled || skip()) return; handled = true; setTimeout(() => handled = false, 0); fn((e.features.find(f => f.properties.ghost === false) || e.features[0]).properties); });
   map.on('mousemove', e => { if (!fx || !S.layers.trains) return; const c = map.getCanvas(); if (fx.trainNear(e.point.x, e.point.y)) c.style.cursor = 'pointer'; else if (c.style.cursor === 'pointer' && !map.queryRenderedFeatures(e.point).some(f => /hit|stations|works-icon|acc-|gaps-n|lakehits/.test(f.layer.id))) c.style.cursor = ''; });   // a train can be clicked
   // a click on a moving train: its line, opened at "The trains" (maker, signalling, how full through the day). Before the layer clicks, so it wins.
   map.on('click', e => { if (handled || !fx || !S.layers.trains) return; if (map.queryRenderedFeatures(e.point, { layers: ['stations', 'acc-end', 'gaps-n'] }).length) return; const t = fx.trainNear(e.point.x, e.point.y); if (!t) return;   // a station under the click wins handled = true; setTimeout(() => handled = false, 0);
@@ -187,7 +195,7 @@ async function initMap() {
   pick('stations', p => select(p.ghost ? { type: 'line', id: p.line } : { type: 'station', id: p.h }, false, true));
   const pickAcc = () => { select({ type: 'line', id: ACCESS.line }, false, true); requestAnimationFrame(() => document.querySelector('#access-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); };
   pick('acc-hit', pickAcc); pick('acc-end', pickAcc);
-  pick('lines-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('ghost-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('corr-hit', p => select({ type: 'corridor', id: p.id }, false, true));
+  pick('lines-hit', p => select({ type: 'line', id: p.id }, false, true), () => S.layers.riders); pick('flows-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('ghost-hit', p => select({ type: 'line', id: p.id }, false, true)); pick('corr-hit', p => select({ type: 'corridor', id: p.id }, false, true));
   themeMarks();   // the layers above are made with the dark map's colours; set the colours of the theme in use
 }
 
@@ -202,6 +210,10 @@ function drawLines() {
     if (!isOn(L) || L._prog < 1) ghost.push(feat(props, 'LineString', L.path.map(p => [p[1], p[0]])));
   }
   map.getSource('lines').setData(fc(on)); map.getSource('ghost').setData(fc(ghost));
+  const band = S.layers.riders, fl = [];
+  if (band) for (const l of M.links) { if (!S.sc.lineStats[l.line]) continue; const L = M.lineById[l.line], v = S.sc.linkFlow[l.i]; if (!(v > 0)) continue;
+    fl.push(feat({ id: L.id, color: L.color, w: Math.min(1.6, v / FLOW_MAX), line: L.name, from: short(M.P[l.a].name), to: short(M.P[l.b].name), text: fmt.lakh(v) }, 'LineString', slice(L.path, L._cum, l.d0, l.d1))); }
+  map.getSource('flows').setData(fc(fl)); for (const id of ['flows', 'flows-hit']) map.setLayoutProperty(id, 'visibility', band ? 'visible' : 'none');
   const NL = S.sel?.type === 'line' && M.lineById[S.sel.id]?.cat !== 'open' ? lineNature(D.nature, S.sel.id) : null, near = D.nature?.nearM;   // the lakes that the selected line touches or passes close to
   map.getSource('lakehits').setData(fc(NL ? NL.lakes.filter(w => w.at && (touches(w) || isClose(w))).map(w => feat({ name: lakeName(w), hit: touches(w),
     text: [w.over ? `${fmt.n(w.over)} m over the water` : '', w.buffer ? `${fmt.n(w.buffer)} m in its ${w.bufM} m buffer zone` : '', !touches(w) ? `within ${near} m for ${fmt.n(w.near)} m` : ''].filter(Boolean).join(', ') }, 'Point', [w.at[1], w.at[0]])) : []));
@@ -209,7 +221,7 @@ function drawLines() {
 function drawStations() {
   const f = [], xf = [], maxB = VIEW.stationMax, showR = S.layers.riders;
   for (const hb of S.sc.hubs) {
-    const L = M.lineById[hb.lines[0]], r = showR ? 2.2 + 13 * Math.sqrt(Math.min(1, hb.board / maxB)) : 3.2, sel = S.sel?.type === 'station' && S.sel.id === hb.h, multi = hb.lines.length > 1;
+    const L = M.lineById[hb.lines[0]], r = showR ? 2.2 + 5 * Math.sqrt(Math.min(1, hb.board / maxB)) : 3.2, sel = S.sel?.type === 'station' && S.sel.id === hb.h, multi = hb.lines.length > 1;
     const wf = S.layers.walk && D.stations ? stationFacts(hb.h) : null, p = { h: hb.h, name: hb.name, short: short(hb.name), board: Math.round(hb.board), color: multi ? MARK().ring : L.color, fill: multi ? MARK().fill : L.color, r9: r * 0.55, r13: r * 1.5, ghost: false, sel };
     if (wf) { p.color = GR_COL[wf.grade]; p.wk = wf.grade; }   // walking layer: the outline shows the station's walking grade
     const sp = multi ? hubSpots(M, hb) : null;
@@ -250,7 +262,7 @@ function drawAccess() {
 // Gaps: road travel that no metro line in the plan runs along (gaps.js). Worked out from the plan's model run, once for each run.
 let gapsFor = null, gapsRes = null;
 export function flyTo(lat, lng, zoom = 12.5) { if (!wide() && snap === 'full') setSnap('half'); if (map) map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), zoom), duration: 900 }); }
-export function showLayer(k, on) { S.layers[k] = on; document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer])); if (!map) return; drawGaps(); drawWalk(); drawStations(); drawLegend(); if (k === 'gaps') renderCity(); }
+export function showLayer(k, on) { S.layers[k] = on; document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer])); if (!map) return; if (k === 'riders') drawLines(); drawGaps(); drawWalk(); drawStations(); drawLegend(); if (k === 'gaps') renderCity(); }
 export const gapsReady = () => gapsFor === S.sc;
 export function gapsNow() { if (gapsFor !== S.sc) { gapsFor = S.sc; gapsRes = findGaps(M, S.sc, [...OPEN, ...[...S.chosen].filter(isLine)], 6); } return gapsRes; }
 function drawGaps() {
@@ -303,8 +315,9 @@ const ico = (svg, w) => { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
 function drawLegend() {
   const L = S.layers, ramp = 'linear-gradient(90deg,#213a5c,#2f7f8f,#e2b93b,#ff6b4a)', row = (pic, text) => h`<div class="lg"><span class="ics">${pic}</span><span>${text}</span></div>`;
   put($('#legend'), h`<details${S.legendOpen === false ? '' : ' open'}><summary>Map key</summary>
-    ${L.riders && h`${row(h`<svg width="40" height="16"><circle cx="5" cy="8" r="3" fill="#b04ad8"/><circle cx="17" cy="8" r="5" fill="#b04ad8"/><circle cx="32" cy="8" r="7" fill="#b04ad8"/></svg>`, `Circle size = boardings a day. ${MARK().word} centre = interchange.`)}
+    ${L.riders && h`${row(h`<svg width="40" height="16"><path d="M1 8 H39" stroke="#b04ad8" stroke-opacity="0.5" stroke-width="2"/><path d="M14 8 H39" stroke="#b04ad8" stroke-opacity="0.5" stroke-width="7"/><path d="M27 8 H39" stroke="#b04ad8" stroke-opacity="0.5" stroke-width="14"/><path d="M1 8 H39" stroke="#b04ad8" stroke-width="1.6"/></svg>`, `Band width = riders a day on each section of line, both ways. Point at a band for the number. Bigger dot = more boardings; ${MARK().word.toLowerCase()} centre = interchange.`)}
       ${row(h`${ico(ART.person('#ef6f6c', '#c98f62', 0), 7)}${ico(ART.person('#4f8fe8', '#a9714a', 1), 7)}${ico(ART.person('#f2c029', '#e0b08a', 0), 7)}`, 'Riders on foot. More riders, more figures. Zoom in.')}`}
+    ${!L.riders ? row(h`<svg width="40" height="16"><circle cx="9" cy="8" r="3.5" fill="#b04ad8"/><circle cx="27" cy="8" r="4" fill="${MARK().fill}" stroke="${MARK().ring}" stroke-width="1.6"/></svg>`, `Station. ${MARK().word} centre = interchange. Switch on Riders to size them by boardings.`) : ''}
     ${L.trains && row(h`${ico(ART.metroCoach('#b04ad8', false), 20)}${ico(ART.metroCoach('#b04ad8', true), 20)}`, 'One model = one train. Shorter gaps, more trains.')}
     ${L.traffic && h`${row(h`<span class="ramp" style="background:linear-gradient(90deg,#b8473f,#c9832e,#c9c13a,#39d98a)"></span>`, 'Road: red = no relief, green = 15% fewer vehicles.')}
       ${row(h`${MIX.scooter > 0 ? ico(document.documentElement.dataset.theme === 'light' ? ART.scooter('#d9534f', '#1b2027') : ART.scooter('#f2c029', '#e8edf5'), 11) : ''}${MIX.car > 0 ? ico(ART.car('#eef1f5'), 15) : ''}${MIX.auto > 0 ? ico(ART.auto(), 12) : ''}`, 'Vehicles follow the traffic and speed of each road: a normal day worked out from counts, not live traffic.')}`}
@@ -594,7 +607,7 @@ $('#layers').addEventListener('click', e => { const b = e.target.closest('button
   if (b.id === 'btn-tilt') { const p = map.getPitch() > 5; map.easeTo({ pitch: p ? 0 : 52, bearing: p ? 0 : -18, duration: 900 }); b.classList.toggle('on', !p); return; }
   const k = b.dataset.layer; S.layers[k] = !S.layers[k]; if (k === 'people' && S.layers[k]) S.layers.jobs = false; if (k === 'jobs' && S.layers[k]) S.layers.people = false;
   document.querySelectorAll('#layers [data-layer]').forEach(x => x.classList.toggle('on', S.layers[x.dataset.layer]));
-  drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawGaps(); drawWalk(); drawWorks(map); drawLegend(); buildScene(); if (k === 'gaps') renderCity(); });
+  if (k === 'riders') drawLines(); drawStations(); drawCorridors(); drawLinks(); drawGrid(); drawGaps(); drawWalk(); drawWorks(map); drawLegend(); buildScene(); if (k === 'gaps') renderCity(); });
 
 // The same world with no metro at all. One extra model run, kept until the world changes.
 let noMetroFor = null, noMetroImp = null;
