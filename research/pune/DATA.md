@@ -22,7 +22,7 @@
 |---|---|---|
 | Monthly riders, lines 1+2, Jan to Dec 2025 (lakh): 49.64 43.07 44.81 46.59 47.62 52.41 59.58 69.48 75.92 59.31 61.48 61.05 | freepressjournal.in, published 2 Jan 2026 | calendar 2025 |
 | Daily riders and revenue by line, years 2024 to 2026 selectable | official page, behind a CAPTCHA: download by hand | |
-| Inner and outer cordon traffic counts | Pune CMP, October 2024, tables 2-43 and 2-44 | 2018 counts grown to 2024 |
+| Inner and outer cordon traffic counts (traffic-cordon-counts.csv), timetable of 15 Aug 2025 (traffic.md) | Pune CMP, October 2024; official poster | 2018 counts grown to 2024; 2025 |
 
 | Station footfall (top five), network totals, Line 3 daily riders, TomTom speed | press reports and tomtom.com | 2025 to Nov 2026 (ridership.md); used only as a check |
 

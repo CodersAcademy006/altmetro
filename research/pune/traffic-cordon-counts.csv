@@ -1,0 +1,31 @@
+cordon,no,location,daily_vehicles,daily_pcu,peak_hour,peak_pcu,peak_pct,pdf_page
+inner,1,Nashik Highway - Moshi Toll Plaza,110409,114553,08.30-09.30,8492,7.4,130
+inner,2,"Near Sambhaji Chowk, Alandi Road",78891,72619,18.15-19.15,4815,6.6,130
+inner,3,Nagar Road – Janak Baba Dargah Chowk,202930,194843,09:00-10:00,5215,7.2,130
+inner,4,Solapur Road – Kawadipath Toll Plaza,97293,103853,08.30-09.30,6366,6.1,130
+inner,5,Saswad Road – Near Wadki,49620,52120,18.00-19.00,3857,7.4,130
+inner,6,Saswad - Bopdev Road- Near Singhad Nursery School,50580,47535,09.00-10.00,3570,7.5,130
+inner,7,Sinhagad Road- Near Nanded City,89403,84791,09.00-10.00,8040,9.5,130
+inner,8,NDA Academy Road - Dudane Wasti,108416,93852,08.45-09.45,8071,8.6,130
+inner,9,Mulshi Road - Near Bhugaon,60340,55612,09.30-10.30,4140,7.4,130
+inner,10,Hinjawadi Road - Shivaji Chowk,216784,199424,09.30-10.30,9312,9.0,130
+inner,11,Old Mumbai Highway - Dehu Road Toll Plaza,78902,84448,17.30-18.30,5581,6.6,130
+inner,12,Talwade Road- Near Talwade MIDC Junction,119070,118396,08.30-09.30,8895,7.5,130
+inner,13,Katraj - Satara Road- Near Mangdewadi,67207,67801,18.15-19.15,4628,6.8,130
+inner,14,Sus road - Near Sus Village,42604,38973,09.00-10.00,3560,9.1,130
+inner,15,Nande-Balewadi Road - Near Hinjawadi Police Chowk,24845,21658,11.30-12.30,1807,8.3,130
+inner,16,Manjari Road - Near Mula Mutha River Bridge,27017,25490,09.15-10.15,2184,8.6,130
+inner,17,Nirgudi-Lohegaon Road-Near CS Maharaj Statue,2218,2147,11.15-12.15,175,8.2,130
+inner,18,Lohegaon- Wagholi Road - Near Yojana Nagar,23377,22477,09.00-10.00,2010,8.9,130
+outer,1,"Khed Shivapur Toll Plaza, Satara Road",138868,159785,08:45-09:45,10427,6.5,131
+outer,2,Saswad - Jejuri Road and Indraprastha Road Junction,60361,61619,18:00-19:00,4388,7.1,131
+outer,3,Solapur Highway- Patas Toll Plaza,64635,86254,18:00-19:00,5113,5.9,131
+outer,4,Nagar Road - Shirur,98083,116201,16:00-17:00,6398,5.5,131
+outer,5,Nashik Highway- Peth,73618,80740,17:15-18:15,5009,6.2,131
+outer,6,Mumbai-Pune Exp.- Lonavala Toll Plaza,10968,29729,03:45-04:45,2240,7.5,131
+outer,7,Mumbai - Pune Highway (Lonavala),32317,37295,10:00-11:00,2328,6.2,131
+outer,8,"Vile - Bhagad MIDC, Mulshi Road",6251,7069,09:45-10:45,515,7.3,131
+outer,9,Nirvi - Nhavare Road,5525,4798,16:00-17:00,381,7.9,131
+outer,10,Kedgaon - Supa Road,15157,17946,09:00-10:00,1246,6.9,131
+outer,11,Uruli Kanchan- Jejuri Road,6330,7890,17:45-18:45,613,7.8,131
+outer,12,Velhe Budruk Village Road,2714,2540,11:00-12:00,252,9.9,131
