@@ -25,11 +25,12 @@ for e in osm('landuse')[0]:   # each corner of a land use outline adds a share, 
     for p in g: add(p['lat'], p['lon'], total/len(g))
 JOBS_PER_PERSON, LOCAL_SHARE = 0.44, 0.5   # 45.69 lakh jobs / 103.78 lakh people, CMP 2024 tables 2-66 and 2-69
 tj = JOBS_PER_PERSON*pop.sum(); jobs = LOCAL_SHARE*tj*pop/pop.sum() + (1-LOCAL_SHARE)*tj*attr/attr.sum()
-ZS = 5; zones = []; cell_zone = np.full((rows, cols), -1, int); rr, cc = np.mgrid[0:rows, 0:cols]
+# ZS: zone size in population cells of about 540 m
+ZS = int(os.environ.get('ZS', 5)); zones = []; cell_zone = np.full((rows, cols), -1, int); rr, cc = np.mgrid[0:rows, 0:cols]
 for r0 in range(0, rows, ZS):
     for c0 in range(0, cols, ZS):
         s = (slice(r0, r0+ZS), slice(c0, c0+ZS)); w = pop[s]+jobs[s]
-        if pop[s].sum() < 2500 and jobs[s].sum() < 1500: continue
+        if pop[s].sum() < 100*ZS*ZS and jobs[s].sum() < 60*ZS*ZS: continue
         cell_zone[s] = len(zones); zones.append([round(float(N-((rr[s]+.5)*w).sum()/w.sum()*dy), 5), round(float(W+((cc[s]+.5)*w).sum()/w.sum()*dx), 5), round(float(pop[s].sum())), round(float(jobs[s].sum()))])
 Z = len(zones)
 SPEED = {'motorway': 45, 'trunk': 24, 'primary': 20, 'secondary': 17}   # assumed peak km/h
@@ -65,7 +66,7 @@ for c in json.load(open(f'{R}/corridors.json')):
     far = lambda s: int(np.argmax(np.where(part == part[start], np.nan_to_num(dijkstra(G, indices=s), posinf=-1), -1)))
     a = far(start); d, pred = dijkstra(G, indices=a, return_predecessors=True); z = far(a); path = [z]
     while path[-1] != a: path.append(int(pred[path[-1]]))
-    for u, v in zip(path, path[1:]): on_edge[(min(ids[u], ids[v]), max(ids[u], ids[v]))] = len(corridors)
+    for u, v in sub_e: on_edge[(min(u, v), max(u, v))] = len(corridors)   # every piece, so both sides of a divided road count
     corridors.append(dict(id=c['id'], name=c['name'], volIn=c['volIn'], volOut=c['volOut'], q='C', note=c['note'], km=round(float(d[z]), 2), path=[list(coords[ids[k]]) for k in path], outer=False))
     print('corridor', c['id'], key, round(float(d[z]), 2), 'km')
 json.dump(corridors, open(f'{R}/corridors_built.json', 'w'), separators=(',', ':'))
@@ -88,8 +89,9 @@ for o in range(Z):
             if e in on_edge: hit[on_edge[e]] = hit.get(on_edge[e], 0)+E[e][1]
             u = p
         main = sorted(hit, key=hit.get, reverse=True)[:2]
-        if main: C1[o, z] = main[0]
-        if len(main) > 1: C2[o, z] = main[1]
+        pack = lambda i: (i << 11) | min(2047, round(hit[i]*20))   # road number and km on it, as src/model.js reads them
+        if main: C1[o, z] = pack(main[0])
+        if len(main) > 1: C2[o, z] = pack(main[1])
         T[o, z] = t[near[z]]+acc[o]+acc[z]; Dk[o, z] = max(km(*zones[o][:2], *zones[z][:2]), along(near[z])+(acc[o]+acc[z]-4)*14/60)
 T = (T+T.T)/2; Dk = (Dk+Dk.T)/2
 assert np.isfinite(T).all()

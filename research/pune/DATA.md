@@ -84,6 +84,12 @@ The model has the busier line the wrong way round. The pack also has all 23 Pink
 - Road speeds near the lines are alike (15.6 to 16.4 km/h), so they do not explain the split.
 - All six counted roads get 0 to 1,000 vehicles in the model against 21,000 to 108,000 counted.
 
+## Zone size test and road-table fix, 4 Dec 2026
+- Finer zones (503 instead of 190, `ZS=3 python3 scripts/pune_zones.py`) left the split as it was (Purple 231,000, Aqua 79,000): coarse zones are not the cause.
+- Bug fixed: skim.bin held only the road number for counted roads, without the km on it. Both sides of divided roads now count.
+- After the fix the model still has far less traffic than counted: Hinjawadi 0, Nagar Road 5,000, Sinhagad Road 1,000, Saswad Road 2,000,
+  Mulshi Road 5,000, Sus Road 0, against 108,000, 101,000, 45,000, 25,000, 30,000 and 21,000. Cause not found.
+
 ## City tables from the mobility plan (cmp-tables.txt, 103 tables, extracted by script, unchecked)
 People, jobs, income, vehicle ownership, trips, land use, PMPML and state bus riders, rail commuters, vehicle registrations,
 accidents, road length by width/lanes/footpath, traffic counts, speeds, parking, pedestrians, bus terminals, air quality.
