@@ -24,11 +24,13 @@
 | Daily riders and revenue by line, years 2024 to 2026 selectable | official page, behind a CAPTCHA: download by hand | |
 | Inner and outer cordon traffic counts | Pune CMP, October 2024, tables 2-43 and 2-44 | 2018 counts grown to 2024 |
 
+| Station footfall (top five), network totals, Line 3 daily riders, TomTom speed | press reports and tomtom.com | 2025 to Nov 2026 (ridership.md); used only as a check |
+
 ## Line opening dates (Wikipedia summary, not verified)
 Purple and Aqua first sections 6 Mar 2022; more sections 1 Aug 2023, 6 Mar 2024, 29 Sep 2024; Pink first section 2026.
 
 ## Not available publicly (as far as searched)
-Station-wise boardings and exits (monthly or hourly), station-to-station trips, loads by section, road traffic counts by corridor segment (cordon points only).
+Complete station-wise boardings and exits (only a top-five survey and festival figures), station-to-station trips, loads by section, road traffic counts by corridor segment (cordon points only).
 These need the RTI replies.
 
 ## Assumed, not data
