@@ -1,0 +1,56 @@
+# Downloaded from punemetrorail.org
+
+| file | bytes | sha256 | url |
+|---|---|---|---|
+| Standard-Specification-and-Guidelines-for-Urban.pdf | 1244821 | 7c6a867bed409a2f2c22654383533c84ad6bd7a3c1f9ee66f6b433653e445833 | https://www.punemetrorail.org/download/Standard-Specification-and-Guidelines-for-Urban.pdf |
+| _ESIA_AND_ESMP_FOR_SWARGATE-KATRAJ_PHASE_1_SOUTH_EXTN._.pdf | 53740469 | be4d02f480472994ed30cac5511ec71391de1deba496da5143093e51ac9942a3 | https://www.punemetrorail.org/download/(ESIA)%20AND%20(ESMP)%20FOR%20SWARGATE-KATRAJ%20(PHASE%201%20SOUTH%20EXTN.).pdf |
+| 20250313163129.pdf | 975850 | 2727cc11258d6e18551ba03d2253b1ab46721a269895804433124975cb1448a4 | https://www.punemetrorail.org/download/20250313163129.pdf |
+| ANNUAL_RETURN_2022-23.pdf | 4044220 | 467d184593d1ea7d7278ed3594fa16428ee1f5a410bddf5dffeddeeb4e5ed82f | https://www.punemetrorail.org/download/ANNUAL%20RETURN%202022-23.pdf |
+| ANNUAL_REPORT_19_20.pdf | 15883080 | 090cbe8103c2e4c3a1e3402a92719ca51743b33d73042db4da29b68e048f6b6b | https://www.punemetrorail.org/download/ANNUAL_REPORT_19_20.pdf |
+| Annual_Report_18_19.pdf | 68805923 | 3f1d9602f63edce15874155663b4adb5fca9dedac9885d58d3f54e54ac35da08 | https://www.punemetrorail.org/download/Annual_Report_18_19.pdf |
+| CLIMATE_RISK_AND_VULNERABILITY_ASSESSMENT_REPORT.pdf | 2677146 | c75c712ec2aeb326ee53ffc99bcb50c463528e9c3d602b3258da082526393bec | https://www.punemetrorail.org/download/CLIMATE_RISK_AND_VULNERABILITY_ASSESSMENT_REPORT.pdf |
+| DPR01.pdf | 86098078 | 90370a726cc04d8b18ee53929b9df7f750e309612a724ae67608427ada112bd4 | https://www.punemetrorail.org/download/DPR01.pdf |
+| DRAFT_EIA_AND_EMP_SWARGATE_-KATRAJ_SOUTH_EXTENSION_WATERMARK.pdf | 75680773 | a82be1ae70a82ac8409122b6481fddfbbaee163336cb2ff7d9a3a7eb646a4da3 | https://www.punemetrorail.org/download/DRAFT%20EIA%20AND%20EMP%20SWARGATE%20-KATRAJ%20(SOUTH%20EXTENSION)WATERMARK.pdf |
+| DRAFT_EIA_NORTH_EXTENSION_PCMC_TO_NIGDI_FOR_SUGGESTION.pdf | 75214786 | 243726a13c68d84318b9905cf576075dc8f665337f946908f35ae5e9d78abc67 | https://www.punemetrorail.org/download/DRAFT%20EIA%20NORTH%20EXTENSION%20PCMC%20TO%20NIGDI%20FOR%20SUGGESTION.pdf |
+| ESIA_AND_ESMP-PCMC-NIGIDI_CORRIDOR.pdf | 60419245 | 007b0ab53606bff60b727c1b800b79e92a9fbd3e51c29a332ce6fddcee69cccf | https://www.punemetrorail.org/download/ESIA_AND_ESMP-PCMC-NIGIDI_CORRIDOR.pdf |
+| EXECUTIVE_SUMMARY_IN_MARATHI_PCMC-NIGDI_CORRIDOR_.pdf | 199643 | 345aa4f814b31da84e5dfdff2a63e01bcac72b2a9a3bd63972dce78e2bf67719 | https://www.punemetrorail.org/download/EXECUTIVE%20SUMMARY%20IN%20MARATHI%20(PCMC-NIGDI%20CORRIDOR).pdf |
+| EXECUTIVE_SUMMARY_OF_ESIA_AND_ESMP_IN_MARATHI_SWARGATE-KATRAJ_.pdf | 177052 | 63bb6952da21907cbf50e8b8b6dee07ced438761bf6ed6ad0ec569a5f782c8c4 | https://www.punemetrorail.org/download/EXECUTIVE%20SUMMARY%20OF%20ESIA%20AND%20ESMP%20IN%20MARATHI%20(SWARGATE-KATRAJ).pdf |
+| Form_MGT-7_signed.pdf | 5278 | b656dc1e6b9873296a558a4cf4d89c53c3bb953ff7ccc73b27e8e19f474b105a | https://www.punemetrorail.org/download/Form_MGT-7_signed.pdf |
+| Form_MGT_7_signed.pdf | 2166171 | cf1245fda3cda46c7002df6fce992c8cbcf24634584e932b6dcdaafe912ec8d0 | https://www.punemetrorail.org/download/Form_MGT_7_signed.pdf |
+| Guidelines_for_NOC.pdf | 387927 | 7b7943581f9aa951cceb083c9d6d42eeecc10307626cf999699185cedcff04ed | https://www.punemetrorail.org/download/Guidelines%20for%20NOC.pdf |
+| Line_4_Kharadi-Khadakwasla_with_Line_4A_NalStop_Warje_ManikBaug_DPR-alongwith_Supplementary_Document.pdf | 137310307 | 712cd9fec699de97f63d4c0d6a16877e5e04a648c706a0719d6f1008cbf4898c | https://www.punemetrorail.org/download/Line%204%20Kharadi-Khadakwasla_with_Line_4A_NalStop_Warje_ManikBaug_DPR-alongwith_Supplementary_Document.pdf |
+| MAHA_METRO_ANNUAL_REPORT_2024_25_ENG.pdf | 95358716 | cf442c24e22db2fac3e92c618e394d3879d96724fa477dcca0489131084c3a2c | https://www.punemetrorail.org/download/MAHA%20METRO_ANNUAL%20REPORT%202024%2025_ENG.pdf |
+| METRO-Annual_report-2022-23.pdf | 103707589 | a57aa80230336d5f6f80f12faa147addddafe6098eef2758011d441fc96dabc7 | https://www.punemetrorail.org/download/METRO-Annual%20report-2022-23.pdf |
+| METRO-Annual_report-2023-24.pdf | 107904836 | 2512d562322379101aecfa71c96d74d1eeeba56932ca228e5348a2fa29148137 | https://www.punemetrorail.org/download/METRO-Annual%20report-2023-24.pdf |
+| Notice-for-NOC.pdf | 1618733 | 2b5820a18a23562c088b94828bafa4e6e985f9a8bba8f718899e0fd7320e33b4 | https://www.punemetrorail.org/download/Notice-for-NOC.pdf |
+| PCMC-NIGDI_RESETTLEMENT_ACTION_PLAN.pdf | 8676754 | 0a9cd120cda0c0b42e7144099bea0a4ed77ea8c9a3a9d8ee2a2e93b9a50c0f29 | https://www.punemetrorail.org/download/PCMC-NIGDI%20RESETTLEMENT%20ACTION%20PLAN.pdf |
+| PCMC-Nigdi_Revised_updated.pdf | 41265745 | b3cda0388d95bc8217f38caaad7042f719462c0ff78f08095ccfbc9b55034aa1 | https://www.punemetrorail.org/download/PCMC-Nigdi_Revised_updated.pdf |
+| Post_EC_Compliance_for_Swargate_MMITH.pdf | 4246750 | 27bb5168dacddf5bf01771f165af6d943ac92c99ebb46e8e1a99007a79835c45 | https://www.punemetrorail.org/download/Post%20EC%20Compliance%20for%20Swargate%20MMITH.pdf |
+| Procedure_for_NOC.pdf | 167078 | e9b8da97b7722deac084b899aa8e9f24dcc33fb93661e76301d1b90357f063a1 | https://www.punemetrorail.org/download/Procedure%20for%20NOC.pdf |
+| Procurement_Plan_Pune_Projects.pdf | 387453 | 332760a730530a442b76254aee982962f9842b4001304b412b892904ddea50aa | https://www.punemetrorail.org/download/Procurement%20Plan%20Pune%20Projects.pdf |
+| Pune_Metro_SIA_Report.pdf | 20966356 | 3ad76f987de31355bda5df8b209367583ef20c514c03fd534b3e5f3f2fac2b72 | https://www.punemetrorail.org/download/Pune%20Metro%20SIA%20Report.pdf |
+| PuneMetro-DPR.pdf | 26214400 | d8485f73ab73eaf7b2dd9cb96088a30ee21f3816fb315f81f7f605a0953644ee | https://www.punemetrorail.org/download/PuneMetro-DPR.pdf |
+| PuneMetro_ESIA_ESMP.pdf | 28561359 | c35c813d665c9e7f6ccb63d57714ea1c1e25be4cd368b148b8c575b0ce868a96 | https://www.punemetrorail.org/download/PuneMetro_ESIA_ESMP.pdf |
+| PuneMetro_RAP.pdf | 3261137 | 50c90cf857e4dfc24a2253267350b2d8ef07817f0f367614b3da960482638cad | https://www.punemetrorail.org/download/PuneMetro_RAP.pdf |
+| RAP_Addendum-Civil_Court.pdf | 6965356 | fa36943fdb984182d7cee84e405f1fad1f163c64344402681e20cfbb6994ea87 | https://www.punemetrorail.org/download/RAP_Addendum-Civil%20Court.pdf |
+| RESETTLEMENT_POLICY_FRAMEWORK_PCMC-NIGDI_SWARGATE-KATRAJ_.pdf | 16026913 | ab80b57a79993aa07b9a09a671d28c572cb120596847a88b83f9ce2372993125 | https://www.punemetrorail.org/download/RESETTLEMENT%20POLICY%20FRAMEWORK%20(PCMC-NIGDI%20%20SWARGATE-KATRAJ).pdf |
+| Resettlement_Policy_Framework.pdf | 12903209 | 994294955934b93d24ba234a3ee555003609f7616e46249206637d91a90c731a | https://www.punemetrorail.org/download/Resettlement%20Policy%20Framework.pdf |
+| STAKEHOLDER_ENGAZEMENT_PLAN.pdf | 5016507 | 1b1d06d4710eb06442df8386083bbb5283686192eaf052e571f5174ae88f2137 | https://www.punemetrorail.org/download/STAKEHOLDER_ENGAZEMENT_PLAN.pdf |
+| SWARGATE-KATRAJ_RESETTLEMENT_ACTION_PLAN.pdf | 23848550 | 4792821877f6d68b444e287dc789bbbc26e46dd515d8a59721924d743769ecf6 | https://www.punemetrorail.org/download/SWARGATE-KATRAJ%20RESETTLEMENT%20ACTION%20PLAN.pdf |
+| Six_monthly-Post-EC-Compliance-to-CPCB-for-the-period-April-2025-to-Sept-2025-Swargate-multi-modal-transit_hub.pdf | 6860262 | b7211f114060cb5145d6cfdd2fae417dff18f57546a17124cf58f8781a7b8af1 | https://www.punemetrorail.org/download/Six_monthly-Post-EC-Compliance-to-CPCB-for-the-period-April-2025-to-Sept-2025-Swargate-multi-modal-transit%20hub.pdf |
+| Swargate_MMTH_SIA_MH_INFRA_pages.pdf | 226271 | 388ef0d586494728d7ced4ef9b8d50d88897b003d1af1ff34f53cbd30900d502 | https://www.punemetrorail.org/download/Swargate%20MMTH_SIA_MH_INFRA_pages.pdf |
+| Swargate-Katraj_DPR.pdf | 25488563 | ab5a2a001971b4104b770cf93b2d9337327259e5acef91f135d5fc1bc4519752 | https://www.punemetrorail.org/download/Swargate-Katraj%20DPR.pdf |
+| Team_of_Maha_Metro_Pune_Metro_.pdf | FAILED |  | https://www.punemetrorail.org/download/Team%20of%20Maha%20Metro(Pune%20Metro).pdf |
+| Updation_of_CMP_for_PMR.pdf | 43268498 | efc2f6dc3dc0b36997b178e8b33c49273aa5b4b708aeeecb42487fd28e9f545c | https://www.punemetrorail.org/download/Updation%20of%20CMP%20for%20PMR.pdf |
+| annual-report-2021-22.pdf | 11050235 | 3590865a646640fa7f1b10045553e75eb6fd246ce627945cf004d4f85000f0dc | https://www.punemetrorail.org/download/annual-report-2021-22.pdf |
+| annual_report_202021.pdf | 26440873 | 87c7ebeb3db0d100384f16bed88f7d98941ed9c327286b30ab5176ec220c1d9c | https://www.punemetrorail.org/download/annual_report_202021.pdf |
+| RAP_PCMC_NIGDI_DRAFT_-1_-_03.09.24.pdf | 4773773 | 526914f591ed8d906b407f163c65c821cf7f10572721cab79e7d4254d71e4d9a | https://www.punemetrorail.org/download/policies/RAP_PCMC_NIGDI_DRAFT%20-1%20-%2003.09.24.pdf |
+| RPF_Pune_Metro_Extension_Draft-1_14082024.pdf | 3216753 | 256ac155773963e5d296cc693555f2a0e59fbe6259d67b300bc3fcbb27239888 | https://www.punemetrorail.org/download/policies/RPF%20Pune%20Metro_Extension%20Draft-1_14082024.pdf |
+| Resettlement_Action_Plan_RAP_For_South_extension_Swargate_to_Katraj_.pdf | 3258038 | 1b8a83630ea7cae178e9d03e32078f1f9fa3c4893dbd7f81830e4bb6489f188c | https://www.punemetrorail.org/download/policies/Resettlement%20Action%20Plan%20(%20RAP)%20For%20South%20extension%20(Swargate%20to%20Katraj).pdf |
+| publicnotice.pdf | 400696 | 867f72115283cef94e2bbea454f9e8a4a583605fbd701dc420992cde7bba9368 | https://www.punemetrorail.org/download/publicnotice.pdf |
+| Time-Tebal-new-1.pdf | 74196 | 767b9e3638b90db54323a4b99bd73b0f951e10872c281efbae40c8b7555f49ea | https://www.punemetrorail.org/download/zoom/Time-Tebal-new-1.pdf |
+| Time-Tebal-new-2.pdf | 73485 | e3f0af9205706be8b0d8a58beeb96ef28c80e71eedd986edb953b09601ef55f1 | https://www.punemetrorail.org/download/zoom/Time-Tebal-new-2.pdf |
+| office_address.pdf | 72944 | 52622234a88ff4ef6de3f3d3f69f4c977022ac66ef74d9441d3cbfb64449875c | https://www.punemetrorail.org/download/zoom/office_address.pdf |
+| onepunepop.pdf | 80577 | 361fb67b06fe45bb6083ef4f857ed6c4bb15babce2a84ca03207f18f6ca79a40 | https://www.punemetrorail.org/download/zoom/onepunepop.pdf |
+| route-map.pdf | 158035 | d03c0eacae5d69dfebc151926bed2fb6160ce89d6f1141b1bb9af70a992bc23d | https://www.punemetrorail.org/download/zoom/route-map.pdf |
+| tarif-chartCOW.pdf | 194745 | b152db2ca8d21e94d7e7fc09619f0e13d81c99de1b4f713d30450f956fe8f045 | https://www.punemetrorail.org/download/zoom/tarif-chartCOW.pdf |
