@@ -1,0 +1,68 @@
+[
+ {
+  "id": "hinjawadi",
+  "name": "Hinjawadi Road, Shivaji Chowk",
+  "at": [
+   18.59133,
+   73.73896
+  ],
+  "volIn": 108392,
+  "volOut": 108392,
+  "note": "216,784 vehicles a day, both ways (Pune mobility plan, October 2024, table 2-43). Split by direction assumed equal. Place on the map set by hand."
+ },
+ {
+  "id": "nagar_road",
+  "name": "Nagar Road, Janak Baba Dargah Chowk",
+  "at": [
+   18.56548,
+   73.94404
+  ],
+  "volIn": 101465,
+  "volOut": 101465,
+  "note": "202,930 vehicles a day, both ways (Pune mobility plan, October 2024, table 2-43). Split by direction assumed equal. Place on the map set by hand."
+ },
+ {
+  "id": "sinhagad_road",
+  "name": "Sinhagad Road near Nanded City",
+  "at": [
+   18.45718,
+   73.80287
+  ],
+  "volIn": 44701,
+  "volOut": 44702,
+  "note": "89,403 vehicles a day, both ways (Pune mobility plan, October 2024, table 2-43). Split by direction assumed equal. Place on the map set by hand."
+ },
+ {
+  "id": "saswad_road",
+  "name": "Saswad Road near Wadki",
+  "at": [
+   18.43002,
+   73.98075
+  ],
+  "volIn": 24810,
+  "volOut": 24810,
+  "note": "49,620 vehicles a day, both ways (Pune mobility plan, October 2024, table 2-43). Split by direction assumed equal. Place on the map set by hand."
+ },
+ {
+  "id": "mulshi_road",
+  "name": "Mulshi Road near Bhugaon",
+  "at": [
+   18.50001,
+   73.75011
+  ],
+  "volIn": 30170,
+  "volOut": 30170,
+  "note": "60,340 vehicles a day, both ways (Pune mobility plan, October 2024, table 2-43). Split by direction assumed equal. Place on the map set by hand."
+ },
+ {
+  "id": "sus_road",
+  "name": "Sus Road near Sus village",
+  "at": [
+   18.55367,
+   73.75273
+  ],
+  "volIn": 21302,
+  "volOut": 21302,
+  "note": "42,604 vehicles a day, both ways (Pune mobility plan, October 2024, table 2-43). Split by direction assumed equal. Place on the map set by hand."
+ }
+]

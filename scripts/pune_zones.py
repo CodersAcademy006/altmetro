@@ -48,6 +48,28 @@ Gt = mat(0); _, lab = connected_components(Gt, directed=False); big = np.flatnon
 xy = np.array(coords)[big]; near = []; acc = []
 for la, lo, _, _ in zones:
     d = np.hypot((xy[:, 0]-la)*KY, (xy[:, 1]-lo)*KX); k = int(d.argmin()); near.append(int(big[k])); acc.append(float(d[k])*1.3/14*60+2)
+# ---- counted roads: about 1.5 km each way of the mapped road nearest each count point (research/pune/corridors.json)
+ways = [([(round(p['lat'], 5), round(p['lon'], 5)) for p in e['geometry']], e['tags']) for e in osm('roads')[0]]
+corridors, on_edge = [], {}
+for c in json.load(open(f'{R}/corridors.json')):
+    at = c['at']; gap = lambda w: min(km(*at, *p) for p in w[0])
+    best = min(ways, key=gap); assert gap(best) < 0.8, c['id']
+    key = best[1].get('ref') or best[1].get('name'); same = [w for w in ways if w is best or (key and (w[1].get('ref') or w[1].get('name')) == key)]
+    sub_e = {}
+    for g, _ in same:
+        for a, b in zip(g, g[1:]):
+            if a != b and km(*at, *a) < 1.5 and km(*at, *b) < 1.5: sub_e[(nodes[a], nodes[b])] = km(*a, *b)
+    ids = sorted({x for e in sub_e for x in e}); ix = {x: k for k, x in enumerate(ids)}
+    G = csr_matrix(([*sub_e.values()]*2, ([ix[a] for a, b in sub_e]+[ix[b] for a, b in sub_e], [ix[b] for a, b in sub_e]+[ix[a] for a, b in sub_e])), shape=(len(ids), len(ids)))
+    _, part = connected_components(G, directed=False); start = int(np.argmin([km(*at, *coords[x]) for x in ids]))
+    far = lambda s: int(np.argmax(np.where(part == part[start], np.nan_to_num(dijkstra(G, indices=s), posinf=-1), -1)))
+    a = far(start); d, pred = dijkstra(G, indices=a, return_predecessors=True); z = far(a); path = [z]
+    while path[-1] != a: path.append(int(pred[path[-1]]))
+    for u, v in zip(path, path[1:]): on_edge[(min(ids[u], ids[v]), max(ids[u], ids[v]))] = len(corridors)
+    corridors.append(dict(id=c['id'], name=c['name'], volIn=c['volIn'], volOut=c['volOut'], q='C', note=c['note'], km=round(float(d[z]), 2), path=[list(coords[ids[k]]) for k in path], outer=False))
+    print('corridor', c['id'], key, round(float(d[z]), 2), 'km')
+json.dump(corridors, open(f'{R}/corridors_built.json', 'w'), separators=(',', ':'))
+C1 = np.full((Z, Z), 0xFFFF, int); C2 = C1.copy()
 T = np.zeros((Z, Z)); Dk = np.zeros((Z, Z))
 for o in range(Z):
     t, pred = dijkstra(Gt, directed=False, indices=near[o], return_predecessors=True)
@@ -59,10 +81,20 @@ for o in range(Z):
         return dist[path[0]] if path else dist[u]
     for z in range(Z):
         if z == o: T[o, z] = acc[o]; Dk[o, z] = 0.9; continue
+        u, hit = near[z], {}
+        along(u)
+        while u != near[o]:
+            p = int(pred[u]); e = (min(p, u), max(p, u))
+            if e in on_edge: hit[on_edge[e]] = hit.get(on_edge[e], 0)+E[e][1]
+            u = p
+        main = sorted(hit, key=hit.get, reverse=True)[:2]
+        if main: C1[o, z] = main[0]
+        if len(main) > 1: C2[o, z] = main[1]
         T[o, z] = t[near[z]]+acc[o]+acc[z]; Dk[o, z] = max(km(*zones[o][:2], *zones[z][:2]), along(near[z])+(acc[o]+acc[z]-4)*14/60)
 T = (T+T.T)/2; Dk = (Dk+Dk.T)/2
 assert np.isfinite(T).all()
 with open(f'{R}/skim.bin', 'wb') as f:
-    f.write(b'MLSK'+np.uint32(Z).tobytes()); f.write(np.minimum(65535, np.round(T*20)).astype('<u2').tobytes()); f.write(np.minimum(65535, np.round(Dk*50)).astype('<u2').tobytes()); f.write(np.full(2*Z*Z, 0xFFFF, '<u2').tobytes())
+    f.write(b'MLSK'+np.uint32(Z).tobytes()); f.write(np.minimum(65535, np.round(T*20)).astype('<u2').tobytes()); f.write(np.minimum(65535, np.round(Dk*50)).astype('<u2').tobytes()); f.write(C1.astype('<u2').tobytes()); f.write(C2.astype('<u2').tobytes())
 json.dump(dict(osm_as_of=stamp, n=Z, zones=zones, cellZone=cell_zone.flatten().tolist(), jobs=[int(round(v)) for v in jobs.flatten()]), open(f'{R}/zones.json', 'w'), separators=(',', ':'))
+print('zone pairs on a counted road', int((C1 != 0xFFFF).sum()), 'of', Z*Z)
 print('people', round(pop.sum()), 'jobs', round(jobs.sum()), 'zones', Z, 'road nodes', n, 'in main network', len(big), 'mean peak min', round(float(T.mean()), 1))

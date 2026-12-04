@@ -43,7 +43,7 @@ for (const [id, name, from, end, color, status] of [['1a', 'Purple: PCMC to Bhak
   lines.push({ id: 'x' + id, name, color, cat: 'plan', km: +d.toFixed(1), stations, path: pts.map(p => [p[1], p[2]]), through: from, status, route: name, cost: COST[id], origin: 'official', note: 'Rough shape. Status from Wikipedia, not checked with Maha Metro. Cost from the project report; price years differ between lines.', sources: ['https://en.wikipedia.org/wiki/Pune_Metro', 'https://www.openstreetmap.org/copyright'] });
 }
 
-const data = { built: new Date().toISOString().slice(0, 10), lines, corridors: [],
+const data = { built: new Date().toISOString().slice(0, 10), lines, corridors: json('corridors_built.json'),
   pop: { north, west, dy: DY, dx: DX, rows, cols, cells, g, // central: CMP population of the study area (table 2-66), interpolated to 2026, 2036, 2046. low and high: 0.7 and 1.3 times it, assumed.
     proj: Object.fromEntries([['low', 0.7], ['central', 1], ['high', 1.3]].map(([k, m]) => [k, [[2026, 0], [2036, +(0.278 * m).toFixed(3)], [2046, +(0.567 * m).toFixed(3)]]])), base: { year: 2026, city: cells.reduce((a, b) => a + b, 0) } },
   zones: { n: Z, zones, cellZone, jobs } };
