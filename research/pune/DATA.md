@@ -73,6 +73,17 @@ Pink at about 2.25 lakh a day against 40,000 to 50,000 in press reports.
 Medians are taken column by column, so lines need not add up to the total. Model boardings count a change twice, so they are not the same unit as the counted rides.
 The model has the busier line the wrong way round. The pack also has all 23 Pink stations open; press reports say fewer (17 from 4 Nov, 19 from 25 Nov 2026, not checked with the operator).
 
+## Changes and demand trace, 4 Dec 2026
+- city.json `unvalidated`: ratings, grade, cost per new rider, train advice and loads hidden; crowding legend says simulated.
+- Pink Line: 19 stations in the pack. Left out: Baner Gaon, Baner Pashan Link Road, Bhosalenagar - RBI, Shivajinagar
+  (Wikipedia "Pink Line (Pune Metro)" station table, read 4 Dec 2026; not checked with the operator).
+- Trace (`node scripts/pune_trace.mjs`): the Purple excess sits at the northern stations. PCMC to Khadki stations get
+  14,000 to 22,000 boardings each with 6,000 to 37,000 people at the station, and the largest flows are short hops among them.
+  Purple to Purple journeys are 152,000 of 248,000 with Pink off. Only 3 of the 190 zones lie within 1.5 km of the 8 northern
+  stations, so coarse zones are a suspect; not yet tested.
+- Road speeds near the lines are alike (15.6 to 16.4 km/h), so they do not explain the split.
+- All six counted roads get 0 to 1,000 vehicles in the model against 21,000 to 108,000 counted.
+
 ## City tables from the mobility plan (cmp-tables.txt, 103 tables, extracted by script, unchecked)
 People, jobs, income, vehicle ownership, trips, land use, PMPML and state bus riders, rail commuters, vehicle registrations,
 accidents, road length by width/lanes/footpath, traffic counts, speeds, parking, pedestrians, bus terminals, air quality.

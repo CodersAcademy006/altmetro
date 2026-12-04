@@ -1,7 +1,7 @@
 // Panels: city summary, selected item, missions, the World controls, and the data + model page.
 // Words and numbers that belong to one city come from its pack (core.js: CITY, TEXT, NAMES). The rest is the same for every city.
 import { h, put, $ } from './dom.js';
-import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB, PATHS, YEARS, YEAR0, YEAR1, growthOf, peopleIn, cap, ACCESS, ACC, MEASURES, isMeasure, isLine } from './core.js';
+import { S, M, D, PAR, WORLD0, CITY, CAL, fmt, short, NAMES as N, TEXT, HAS_SUB, PATHS, YEARS, YEAR0, YEAR1, growthOf, peopleIn, cap, ACCESS, ACC, MEASURES, isMeasure, isLine, UNVAL } from './core.js';
 import { tagFor, ratingOf, toggle, select, setWorld, setCostBasis, isToday, liveRoad, gapsNow, gapsReady, flyTo, showLayer } from './app.js';
 import { fill } from './city.js';
 import { stateOf, PAST } from './roadworks.js';
@@ -19,7 +19,7 @@ const roadName = n => { for (const [a, b] of CITY.roadShort || []) n = n.replace
 
 // ------------------------------------------------------------------ grade
 export function grade() {
-  const im = S.imp; if (!S.chosen.size || im.dJ <= 0 || !im.costPerRider) return null;
+  const im = S.imp; if (UNVAL || !S.chosen.size || im.dJ <= 0 || !im.costPerRider) return null;
   const GR = { densityShare: 0.45, valueCost: 0, ...(CITY.grade || {}) };   // a full score needs this share of today's riders per km, and at most this cost for each new rider
   const density = Math.min(1, im.ridersPerKm / (GR.densityShare * S.refRpk)), value = GR.valueCost ? Math.min(1, GR.valueCost / im.costPerRider) : density, score = Math.round(50 * density + 50 * value);
   const g = score >= 80 ? 'A' : score >= 65 ? 'B' : score >= 50 ? 'C' : score >= 35 ? 'D' : 'E';
@@ -68,10 +68,10 @@ export function renderCity() {
       <div class="keys"><span><i style="background:#b04ad8"></i>${sc.subUsers > 0 ? `${N.Rail} and ${N.sub}` : N.Rail} ${pc(sh.metro, 1)}</span><span><i style="background:#4f8fe8"></i>Bus ${pc(sh.bus, 1)}</span><span><i style="background:#8a93a3"></i>${cap(PAR.vehicles.map(v => v.label || v.key).join(', '))} ${pc(sh.priv, 1)}</span></div>
       ${any && im.dJ > 0 ? h`<p class="note">Of the riders your lines add, ${pc(im.fromBus)} come from buses and ${pc(1 - im.fromBus)} from private vehicles.</p>` : h`<p class="note">All trips in the map area, about ${fmt.lakh(sc.totals.all)} a day.</p>`}</div>
     <div class="sec"><h3>Riders a day, by line</h3>${bars(ls.map(l => { const L = M.lineById[l.id]; return { name: L.name.replace(/ \(.*/, ''), v: l.board, color: L.color, label: fmt.lakh(l.board), sel: 'line:' + l.id, mark: L.official, markTitle: 'Official forecast: ' + fmt.lakh(L.official || 0) }; }), maxL)}
-      <p class="note">A rider who changes lines is counted on both. White tick = the official forecast, where one exists.</p></div>
+      <p class="note">A rider who changes lines is counted on both. White tick = the official forecast, where one exists.${UNVAL ? ' ' + UNVAL : ''}</p></div>
     ${trainsCity()}
     ${feederCity()}
-    <div class="sec"><h3>Busiest stations in this plan</h3>${bars(top.map(s => ({ name: short(s.name), v: s.board, color: s.lines.length > 1 ? 'var(--interchange)' : M.lineById[s.lines[0]].color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), top[0].board)}</div>
+    <div class="sec"><h3>Busiest stations in this plan</h3>${bars(top.map(s => ({ name: short(s.name), v: s.board, color: s.lines.length > 1 ? 'var(--interchange)' : M.lineById[s.lines[0]].color, label: fmt.lakh(s.board), sel: 'station:' + s.h })), top[0].board)}${UNVAL ? h`<p class="note">${UNVAL}</p>` : ''}</div>
     <div class="sec"><h3>Roads: fewer vehicles</h3>${roads.length ? h`${bars(roads.map(c => ({ name: roadName(c.name), v: c.rel, color: '#39d98a', label: '−' + (c.rel * 100).toFixed(1) + '%', sel: 'corridor:' + c.id })), Math.max(0.1, roads[0].rel))}<p class="note">${S.world.longRun ? `Long run: ${pc(PAR.inducedLong)} of the freed road space fills up again, and people change where they go.` : 'First years: people keep their homes and jobs. Switch to the long run in the World tab.'}</p>`
       : h`<p class="note">No change yet. Roads are drawn in red on the map. Width shows vehicles a day.</p>`}</div>
     ${gapsSec()}
@@ -82,7 +82,7 @@ export function renderCity() {
       <span>CO₂ added by ${N.rail} electricity</span><b>${im.metroCo2.toFixed(0)} t</b>
       <span>Net CO₂</span><b style="color:${im.netCo2 > 0.5 ? 'var(--bad)' : im.netCo2 < -0.5 ? 'var(--good)' : 'inherit'}">${im.netCo2 > 0.5 ? '+' : im.netCo2 < -0.5 ? '−' : ''}${Math.abs(im.netCo2).toFixed(0)} t</b></div>
       ${any ? h`<p class="note">The air near roads gets cleaner. The climate result depends on the power grid (now set to ${S.world.grid} kg CO₂ per kWh; ${TEXT.gridNote || `the grid of today is ${PAR.gridCo2}`}). ${TEXT.climateNote || 'Many new riders come from buses, which burn little fuel for each person.'} Change the grid in the World tab.</p>` : ''}</div>
-    <div class="sec"><h3>Money</h3><div class="kv"><span>Cost of your lines</span><b>${fmt.cr(im.cost)}${RISK ? (likely() ? ' likely' : ' official') : ''}</b>${RISK && likely() && any ? h`<span>Official cost</span><b>${fmt.cr(im.costOfficial)}</b>` : ''}<span>New track</span><b>${im.newKm.toFixed(0)} km</b><span>Cost per new daily journey</span><b>${im.costPerRider ? fmt.rider(im.costPerRider, 1) : '–'}</b>
+    <div class="sec"><h3>Money</h3><div class="kv"><span>Cost of your lines</span><b>${fmt.cr(im.cost)}${RISK ? (likely() ? ' likely' : ' official') : ''}</b>${RISK && likely() && any ? h`<span>Official cost</span><b>${fmt.cr(im.costOfficial)}</b>` : ''}<span>New track</span><b>${im.newKm.toFixed(0)} km</b>${UNVAL ? '' : h`<span>Cost per new daily journey</span><b>${im.costPerRider ? fmt.rider(im.costPerRider, 1) : '–'}</b>`}
       <span>Fare income</span><b>${fmt.cur}${(sc.fareRev / M.costUnit).toFixed(2)}${fmt.unit ? ' ' + fmt.unit : ''} a day${any ? ` (${im.dFare >= 0 ? '+' : '−'}${Math.abs(im.dFare / M.costUnit).toFixed(2)})` : ''}</b><span>Average ${N.rail} trip</span><b>${sc.avgKm.toFixed(1)} km, ${sc.avgMin.toFixed(0)} min</b>${any ? h`<span>Time saved, all travellers</span><b>${fmt.lakh(im.hoursSaved)} hours a day</b>` : ''}</div>
       <p class="note">Fare income is before discounts. Time saved is weighted: a minute in traffic or waiting counts more than a minute riding. It includes road users who get faster roads.</p>${moneyFold(im, any)}</div>
     <p class="note" style="margin:14px 4px 0">${TEXT.cityFooter || (M.counted.size ? 'Open stations are fitted to real counts. ' : '') + 'New lines come from a transport model. Read them as rough sizes, not forecasts. See "Data and model".'}</p>`);
@@ -137,7 +137,7 @@ export function renderDetail() {
         ${o.boardWk != null && o.boardWe != null ? h`<div class="kv" style="margin-top:8px"><span>Weekday</span><b>${fmt.n(o.boardWk)}</b><span>Weekend</span><b>${fmt.n(o.boardWe)}</b></div>` : ''}</div>
         ${hours ? h`<div class="sec"><h3>A weekday, hour by hour</h3>${hourChart(o)}<p class="note">${mb > me * 1.25 ? 'More people enter in the morning: mostly homes around here.' : me > mb * 1.25 ? 'More people arrive in the morning: mostly jobs around here.' : 'Morning flow is balanced: a mix of homes and jobs.'}</p></div>` : ''}
         ${top && top.length ? h`<div class="sec"><h3>Where its riders go (real${RD.odPeriod ? ', ' + RD.odPeriod : ''})</h3>${bars(top.map(([n, v]) => ({ name: short(n), v, color: '#8fa3c0', label: fmt.n(v) })), top[0][1])}<p class="note">Trips a day in both directions.</p></div>` : ''}`
-        : h`<div class="sec"><p class="note">${s.approx ? 'No station list is published for this line. This position is indicative.' : 'No real count exists for this station yet.'} The numbers below come from the model.</p></div>`}
+        : h`<div class="sec"><p class="note">${s.approx ? 'No station list is published for this line. This position is indicative.' : 'No real count exists for this station yet.'} The numbers below come from the model.${UNVAL ? ' ' + UNVAL : ''}</p></div>`}
       ${stationAccess(s.h)}
       <div class="sec"><h3>In your plan and world</h3><div class="kv"><span>Boardings a day (model)</span><b>${fmt.n(s.board)}</b>${was && was.board > 1 ? h`<span>Change from no new lines</span><b>${fmt.sign(s.board - was.board)}${fmt.n(Math.abs(s.board - was.board))} (${fmt.sign(s.board - was.board)}${Math.abs((s.board / was.board - 1) * 100).toFixed(0)}%)</b>` : ''}
         ${s.xfer > 50 ? h`<span>Change trains here</span><b>${fmt.n(s.xfer)}</b>` : ''}<span>Riders who start from home here</span><b>${pc(s.prod / Math.max(1, s.prod + s.attr))}</b><span>People within about 1 km</span><b>${fmt.lakh(s.pop)}</b><span>Jobs and other trip ends (estimate)</span><b>${fmt.lakh(s.jobs)}</b></div>
@@ -165,11 +165,11 @@ export function renderDetail() {
     <div class="sec"><h3>Facts</h3><div class="kv"><span>Status</span><b>${L.status}</b>${L.target ? h`<span>Target</span><b>${L.target}</b>` : ''}${L.opened ? h`<span>Opened</span><b>${L.opened}</b>` : ''}<span>Length</span><b>${L.km} km, ${L.stations.length - (L.loop ? 1 : 0)} stations</b>${L.build ? h`<span>Build</span><b>${L.build}</b>` : ''}
       ${L.cost ? costRows(L) : ''}${L.proposedBy ? h`<span>Asked for by</span><b>${L.proposedBy}</b>` : ''}</div>
       ${L.costNote ? h`<p class="note">${L.costNote}</p>` : ''}${riskNote(L)}${contractsFold(L)}${L.note ? h`<p class="note">${L.note}</p>` : ''}${L.stationsNote ? h`<p class="note">${L.stationsNote}</p>` : ''}</div>
-    <div class="sec"><h3>What the model says ${m ? tagFor(m) : ''}</h3><div class="kv">
-      ${st ? h`<span>Riders a day on this line</span><b>${fmt.lakh(st.board)}</b><span>Busiest section, peak hour</span><b>${fmt.n(st.phpdt)} one way</b><span>That is</span><b style="color:${st.load > 1 ? 'var(--bad)' : 'inherit'}">${Math.round(st.load * 100)}% of train capacity</b><span>A train every (all-day average)</span><b>${st.headway.toFixed(1)} min</b><span>Speed with stops</span><b>${st.kmh} km/h</b>` : ''}
-      ${m ? h`<span>New journeys if built alone</span><b>+${fmt.lakh(m.dJ)}</b><span>New journeys per km</span><b>${fmt.n(m.rpk)} (network now ${fmt.n(S.refRpk)})</b><span>Cost per new daily journey</span><b>${fmt.rider(m.cpr, 1)}</b>` : ''}
+    <div class="sec"><h3>What the model says ${m ? tagFor(m) : ''}</h3>${UNVAL ? h`<p class="note">${UNVAL}</p>` : ''}<div class="kv">
+      ${st ? h`<span>Riders a day on this line</span><b>${fmt.lakh(st.board)}</b>${UNVAL ? '' : h`<span>Busiest section, peak hour</span><b>${fmt.n(st.phpdt)} one way</b><span>That is</span><b style="color:${st.load > 1 ? 'var(--bad)' : 'inherit'}">${Math.round(st.load * 100)}% of train capacity</b>`}<span>A train every (all-day average)</span><b>${st.headway.toFixed(1)} min</b><span>Speed with stops</span><b>${st.kmh} km/h</b>` : ''}
+      ${m ? h`<span>New journeys if built alone</span><b>+${fmt.lakh(m.dJ)}</b><span>New journeys per km</span><b>${fmt.n(m.rpk)} (network now ${fmt.n(S.refRpk)})</b>${UNVAL ? '' : h`<span>Cost per new daily journey</span><b>${fmt.rider(m.cpr, 1)}</b>`}` : ''}
       ${L.official ? h`<span>Official forecast</span><b>${fmt.lakh(L.official)} (${L.officialNote})</b>` : ''}</div>
-      ${st && st.load > 1 ? h`<p class="note">Full at the peak. Crowding already puts some riders off in this number. The rest must spread over about ${(st.load * 1).toFixed(1)} hours of full trains in each peak. More trains per hour would carry them.</p>` : ''}
+      ${!UNVAL && st && st.load > 1 ? h`<p class="note">Full at the peak. Crowding already puts some riders off in this number. The rest must spread over about ${(st.load * 1).toFixed(1)} hours of full trains in each peak. More trains per hour would carry them.</p>` : ''}
       ${L.official && m ? h`<p class="note">The model gives ${fmt.lakh(st ? st.board : m.board)} against the official ${fmt.lakh(L.official)}.${TEXT.forecastNote ? ' ' + TEXT.forecastNote : ''}</p>` : ''}</div>
     ${accessSec(L)}
     ${trainsSec(L)}
@@ -257,7 +257,7 @@ function adviceText(L, day, a) {
   return out;
 }
 function trainsSec(L) {
-  const day = dayOf(L.id), T = TRN[L.id], a = day ? adviceOf(day) : null;
+  const day = UNVAL ? null : dayOf(L.id), T = TRN[L.id], a = day ? adviceOf(day) : null;
   if (!day && !T) return '';
   const pk = a && a.peak, svc = day && day.svc, src = day && day.real ? `Real counts: ${D.hourly.asOf}, every trip put on its route.${Math.abs(day.scale - 1) > 0.02 ? ` In your plan the busiest part gets ${day.scale > 1 ? '+' : '−'}${Math.round(Math.abs(day.scale - 1) * 100)}% riders (model), so the bars are scaled.` : ''}` : 'From the model: its busiest hour, spread over the day as the city\'s hourly counts.';
   return h`<div class="sec" id="trains-sec"><h3>The trains</h3>
@@ -283,6 +283,7 @@ function testTrains(id) {
 }
 // For the City tab: every line in the plan, how full at its busiest hour, and the advice
 function trainsCity() {
+  if (UNVAL) return '';
   const rows = Object.keys(S.sc.lineStats).map(id => { const day = dayOf(id); if (!day) return null; const a = adviceOf(day); return a.peak ? { id, a, day } : null; }).filter(Boolean).sort((p, q) => q.a.peak.load - p.a.peak.load);
   if (!rows.length) return '';
   const tag = (a, real) => a.verdict === 'more' ? h`<span class="tag bad">More trains</span>` : a.verdict === 'fewer' && real ? h`<span class="tag ok">Could run fewer</span>` : h`<span class="tag good">About right</span>`;   // "fewer" only on real counts

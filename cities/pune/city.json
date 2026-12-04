@@ -3,6 +3,7 @@
  "id": "pune",
  "name": "Pune",
  "test": true,
+ "unvalidated": "Not validated: only the Purple + Aqua total is fitted to counts. Figures by line, station and hour are simulated.",
  "brand": {
   "title": "Pune Metro (rough draft)",
   "tagline": "Draft: no station counts yet",

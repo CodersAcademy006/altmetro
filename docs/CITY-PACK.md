@@ -45,6 +45,7 @@ Only `format`, `map.center` and the keys of `par` that differ from the defaults 
 | `centre` | [latitude, longitude] of the city centre. Distances "from the centre" use it |
 | `units` | `numbers`: `"indian"` (lakh, crore) or `"intl"` (k, million). `currency`: "₹". `costUnit` and `costUnitValue`: the unit of line costs ("cr", 10000000) |
 | `baseYear` | The year of "today" |
+| `unvalidated` | Optional text. Set it when figures by line, station and hour are not checked against counts: the site then hides line ratings, plan grades, cost per new rider and train advice, and shows this text beside line and station figures |
 | `par` | Model settings that differ from `DEFAULTS` in `src/model.js`: trip rate, speeds, train size, costs for each km, value of time (`vot`, money for each hour), `vehicles` (kinds of private vehicle with `share`, `occ`, `co2`, `pm`, `nox`), grid CO₂, and more. Read the comments in `DEFAULTS` |
 | `fares` | `metro.slabs`: [[up to km, fare], …, [null, top fare]], `metro.index` (later rises, 1 = none), `metro.label`. `sub`: `stepKm` and `steps` (own fare table of the second system, used when the player switches it on) |
 | `calibration` | When and how the counts were taken: `lines` (counted lines), `headway` (train gaps then), `world` (for example `{ "fare": 0.95 }` if fares were lower then), `tripKmRadius`, `privateShare`, `fareHike` (`factor`, `response`, `label`, `real`), `periodLabel`, `tripSource` |

@@ -30,6 +30,11 @@ const lines = csv('routes').map(r => {
     status: 'Open', route: r.route_long_name, origin: 'official', sources: ['https://github.com/TracksideTransport/Pune-Metro-GTFS'] };
 });
 
+// Pink Line stations not open on 4 Dec 2026 (Wikipedia "Pink Line (Pune Metro)" station table, not checked with the operator).
+const SHUT = ['Baner Gaon', 'Baner Pashan Link Road', 'Bhosalenagar - RBI', 'Shivajinagar'], pink = lines.find(l => l.id === 'pink');
+const had = pink.stations.length; pink.stations = pink.stations.filter(s => !SHUT.includes(s.name));
+if (had - pink.stations.length !== SHUT.length) throw new Error('Pink closed-station names do not match the feed');
+
 // ---- people (HRSL), jobs surface and zones, from scripts/pune_zones.py (which also writes cities/pune/skim.bin)
 const R = path.resolve(OUT, '..', '..', 'research', 'pune'), json = f => JSON.parse(fs.readFileSync(path.join(R, f), 'utf8'));
 const { north, west, dy: DY, dx: DX, rows, cols, cells } = json('popgrid.json'), { n: Z, zones, cellZone, jobs, osm_as_of } = json('zones.json'), g = cells.slice(), C = [18.5196, 73.8553];
@@ -49,6 +54,8 @@ const data = { built: new Date().toISOString().slice(0, 10), lines, corridors: j
   zones: { n: Z, zones, cellZone, jobs } };
 const demo = JSON.parse(fs.readFileSync(path.join(OUT, '..', 'demo', 'city.json'), 'utf8'));
 const city = { format: 1, id: 'pune', name: 'Pune', test: true,
+  // hides ratings, cost per new rider and train advice, and is shown beside line and station figures
+  unvalidated: 'Not validated: only the Purple + Aqua total is fitted to counts. Figures by line, station and hour are simulated.',
   brand: { title: 'Pune Metro (rough draft)', tagline: 'Draft: no station counts yet', pageTitle: 'Pune Metro simulator: rough draft', description: 'A draft. Ridership by station is model output, not counts.', logo: ['#7B2D8E', '#00AEEF', '#F91C91', '#f2a03d'], railName: 'metro', subName: 'local train', subTrain: 'local train', disclaimer: 'Draft. Job locations and road speeds by class are assumed and there are no station counts. Quote no number.', attribution: 'Lines: Pune-Metro-GTFS (ODbL). Roads: OpenStreetMap (ODbL). People: Meta/CIESIN HRSL (CC BY 4.0)' },
   map: { center: [73.84, 18.545], zoom: 11.2, minZoom: 9, maxZoom: 16 }, centre: C,
   units: { numbers: 'indian', currency: '₹', costUnit: 'cr', costUnitValue: 1e7 }, baseYear: 2026,

@@ -1,5 +1,5 @@
 import { havKm } from './model.js';
-import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap, ACCESS, ACC, MEASURES, isMeasure, isLine, basisCost, budgetOptions, budgetStart, budgetLabel } from './core.js';
+import { D, CITY, CITY_ID, CAL, ROOT, GZ, fmt, M, PAR, WORLD0, OPEN, CAND, S, PATHS, YEAR0, YEAR1, growthOf, peopleIn, short, cap, ACCESS, ACC, MEASURES, isMeasure, isLine, basisCost, budgetOptions, budgetStart, budgetLabel, UNVAL } from './core.js';
 import { lineNature, lakeName, touches, isClose } from './nature.js';
 import { h, put, $, esc } from './dom.js';
 import { renderCity, renderDetail, renderMissions, renderAbout, renderWorld, stationFacts } from './panels.js';
@@ -321,7 +321,7 @@ function drawLegend() {
     ${L.trains && row(h`${ico(ART.metroCoach('#b04ad8', false), 20)}${ico(ART.metroCoach('#b04ad8', true), 20)}`, 'One model = one train. Shorter gaps, more trains.')}
     ${L.traffic && h`${row(h`<span class="ramp" style="background:linear-gradient(90deg,#b8473f,#c9832e,#c9c13a,#39d98a)"></span>`, 'Road: red = no relief, green = 15% fewer vehicles.')}
       ${row(h`${MIX.scooter > 0 ? ico(document.documentElement.dataset.theme === 'light' ? ART.scooter('#d9534f', '#1b2027') : ART.scooter('#f2c029', '#e8edf5'), 11) : ''}${MIX.car > 0 ? ico(ART.car('#eef1f5'), 15) : ''}${MIX.auto > 0 ? ico(ART.auto(), 12) : ''}`, 'Vehicles follow the traffic and speed of each road: a normal day worked out from counts, not live traffic.')}`}
-    ${L.crowd && row(h`<span class="ramp" style="background:linear-gradient(90deg,#3b82f6,#39d98a,#ffc857,#ff5a4d)"></span>`, 'Peak load: blue = empty, red = over capacity.')}
+    ${L.crowd && row(h`<span class="ramp" style="background:linear-gradient(90deg,#3b82f6,#39d98a,#ffc857,#ff5a4d)"></span>`, UNVAL ? 'Simulated peak load, not measured crowding: blue = empty, red = over capacity.' : 'Peak load: blue = empty, red = over capacity.')}
     ${L.people && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, `People per cell (${VIEW.cellLabel}) in ${S.world.year}.`)}${row(h`${ico(ART.house(), 12)}${ico(ART.block(), 11)}${ico(ART.tower(), 10)}`, 'Low, medium, high density.')}`}
     ${L.jobs && h`${row(h`<span class="ramp" style="background:${ramp}"></span>`, 'Jobs per cell. An estimate, not a count.')}${row(h`${ico(ART.shop(), 14)}${ico(ART.office(), 10)}`, 'Some jobs, many jobs.')}`}
     ${L.walk && D.stations ? row(h`<svg width="40" height="14">${'ABCDE'.split('').map((g, i) => h`<circle cx="${4 + i * 8}" cy="7" r="3" fill="none" stroke="${GR_COL[g]}" stroke-width="2"/>`)}</svg>`, 'Street layout for walking around each station, A (green) to E (red). Click a station: its 800 m circle (dashed) and the area people can reach on foot in 800 m.') : ''}
@@ -388,14 +388,14 @@ function frame(t) {
 // How good is a line on its own? Two tests: riders for each km of track, and cost for each new rider.
 // Strong: busy track (40% of today's network or more) or cheap riders. Weak: thin track and costly riders. Else fair.
 // The cost limits are money, so they come from the city pack ("rating"; Bengaluru: Rs 10 lakh and Rs 25 lakh for each new rider).
-export function ratingOf(m) { if (!m) return null; const r = m.rpk / S.refRpk; return r >= RATE.strongRpk || m.cpr <= RATE.strongCost ? 'Strong' : r < RATE.weakRpk && m.cpr > RATE.weakCost ? 'Weak' : 'Fair'; }
+export function ratingOf(m) { if (!m || UNVAL) return null; const r = m.rpk / S.refRpk; return r >= RATE.strongRpk || m.cpr <= RATE.strongCost ? 'Strong' : r < RATE.weakRpk && m.cpr > RATE.weakCost ? 'Weak' : 'Fair'; }
 export function tagFor(m) { const r = ratingOf(m); return !r ? '' : h`<span class="tag ${r === 'Strong' ? 'good' : r === 'Fair' ? 'ok' : 'bad'}">${r}</span>`; }
 // the cost on a card: the likely cost (or the official one, World › Count costs as)
 export const costTag = L => M.costBasis() === 'likely' && L.costLikely != null ? `${fmt.cr(L.cost)} likely` : `${fmt.cr(L.cost)}${L.costEst ? ' (est.)' : ''}`;
 function cardHint(L) { const m = S.marg[L.id]; return m ? `On its own: +${fmt.lakh(m.dJ)} journeys a day · ${costTag(L)}` : `${L.km} km · ${costTag(L)}`; }
 const accHint = L => { if (!ACCESS || L.id !== ACCESS.line) return ''; const n = [...S.chosen].filter(isMeasure).length;   // the ways to reach its stations are in its panel
   return h`<div class="acc-hint">${n ? `${n} way${n > 1 ? 's' : ''} to reach the stations in your plan` : `${MEASURES.length} ways to reach the stations`} ›</div>`; };
-const cardInner = (L, m, on) => h`<i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}${tagFor(m)}</div><div class="m">${L.km} km · ${costTag(L)}</div><div class="p">${m ? h`<b>+${fmt.lakh(m.dJ)}</b> journeys a day · <b>${fmt.rider(m.cpr, 0)}</b> per new rider` : 'Working out the numbers…'}</div>${accHint(L)}</div><button class="sw-toggle" aria-label="Switch ${L.name} ${on ? 'off' : 'on'}"></button>`;
+const cardInner = (L, m, on) => h`<i class="sw" style="background:${L.color}"></i><div><div class="t">${L.name}${tagFor(m)}</div><div class="m">${L.km} km · ${costTag(L)}</div><div class="p">${m ? h`<b>+${fmt.lakh(m.dJ)}</b> journeys a day${UNVAL ? ' (model, unvalidated)' : h` · <b>${fmt.rider(m.cpr, 0)}</b> per new rider`}` : 'Working out the numbers…'}</div>${accHint(L)}</div><button class="sw-toggle" aria-label="Switch ${L.name} ${on ? 'off' : 'on'}"></button>`;
 // The list is long, so its groups open and close. Open at the start: today's lines and the first group. A group also opens when one of
 // its lines goes into the plan or is selected. The search box finds lines by name, station or status; while it has text, every group
 // with a match is open and the other cards are hidden.
@@ -625,7 +625,7 @@ function renderKpis() {
     ['Vehicle trips off the road', 'veh', im.vehTrips, v => fmt.lakh(v), any ? (S.world.longRun ? 'a day, long run' : 'a day, first years') : "a day, by today's metro", ''],
     ['Exhaust PM2.5', 'pm', -im.pmKg, v => (v < -0.5 ? '−' : '') + Math.abs(v).toFixed(0) + ' kg', `a day · NOx −${fmt.n(im.noxKg)} kg`, im.pmKg > 0 ? 'good' : ''],
     ['Net CO₂', 'co2', im.netCo2, v => (v > 0.5 ? '+' : v < -0.5 ? '−' : '') + Math.abs(v).toFixed(0) + ' t', im.netCo2 > 0 ? 'more a day. See City tab.' : im.netCo2 < 0 ? 'a day saved' : 'a day', im.netCo2 > 0 ? 'bad' : im.netCo2 < 0 ? 'good' : ''],
-    ['Cost per new rider', 'cpr', any ? im.costPerRider || 0 : 0, v => v ? fmt.rider(v, 1) : '–', any ? `Total ${fmt.cr(im.cost)}` : 'Already built. Add a line', ''],
+    ['Cost per new rider', 'cpr', any && !UNVAL ? im.costPerRider || 0 : 0, v => v ? fmt.rider(v, 1) : '–', UNVAL ? (any ? `Not shown. Total ${fmt.cr(im.cost)}` : 'Not shown: model not validated') : any ? `Total ${fmt.cr(im.cost)}` : 'Already built. Add a line', ''],
   ];
   if (!$('#kpis').children.length) put($('#kpis'), h`${K.map(k => h`<div class="kpi"><div class="k">${k[0]}</div><div class="v" id="kpi-${k[1]}"></div><div class="s" id="kpis-${k[1]}"></div></div>`)}`);
   for (const k of K) { tween($('#kpi-' + k[1]), k[1], k[2], k[3]); const s = $('#kpis-' + k[1]); s.textContent = k[4]; s.className = 's ' + k[5]; }

@@ -21,6 +21,8 @@ export const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const B = CITY.brand || {};
 export const NAMES = { rail: B.railName || 'metro', sub: B.subName || 'regional rail', subTrain: B.subTrain || 'regional train' };
 NAMES.Rail = cap(NAMES.rail); NAMES.Sub = cap(NAMES.sub); NAMES.SubTrain = cap(NAMES.subTrain);
+// a pack whose figures by line, station and hour are not checked against counts says why here: ratings, cost per rider and train advice are then hidden
+export const UNVAL = typeof CITY.unvalidated === 'string' ? CITY.unvalidated.slice(0, 400) : null;
 export const TEXT = CITY.text || {}, HAS_SUB = M.lines.some(l => l.mode === 'sub');
 export const S = { chosen: new Set(), sel: null, layers: { riders: false, traffic: true, trains: true, people: false, jobs: false, crowd: false, works: false, gaps: false, walk: false }, budget: 0, playing: false, marg: {}, ref: null, sc: null, imp: null, world: { ...WORLD0 }, today: null };
 S.ref = M.scenario(OPEN, S.world); S.refRpk = S.ref.journeys / S.ref.km; S.today = S.ref;
