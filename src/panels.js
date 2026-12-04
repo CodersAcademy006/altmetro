@@ -230,7 +230,7 @@ function feederCity() {
   for (const hb of S.today.hubs) { const f = stationFacts(hb.h); if (!f || seen.has(f.name) || f.needCtx !== 'open' || (f.feeders && f.feeders.length)) continue; seen.add(f.name); rows.push({ h: hb.h, f }); }
   rows.sort((a, b) => b.f.needPop - a.f.needPop); const top = rows.slice(0, 7); if (!top.length) return '';
   return h`<div class="sec"><h3>Feeder buses: where they would help</h3>${bars(top.map(r => ({ name: short(r.f.name), v: r.f.needPop, color: '#4f8fe8', label: fmt.lakh(r.f.needPop), sel: 'station:' + r.h })), top[0].f.needPop)}
-    <p class="note">Open stations with no BMTC feeder route within 400 m, by the people who live 1 to 3.5 km away: too far to walk, a short bus ride. Some have many ordinary buses nearby; click a station to see.${ST.notes[1] ? ' ' + ST.notes[1] : ''}</p></div>`;
+    <p class="note">Open stations with no ${Object.values(ST.stations)[0]?.allRoutes ? 'bus route' : 'BMTC feeder route'} within 400 m, by the people who live 1 to 3.5 km away: too far to walk, a short bus ride. Some have many ordinary buses nearby; click a station to see.${ST.notes[1] ? ' ' + ST.notes[1] : ''}</p></div>`;
 }
 
 // ------------------------------------------------------------------ the trains of a line: how full through the day, more or fewer trains, what they are

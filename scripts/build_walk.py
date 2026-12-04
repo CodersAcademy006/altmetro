@@ -17,14 +17,15 @@ import json, os, math, heapq, collections
 import sys
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 R = os.path.join(B, 'research')
-D = json.load(open(os.path.join(B, 'cities', 'bengaluru', 'data.json')))
+CITY, WALK = os.environ.get('CITY', 'bengaluru'), os.environ.get('WALK_DIR', os.path.join(R, 'osm'))   # other cities: set both
+D = json.load(open(os.path.join(B, 'cities', CITY, 'data.json')))
 if sys.argv[1:] == ['query']:   # write the two Overpass queries for the stations of data.json, then download them with overpass.sh
     pts = list({(round(s['lat'], 4), round(s['lng'], 4)) for L in D['lines'] for s in L['stations']})
     open(os.path.join(R, 'osm', 'walk.overpass'), 'w').write('\n'.join(['[out:json][timeout:900][maxsize:1073741824];', '('] + [f'way["highway"](around:1000,{a},{b});' for a, b in pts] + [');out body geom qt;']))
     open(os.path.join(R, 'osm', 'walkpoi.overpass'), 'w').write('\n'.join(['[out:json][timeout:600];', '('] + [f'node["highway"="crossing"](around:1000,{a},{b});nwr["amenity"="parking"](around:400,{a},{b});nwr["amenity"="bicycle_parking"](around:300,{a},{b});' for a, b in pts] + [');out center tags qt;']))
     print('wrote research/osm/walk.overpass and walkpoi.overpass for', len(pts), 'station points'); sys.exit(0)
-osm = json.load(open(os.path.join(R, 'osm', 'walk.json')))['elements']
-poi = json.load(open(os.path.join(R, 'osm', 'walkpoi.json')))['elements'] if os.path.exists(os.path.join(R, 'osm', 'walkpoi.json')) else []
+osm = json.load(open(os.path.join(WALK, 'walk.json')))['elements']
+poi = json.load(open(os.path.join(WALK, 'walkpoi.json')))['elements'] if os.path.exists(os.path.join(WALK, 'walkpoi.json')) else []
 
 WALK_KM, CELL = 0.8, 0.05   # 800 m on foot; 50 m cells for the reachable area
 NOFOOT = {'motorway', 'motorway_link', 'construction', 'proposed', 'raceway', 'bus_guideway', 'busway', 'abandoned', 'platform', 'corridor', 'elevator'}
@@ -181,7 +182,7 @@ for L in D['lines']:
         if n in out and n not in exact and not s.get('approx'): out[n] = {**m, 'lines': out[n]['lines']}
         out.setdefault(n, {**m, 'lines': []})['lines'].append(L['id'])
         if not s.get('approx'): exact.add(n)
-json.dump({'asOf': '2026-12-02', 'walkKm': WALK_KM, 'stations': out}, open(os.path.join(R, 'station_walk.json'), 'w'))
+json.dump({'asOf': '2026-12-02', 'walkKm': WALK_KM, 'stations': out}, open(os.path.join(R, '' if CITY == 'bengaluru' else CITY, 'station_walk.json'), 'w'))
 vals = sorted(out.items(), key=lambda kv: kv[1]['reach'])
 print('stations', len(out), 'no street within 250 m:', sum(1 for v in done.values() if v is None))
 for name, v in vals[:6] + vals[-6:]: print(f"{name[:38]:38} reach {v['reach']:.2f} blocks {v['blocks']:4} p90 {v['p90']} median {v['median']} <110 {v['under110']} crossings {v['crossings']:3} big {v['bigKm']:.2f} km parking {len(v['parking'])}")
