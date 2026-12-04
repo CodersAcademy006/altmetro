@@ -33,7 +33,7 @@ These need the RTI replies.
 
 ## Assumed, not data
 Job weight of each workplace; peak road speeds by road class; bus share target;
-train size; one station constant for all stations; extension shapes (straight lines) and costs (none).
+one station constant for all stations; extension shapes (straight lines).
 
 ## Rebuild
     python3 scripts/pune_osm.py <osm.pbf>            # writes roads/landuse/pois .json in the current folder (needs osmium)
