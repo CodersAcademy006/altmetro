@@ -17,7 +17,7 @@
   "railName": "metro",
   "subName": "local train",
   "subTrain": "local train",
-  "disclaimer": "Draft. Jobs and road speeds are assumed and there are no station counts. Quote no number.",
+  "disclaimer": "Draft. Job locations and road speeds by class are assumed and there are no station counts. Quote no number.",
   "attribution": "Lines: Pune-Metro-GTFS (ODbL). Roads: OpenStreetMap (ODbL). People: Meta/CIESIN HRSL (CC BY 4.0)"
  },
  "map": {
@@ -42,17 +42,17 @@
  "baseYear": 2026,
  "par": {
   "tripRate": 0.9,
-  "targetTripKm": 9,
+  "targetTripKm": 8.7,
   "maxDensity": 30000,
   "metroKmh": 32,
-  "trainCapacity": 975,
+  "trainCapacity": 970,
   "newHeadway": 7,
   "feederCostKm": 0.25,
   "privCostKm": 0.2,
   "busCostKm": 0.08,
-  "vot": 150,
+  "vot": 139,
   "freeFlowKmh": 45,
-  "peakKmh": 24,
+  "peakKmh": 23,
   "outerKmh": 38,
   "outerFreeKmh": 70,
   "subKmh": 50,
@@ -63,7 +63,7 @@
    {
     "key": "scooter",
     "label": "two-wheeler",
-    "share": 0.7,
+    "share": 0.76,
     "occ": 1.2,
     "co2": 40,
     "pm": 0.02,
@@ -72,7 +72,7 @@
    {
     "key": "car",
     "label": "car",
-    "share": 0.3,
+    "share": 0.24,
     "occ": 1.4,
     "co2": 160,
     "pm": 0.02,
@@ -89,31 +89,31 @@
    "slabs": [
     [
      2,
-     12
+     10
     ],
     [
      4,
-     25
+     15
     ],
     [
-     8,
-     37
+     6,
+     20
     ],
     [
      12,
-     43
+     25
     ],
     [
      18,
-     49
+     30
     ],
     [
      null,
-     62
+     35
     ]
    ],
    "index": 1,
-   "label": "₹10 to ₹62"
+   "label": "₹10 to ₹35"
   }
  },
  "calibration": {
@@ -121,9 +121,9 @@
    "purple",
    "aqua"
   ],
-  "privateShare": 0.8,
+  "privateShare": 0.87,
   "periodLabel": "1 to 3 Dec 2026, line totals only",
-  "tripSource": "assumed"
+  "tripSource": "Pune CMP 2024"
  },
  "groups": [
   [
@@ -204,14 +204,18 @@
     "OpenStreetMap, as of 2026-12-03."
    ],
    [
+    "City travel figures.",
+    "Jobs per resident, trip length, mode split and value of time: Pune Comprehensive Mobility Plan, October 2024."
+   ],
+   [
     "Line totals.",
     "Purple and Aqua riders a day, Maha Metro, 1 to 3 Dec 2026."
    ]
   ],
   "estimated": [
    [
-    "Jobs, road speeds and all station figures.",
-    "Assumed weights; one fitted constant for every station."
+    "Where jobs are, road speeds and all station figures.",
+    "Assumed weights; one fitted constant for every station. Pink Line fares are modelled with the Purple and Aqua table."
    ]
   ],
   "limits": [
@@ -232,6 +236,11 @@
     "Roads",
     "OpenStreetMap",
     "https://www.openstreetmap.org/copyright"
+   ],
+   [
+    "Mobility plan",
+    "Maha Metro",
+    "https://www.punemetrorail.org/reports.aspx"
    ],
    [
     "Ridership",

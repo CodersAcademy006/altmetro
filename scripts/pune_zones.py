@@ -1,6 +1,7 @@
 """Pune zones, jobs surface and road table from real data. Run:  python3 scripts/pune_zones.py <folder with roads/landuse/pois .json from pune_osm.py>
 REAL: people (Meta/CIESIN HRSL, research/pune/popgrid.json), roads and workplaces (OpenStreetMap).
-ASSUMED: how many jobs each workplace feature stands for, jobs per resident, peak speeds. No counts exist to fit them."""
+SOURCED: jobs per resident (CMP, October 2024).
+ASSUMED: how many jobs each workplace feature stands for, peak speeds by road class. No counts exist to fit them."""
 import json, math, os, sys
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -22,7 +23,7 @@ for e in osm('landuse')[0]:   # each corner of a land use outline adds a share, 
     g = e['geometry']; la = [p['lat'] for p in g]; lo = [p['lon'] for p in g]
     area = (max(la)-min(la))*KY*(max(lo)-min(lo))*KX*0.6; total = area*(5000 if e['tags']['landuse'] == 'industrial' else 8000)
     for p in g: add(p['lat'], p['lon'], total/len(g))
-JOBS_PER_PERSON, LOCAL_SHARE = 0.4, 0.5
+JOBS_PER_PERSON, LOCAL_SHARE = 0.44, 0.5   # 45.69 lakh jobs / 103.78 lakh people, CMP 2024 tables 2-66 and 2-69
 tj = JOBS_PER_PERSON*pop.sum(); jobs = LOCAL_SHARE*tj*pop/pop.sum() + (1-LOCAL_SHARE)*tj*attr/attr.sum()
 ZS = 5; zones = []; cell_zone = np.full((rows, cols), -1, int); rr, cc = np.mgrid[0:rows, 0:cols]
 for r0 in range(0, rows, ZS):

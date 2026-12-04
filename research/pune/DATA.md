@@ -9,23 +9,30 @@
 | Purple + Aqua riders a day (fit target 2,56,871) | punemetrorail.org/Daily-Ridership-Bits | 1 to 3 Dec 2026 | official page |
 | Extension status | Wikipedia, "Pune Metro" | read 4 Dec 2026, not checked with Maha Metro | |
 
+## Added later on 4 Dec 2026
+| Data | Source | Date of data | Where |
+|---|---|---|---|
+| Jobs per resident, trip length, mode split, value of time, train capacity | Pune CMP, October 2024 | base year 2024 | mobility-plan.md, used |
+| Extension costs | project reports on punemetrorail.org | July 2022 prices and later | costs.md, used |
+| Purple and Aqua fare slabs | Pune-Metro-GTFS (official fare chart) | feed of 27 Nov 2026 | used |
+| Buses near each station | github.com/croyla/pmpml-gtfs (MIT-0) | valid 14 Nov 2026 to 13 May 2027 | cities/pune/stations.json, not yet shown in the app |
+
 ## Found, not yet used
 | Data | Source | Date of data |
 |---|---|---|
-| Buses: 689 routes, 7,011 stops, 9,738 trips | github.com/croyla/pmpml-gtfs (MIT-0) | feed valid 14 Nov 2026 to 13 May 2027 |
 | Monthly riders, lines 1+2, Jan to Dec 2025 (lakh): 49.64 43.07 44.81 46.59 47.62 52.41 59.58 69.48 75.92 59.31 61.48 61.05 | freepressjournal.in, published 2 Jan 2026 | calendar 2025 |
 | Daily riders and revenue by line, years 2024 to 2026 selectable | official page, behind a CAPTCHA: download by hand | |
-| Trip length and mode share | 2008 city CMP, 2018 PMRDA CMP (only third-party copies seen) | 2008, 2018 |
+| Inner and outer cordon traffic counts | Pune CMP, October 2024, tables 2-43 and 2-44 | 2018 counts grown to 2024 |
 
 ## Line opening dates (Wikipedia summary, not verified)
 Purple and Aqua first sections 6 Mar 2022; more sections 1 Aug 2023, 6 Mar 2024, 29 Sep 2024; Pink first section 2026.
 
 ## Not available publicly (as far as searched)
-Station-wise boardings and exits (monthly or hourly), station-to-station trips, loads by section, road traffic counts.
+Station-wise boardings and exits (monthly or hourly), station-to-station trips, loads by section, road traffic counts by corridor segment (cordon points only).
 These need the RTI replies.
 
 ## Assumed, not data
-Jobs per resident (0.4) and job weight of each workplace; peak road speeds; value of time; vehicle mix; bus share target;
+Job weight of each workplace; peak road speeds by road class; bus share target;
 train size; one station constant for all stations; extension shapes (straight lines) and costs (none).
 
 ## Rebuild
