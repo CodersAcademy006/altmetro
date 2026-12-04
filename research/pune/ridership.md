@@ -41,3 +41,7 @@ PCMC to Nigdi: Rs 960.18 crore, 4 stations (4th approved 10 Mar 2026), 40.04% bu
 ## Road speed
 TomTom Traffic Index, Pune 2025 (tomtom.com/traffic-index/city/pune): rush hour 15.1 km/h average; 33 min 20 s for 10 km on average.
 The CMP's surveyed journey speed is 23.03 kmph (mobility-plan.md); the pack uses road-class speeds near the CMP level.
+
+## Before analysing ridership-daily.csv
+Ganeshotsav, 14 to 25 September 2026, inflates September: 5,80,280 rides on 25 Sep against about 2.5 lakh on an ordinary day.
+The file does not mark festival days. Leave out or flag those dates, and check other months for holiday peaks and dips, before any average, trend or forecast.
