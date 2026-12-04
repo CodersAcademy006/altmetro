@@ -84,6 +84,78 @@
   "cityPmKgPerDay": 900,
   "cityNoxKgPerDay": 9000
  },
+ "service": {
+  "note": "Gaps between trains from the operators' timetables.",
+  "rules": {
+   "full": 1,
+   "low": 0.33,
+   "target": 0.85,
+   "maxGap": 10
+  },
+  "lines": {
+   "purple": {
+    "peak": 6,
+    "off": 10,
+    "peakHours": [
+     8,
+     9,
+     10,
+     16,
+     17,
+     18,
+     19
+    ],
+    "first": 6,
+    "last": 23,
+    "minGap": 3,
+    "weak": false
+   },
+   "aqua": {
+    "peak": 6,
+    "off": 10,
+    "peakHours": [
+     8,
+     9,
+     10,
+     16,
+     17,
+     18,
+     19
+    ],
+    "first": 6,
+    "last": 23,
+    "minGap": 3,
+    "weak": false
+   },
+   "pink": {
+    "peak": 5.5,
+    "off": 10,
+    "peakHours": [
+     8,
+     9,
+     10,
+     16,
+     17,
+     18,
+     19
+    ],
+    "first": 6,
+    "last": 23,
+    "minGap": 3,
+    "weak": true
+   }
+  },
+  "sources": [
+   [
+    "Maha Metro timetable",
+    "https://www.punemetrorail.org/time-table.aspx"
+   ],
+   [
+    "Pune-Metro-GTFS",
+    "https://github.com/TracksideTransport/Pune-Metro-GTFS"
+   ]
+  ]
+ },
  "fares": {
   "metro": {
    "slabs": [
@@ -122,7 +194,7 @@
    "aqua"
   ],
   "privateShare": 0.87,
-  "periodLabel": "1 to 3 Dec 2026, line totals only",
+  "periodLabel": "typical weekday, 1 Oct to 3 Dec 2026, line totals only",
   "tripSource": "Pune CMP 2024"
  },
  "groups": [
@@ -209,7 +281,7 @@
    ],
    [
     "Line totals.",
-    "Purple and Aqua riders a day, Maha Metro, 1 to 3 Dec 2026."
+    "Purple and Aqua riders on a typical weekday (median), Maha Metro, 1 Oct to 3 Dec 2026."
    ]
   ],
   "estimated": [

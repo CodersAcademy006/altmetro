@@ -53,3 +53,6 @@ hourly loads (not public), walking grades, access measures, money accounts (annu
 People, jobs, income, vehicle ownership, trips, land use, PMPML and state bus riders, rail commuters, vehicle registrations,
 accidents, road length by width/lanes/footpath, traffic counts, speeds, parking, pedestrians, bus terminals, air quality.
 PMPML carried 11,20,054 passengers a day in 2022-23 (table 2-11); the pack's model has 8.04 lakh bus trips a day.
+
+Used since 4 Dec 2026: CMP population forecast (growth paths; low and high are 0.7 and 1.3 times it, assumed),
+the official timetable (service block), and ridership-daily.csv (fit target: median weekday 1 Oct to 3 Dec 2026, 2,48,474).

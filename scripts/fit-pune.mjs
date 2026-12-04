@@ -3,7 +3,10 @@
 import fs from 'node:fs';
 import { readCity, cityUrl } from './load.mjs';
 import { createModel } from '../src/model.js';
-const TARGET = (253400 + 259888 + 257326) / 3;   // punemetrorail.org/Daily-Ridership-Bits, 1 to 3 Dec 2026
+// Median weekday, both lines, 1 Oct to 3 Dec 2026 (after Ganeshotsav). punemetrorail.org/Daily-Ridership-Bits.
+const days = fs.readFileSync(new URL('../research/pune/ridership-daily.csv', import.meta.url), 'utf8').trim().split('\n').slice(1).map(l => l.split(','))
+  .filter(r => r[0] >= '2026-10-01' && r[0] <= '2026-12-03' && new Date(r[0]).getUTCDay() % 6 && r[5]).map(r => +r[5]).sort((a, b) => a - b);
+const TARGET = (days[(days.length - 1) >> 1] + days[days.length >> 1]) / 2;
 const { D, skim } = readCity('pune', { calibrated: false }), CAL = JSON.parse(fs.readFileSync(cityUrl('pune', 'calibration.json'), 'utf8'));
 const M = createModel(D, skim, CAL);
 let lo = 1e-6, hi = 10, got;
