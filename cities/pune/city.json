@@ -5,9 +5,9 @@
  "test": true,
  "brand": {
   "title": "Pune Metro (rough draft)",
-  "tagline": "Real lines, placeholder people and jobs",
+  "tagline": "Draft: no station counts yet",
   "pageTitle": "Pune Metro simulator: rough draft",
-  "description": "A rough draft. People, jobs and ridership results are not real.",
+  "description": "A draft. Ridership by station is model output, not counts.",
   "logo": [
    "#7B2D8E",
    "#00AEEF",
@@ -17,8 +17,8 @@
   "railName": "metro",
   "subName": "local train",
   "subTrain": "local train",
-  "disclaimer": "Draft. Lines and fares are real; people, jobs and road times are placeholders. Quote no number.",
-  "attribution": "Lines: Pune-Metro-GTFS (ODbL)"
+  "disclaimer": "Draft. Jobs and road speeds are assumed and there are no station counts. Quote no number.",
+  "attribution": "Lines: Pune-Metro-GTFS (ODbL). Roads: OpenStreetMap (ODbL). People: Meta/CIESIN HRSL (CC BY 4.0)"
  },
  "map": {
   "center": [
@@ -125,11 +125,25 @@
   "periodLabel": "1 to 3 Dec 2026, line totals only",
   "tripSource": "assumed"
  },
- "groups": [],
+ "groups": [
+  [
+   "plan",
+   "Being built or approved"
+  ]
+ ],
  "presets": [
   [
    "Today",
    []
+  ],
+  [
+   "All extensions",
+   [
+    "x1a",
+    "x1b",
+    "x2a",
+    "x2b"
+   ]
   ]
  ],
  "budget": {
@@ -179,23 +193,50 @@
   "real": [
    [
     "Lines, stations, train gaps and fares.",
-    "Pune-Metro-GTFS, ODbL."
+    "Pune-Metro-GTFS, released 27 Nov 2026."
+   ],
+   [
+    "People.",
+    "Meta/CIESIN High Resolution Settlement Layer."
+   ],
+   [
+    "Roads and workplaces.",
+    "OpenStreetMap, as of 2026-12-03."
+   ],
+   [
+    "Line totals.",
+    "Purple and Aqua riders a day, Maha Metro, 1 to 3 Dec 2026."
    ]
   ],
   "estimated": [
    [
-    "People, jobs and road times.",
-    "Placeholders made from distances in scripts/make-pune-city.mjs."
+    "Jobs, road speeds and all station figures.",
+    "Assumed weights; one fitted constant for every station."
    ]
   ],
   "limits": [
-   "No number from this draft is a fact about Pune."
+   "No station-wise counts. No number from this draft is a fact about Pune."
   ],
   "sources": [
    [
     "Lines and fares",
     "Pune-Metro-GTFS",
     "https://github.com/TracksideTransport/Pune-Metro-GTFS"
+   ],
+   [
+    "People",
+    "HRSL",
+    "https://data.humdata.org/dataset/india-high-resolution-population-density-maps-demographic-estimates"
+   ],
+   [
+    "Roads",
+    "OpenStreetMap",
+    "https://www.openstreetmap.org/copyright"
+   ],
+   [
+    "Ridership",
+    "Maha Metro",
+    "https://www.punemetrorail.org/Daily-Ridership-Bits"
    ]
   ]
  }

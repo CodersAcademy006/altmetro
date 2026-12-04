@@ -1,6 +1,6 @@
 // Rough Pune pack: cities/pune/.   Run:  node scripts/make-pune-city.mjs <Pune-Metro-GTFS/gtfs folder>
 // REAL: lines, stations, track shapes, train gaps, fares (github.com/TracksideTransport/Pune-Metro-GTFS, ODbL).
-// PLACEHOLDER: people, jobs and road times are invented from distances. No ridership counts. Do not quote any result.
+// REAL: people (Meta/CIESIN HRSL), roads and workplaces (OpenStreetMap). ASSUMED: job weights, road speeds. No station counts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,41 +30,31 @@ const lines = csv('routes').map(r => {
     status: 'Open', route: r.route_long_name, origin: 'official', sources: ['https://github.com/TracksideTransport/Pune-Metro-GTFS'] };
 });
 
-// ---- PLACEHOLDER people and jobs: a centre, plus more near the stations
-const all = lines.flatMap(l => l.stations), DY = 0.005, DX = 0.005;
-const north = Math.max(...all.map(s => s.lat)) + 0.06, south = Math.min(...all.map(s => s.lat)) - 0.08, west = Math.min(...all.map(s => s.lng)) - 0.07, east = Math.max(...all.map(s => s.lng)) + 0.07;
-const rows = Math.ceil((north - south) / DY), cols = Math.ceil((east - west) / DX), C = [18.5196, 73.8553], PCMC = [18.628, 73.803];
-const raw = [], jr = [];
-for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const la = north - (r + 0.5) * DY, lo = west + (c + 0.5) * DX, d = km(la, lo, ...C), near = Math.min(...all.map(s => km(la, lo, s.lat, s.lng)));
-  raw.push(d > 22 ? 0 : Math.exp(-d / 7) + 0.5 * Math.exp(-km(la, lo, ...PCMC) / 4) + 0.35 * Math.exp(-near / 1.5));
-  jr.push(d > 22 ? 0 : Math.exp(-d / 3.5) + 0.4 * Math.exp(-km(la, lo, ...PCMC) / 3) + 0.6 * Math.exp(-km(la, lo, 18.591, 73.739) / 2.5) + 0.04 * raw.at(-1)); }
-const scale = (a, total) => { const s = a.reduce((x, y) => x + y, 0); return a.map(v => Math.round(v * total / s)); };
-const cells = scale(raw, 7e6), jobs = scale(jr, 3e6);   // ponytail: assumed totals, replace with a real population grid
-const g = cells.slice();
+// ---- people (HRSL), jobs surface and zones, from scripts/pune_zones.py (which also writes cities/pune/skim.bin)
+const R = path.resolve(OUT, '..', '..', 'research', 'pune'), json = f => JSON.parse(fs.readFileSync(path.join(R, f), 'utf8'));
+const { north, west, dy: DY, dx: DX, rows, cols, cells } = json('popgrid.json'), { n: Z, zones, cellZone, jobs, osm_as_of } = json('zones.json'), g = cells.slice(), C = [18.5196, 73.8553];
 
-const ZS = 4, zones = [], cellZone = new Array(rows * cols).fill(-1);
-for (let i = 0; i < rows; i += ZS) for (let j = 0; j < cols; j += ZS) { let p = 0, q = 0, sl = 0, so = 0; const ids = [];
-  for (let r = i; r < Math.min(rows, i + ZS); r++) for (let c = j; c < Math.min(cols, j + ZS); c++) { const x = r * cols + c, w = cells[x] + jobs[x]; ids.push(x); p += cells[x]; q += jobs[x]; sl += (north - (r + 0.5) * DY) * w; so += (west + (c + 0.5) * DX) * w; }
-  if (p < 800 && q < 500) continue;
-  ids.forEach(x => cellZone[x] = zones.length); zones.push([+(sl / (p + q)).toFixed(5), +(so / (p + q)).toFixed(5), p, q]); }
-const Z = zones.length, buf = new ArrayBuffer(8 + 8 * Z * Z), dv = new DataView(buf); [...'MLSK'].forEach((ch, i) => dv.setUint8(i, ch.charCodeAt(0))); dv.setUint32(4, Z, true);
-const T = new Uint16Array(buf, 8, Z * Z), K = new Uint16Array(buf, 8 + 2 * Z * Z, Z * Z); new Uint16Array(buf, 8 + 4 * Z * Z, 2 * Z * Z).fill(0xFFFF);
-for (let a = 0; a < Z; a++) for (let b = 0; b < Z; b++) { const d = 1.3 * km(zones[a][0], zones[a][1], zones[b][0], zones[b][1]); T[a * Z + b] = Math.min(65535, Math.round(d / 20 * 60 * 20)); K[a * Z + b] = Math.round(d * 50); }
+// ---- extensions being built or approved: straight lines between OpenStreetMap stations, no costs (none sourced)
+for (const [id, name, from, end, color, status] of [['1a', 'Purple: PCMC to Bhakti Shakti', 'purple', 0, '#7B2D8E', 'Being built'], ['1b', 'Purple: Swargate to Katraj', 'purple', -1, '#7B2D8E', 'Being built'], ['2a', 'Aqua: Vanaz to Chandani Chowk', 'aqua', 0, '#00AEEF', 'Being built'], ['2b', 'Aqua: Ramwadi to Vitthalwadi', 'aqua', -1, '#00AEEF', 'Approved']]) {
+  const base = lines.find(l => l.id === from).stations.at(end), pts = [[base.name, base.lat, base.lng], ...json('extensions.json').lines[id]];
+  let d = 0; const stations = pts.map(([n, lat, lng], i) => { if (i) d += km(pts[i - 1][1], pts[i - 1][2], lat, lng); return { name: n, lat, lng, d: +d.toFixed(3) }; });
+  lines.push({ id: 'x' + id, name, color, cat: 'plan', km: +d.toFixed(1), stations, path: pts.map(p => [p[1], p[2]]), through: from, status, route: name, origin: 'official', note: 'Rough shape. Status from Wikipedia, not checked with Maha Metro. No cost given.', sources: ['https://en.wikipedia.org/wiki/Pune_Metro', 'https://www.openstreetmap.org/copyright'] });
+}
 
 const data = { built: new Date().toISOString().slice(0, 10), lines, corridors: [],
   pop: { north, west, dy: DY, dx: DX, rows, cols, cells, g, proj: Object.fromEntries(['low', 'central', 'high'].map((k, i) => [k, [[2026, 0], [2036, 0.1 + 0.08 * i], [2046, 0.2 + 0.15 * i]]])), base: { year: 2026, city: cells.reduce((a, b) => a + b, 0) } },
   zones: { n: Z, zones, cellZone, jobs } };
 const demo = JSON.parse(fs.readFileSync(path.join(OUT, '..', 'demo', 'city.json'), 'utf8'));
 const city = { format: 1, id: 'pune', name: 'Pune', test: true,
-  brand: { title: 'Pune Metro (rough draft)', tagline: 'Real lines, placeholder people and jobs', pageTitle: 'Pune Metro simulator: rough draft', description: 'A rough draft. People, jobs and ridership results are not real.', logo: ['#7B2D8E', '#00AEEF', '#F91C91', '#f2a03d'], railName: 'metro', subName: 'local train', subTrain: 'local train', disclaimer: 'Draft. Lines and fares are real; people, jobs and road times are placeholders. Quote no number.', attribution: 'Lines: Pune-Metro-GTFS (ODbL)' },
+  brand: { title: 'Pune Metro (rough draft)', tagline: 'Draft: no station counts yet', pageTitle: 'Pune Metro simulator: rough draft', description: 'A draft. Ridership by station is model output, not counts.', logo: ['#7B2D8E', '#00AEEF', '#F91C91', '#f2a03d'], railName: 'metro', subName: 'local train', subTrain: 'local train', disclaimer: 'Draft. Jobs and road speeds are assumed and there are no station counts. Quote no number.', attribution: 'Lines: Pune-Metro-GTFS (ODbL). Roads: OpenStreetMap (ODbL). People: Meta/CIESIN HRSL (CC BY 4.0)' },
   map: { center: [73.84, 18.545], zoom: 11.2, minZoom: 9, maxZoom: 16 }, centre: C,
   units: { numbers: 'indian', currency: '₹', costUnit: 'cr', costUnitValue: 1e7 }, baseYear: 2026,
   par: { ...demo.par, tripRate: 0.9, targetTripKm: 9, metroKmh: 32, trainCapacity: 975, vot: 150, busCo2Pkm: 25, gridCo2: 0.7,
     vehicles: [{ key: 'scooter', label: 'two-wheeler', share: 0.7, occ: 1.2, co2: 40, pm: 0.02, nox: 0.2 }, { key: 'car', label: 'car', share: 0.3, occ: 1.4, co2: 160, pm: 0.02, nox: 0.3 }] },
   fares: { metro: { slabs: [[2, 12], [4, 25], [8, 37], [12, 43], [18, 49], [null, 62]], index: 1, label: '₹10 to ₹62' } },
-  calibration: { lines: ['purple', 'aqua'], privateShare: 0.8, periodLabel: '1 to 3 Dec 2026, line totals only', tripSource: 'assumed' }, groups: [], presets: [['Today', []]], budget: { options: [[0, 'No limit']], start: 0 },
+  calibration: { lines: ['purple', 'aqua'], privateShare: 0.8, periodLabel: '1 to 3 Dec 2026, line totals only', tripSource: 'assumed' }, groups: [['plan', 'Being built or approved']], presets: [['Today', []], ['All extensions', ['x1a', 'x1b', 'x2a', 'x2b']]], budget: { options: [[0, 'No limit']], start: 0 },
   rating: demo.rating, grade: demo.grade, missions: [], traffic: demo.traffic, world: { parking: { max: 100, step: 5 } }, areas: demo.areas,
-  about: { real: [['Lines, stations, train gaps and fares.', 'Pune-Metro-GTFS, ODbL.']], estimated: [['People, jobs and road times.', 'Placeholders made from distances in scripts/make-pune-city.mjs.']], limits: ['No number from this draft is a fact about Pune.'], sources: [['Lines and fares', 'Pune-Metro-GTFS', 'https://github.com/TracksideTransport/Pune-Metro-GTFS']] } };
+  about: { real: [['Lines, stations, train gaps and fares.', 'Pune-Metro-GTFS, released 27 Nov 2026.'], ['People.', 'Meta/CIESIN High Resolution Settlement Layer.'], ['Roads and workplaces.', 'OpenStreetMap, as of ' + osm_as_of.slice(0, 10) + '.'], ['Line totals.', 'Purple and Aqua riders a day, Maha Metro, 1 to 3 Dec 2026.']], estimated: [['Jobs, road speeds and all station figures.', 'Assumed weights; one fitted constant for every station.']], limits: ['No station-wise counts. No number from this draft is a fact about Pune.'], sources: [['Lines and fares', 'Pune-Metro-GTFS', 'https://github.com/TracksideTransport/Pune-Metro-GTFS'], ['People', 'HRSL', 'https://data.humdata.org/dataset/india-high-resolution-population-density-maps-demographic-estimates'], ['Roads', 'OpenStreetMap', 'https://www.openstreetmap.org/copyright'], ['Ridership', 'Maha Metro', 'https://www.punemetrorail.org/Daily-Ridership-Bits']] } };
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify(data)); fs.writeFileSync(path.join(OUT, 'city.json'), JSON.stringify(city, null, 1)); fs.writeFileSync(path.join(OUT, 'skim.bin'), Buffer.from(buf));
+fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify(data)); fs.writeFileSync(path.join(OUT, 'city.json'), JSON.stringify(city, null, 1)); 
 console.log(`wrote ${OUT}: ${Z} zones; ` + lines.map(l => `${l.id} ${l.stations.length} stations ${l.km} km every ${l.headway} min`).join('; '));
