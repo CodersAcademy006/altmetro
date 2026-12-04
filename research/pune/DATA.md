@@ -25,6 +25,7 @@
 | Inner and outer cordon traffic counts (traffic-cordon-counts.csv), timetable of 15 Aug 2025 (traffic.md) | Pune CMP, October 2024; official poster | 2018 counts grown to 2024; 2025 |
 
 | Station footfall (top five), network totals, Line 3 daily riders, TomTom speed | press reports and tomtom.com | 2025 to Nov 2026 (ridership.md); used only as a check |
+| Railway stations (20 mapped, some duplicates and metro entries), 5 flyover ways under construction, 41 named water bodies (osm_extra.json); future plans (future-lines.md) | OpenStreetMap 3 Dec 2026; CMP | |
 
 ## Line opening dates (Wikipedia summary, not verified)
 Purple and Aqua first sections 6 Mar 2022; more sections 1 Aug 2023, 6 Mar 2024, 29 Sep 2024; Pink first section 2026.
@@ -43,3 +44,7 @@ one station constant for all stations; extension shapes (straight lines).
     mv research/pune/skim.bin cities/pune/skim.bin
     node scripts/make-pune-city.mjs <Pune-Metro-GTFS/gtfs>
     node scripts/calibrate.mjs pune && node scripts/fit-pune.mjs
+
+## Bengaluru pack parts that Pune does not have yet
+Suburban rail line in the model (no ridership figure found for Pune-Lonavala), road works layer, nature cost layer,
+hourly loads (not public), walking grades, access measures, money accounts (annual reports downloaded, not mined).
