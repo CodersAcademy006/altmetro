@@ -48,3 +48,8 @@ one station constant for all stations; extension shapes (straight lines).
 ## Bengaluru pack parts that Pune does not have yet
 Suburban rail line in the model (no ridership figure found for Pune-Lonavala), road works layer, nature cost layer,
 hourly loads (not public), walking grades, access measures, money accounts (annual reports downloaded, not mined).
+
+## City tables from the mobility plan (cmp-tables.txt, 103 tables, extracted by script, unchecked)
+People, jobs, income, vehicle ownership, trips, land use, PMPML and state bus riders, rail commuters, vehicle registrations,
+accidents, road length by width/lanes/footpath, traffic counts, speeds, parking, pedestrians, bus terminals, air quality.
+PMPML carried 11,20,054 passengers a day in 2022-23 (table 2-11); the pack's model has 8.04 lakh bus trips a day.

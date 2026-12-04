@@ -1,0 +1,2080 @@
+# Pune CMP October 2024: tables, extracted by script, unchecked. "page" = PDF page.
+
+## Table 1-1 (page 70) Maximum Permissible FSI in the Study Area
+No. Road width (in m) Maximum Permissible FSI
+1 9 m and upto 12 m 2.5
+2 12 m and upto 15 m 3.0
+3 15 m and upto 24 m 3.5
+4 24 m and above 4.0
+
+## Table 1-2 (page 73) Administrative Units in the Study Area
+No Name of Administrative Units Area in km2
+A Urban Centre’s in PMR
+1 Pune Municipal Corporation 519
+2 Pimpri Chinchwad Municipal Corporation 181
+3 Municipal Councils 95
+4 Cantonment Boards 63
+5 Urban Growth Centers 96
+Sub-Total (A) 954
+B Special Planning Area
+1 MADC 10
+2 MIDC 98
+Sub-Total (B) 108
+C Villages Under Urban Growth Centers
+Villages Under Urban Growth Centers 1483
+Sub-Total (C) 1483
+Grand Total (A+B+C) 2545
+Total Study Area ~2550
+Figure 1-3 | Map of the Study Area
+Introduction
+1.4.2 | TRAFFIC ANALYSIS ZONES
+
+## Table 1-3 (page 74) Traffic Analysis Zones (TAZs) of the Study Area
+No Region No. of TAZ
+1 Pune Municipal Corporation (PMC) 144
+2 Pimpri-Chinchwad Municipal Corporation (PCMC) 64
+3 Cantonments (Khadki, Pune and Dehu Cantonment) 3
+4 Rest of Study Area 118
+5 External Zones 11
+Total 340
+Figure 1-4 | Traffic Analysis Zones (TAZs) of the Study Area
+Introduction
+1.5 | OBJECTIVE AND VISION OF MOBILITY PLAN
+1.5.1 | VISION
+
+## Table 1-4 (page 75) Sustainable Transport Goals of CMP for the Study Area
+Goal Description Target
+Mode share
+Increasing the public transport share from the existing 13% to 50% in the
+future. 30 years
+Walking and cycling should account for 35% of all person trips* 10 years
+Accessibility to
+Public Transport
+Jobs near transit
+At least 80% of the population in the city should be within a walk-able distance
+of 500m from a basic public transport service with a frequency of at least 12
+buses/ hour.
+5 years
+At least 50% of the population in the city should be within a walk-able distance
+of 500m from a mass rapid transit network. 10 years
+At least 60% of jobs in the city should be within a walk-able distance of 500m
+from a basic public transport service with a frequency of at least 12 buses/
+hour.
+5 years
+At least 40% of jobs in the city should be within a walk-able distance of 500m
+from a mass rapid transit network. 10 years
+Parking
+On-street parking on arterial/sub-arterial roads shall be based on parking fees.
+ 30% of the roads
+ 50% of the roads
+5 years
+10 years
+5 years
+Vision for CMP
+To establish Pune as “India’s most liveable habitat, characterized by a people
+centric sustainable environment with seamlessly integrated land-use and
+transportation system that prioritize convenient mobility, Maximum accessibility
+& users safety”.
+Introduction
+Goal Description Target
+The study area will establish market-based parking fees and implement IT-
+based systems for fee collection and enforcement
+Electric Vehicle
+Adoption
+To achieve an EV penetration rate of,
+ 10% across all vehicle segments
+ 10% in case of two wheelers
+ 20% in case of three wheelers
+ 5% in case of four wheelers
+5 years
+ 25% electrification of PMPML Bus Fleet 2 years
+Road Accidents To achieve 50% reduction in fatal accidents 5 years
+
+## Table 2-1 (page 86) Population of the Study Area
+Administrative Area Area (Sq.km) Population in Lakhs 2011 2024
+PMC 519 35.53 46.27
+PCMC 181 17.27 33.70
+Cantonment 64 1.99 1.99
+Rest of PMR 1781 12.07 21.80
+Total ≈2550 66.87 103.78
+Figure 2-1 | Trends of Population in PMC and PCMC
+2.1.2 | POPULATION DENSITY
+Population density of PMC, PCMC, Cantonment and Rest of PMR in 2024 is 89 pph2,186 pph,31 pph
+and 12 pph respectively. The population density map for the Study Area is given in Figure 2-2.
+2 pph – Persons per hectare
+Review of City Profile
+Figure 2-2 | Map showing Population Density in the Study Area
+2.1.3 | SEX RATIO
+As per the District Census Handbook – Maharashtra, Census of India 2011, Sex ratio for PMC and
+PCMC is 948 and 833 respectively.
+Figure 2-3 | Sex Ratio for PMC and PCMC
+933
+922 915 913
+851
+943
+929
+919
+948
+833
+760
+780
+800
+820
+840
+860
+880
+900
+920
+940
+960
+India Maharasthra Pune District PMC PCMC
+Number of Males per Female
+Sex Ratio
+2001 2011
+
+## Table 2-2 (page 89) Trends of Working Population in PMC and PCMC
+Year PMC PCMC
+1991 5,31,493 1,66,833
+2001 8,65,150 3,50,260
+2011 14,56,858 6,76,800
+2024 19,98,692 14,82,710
+Source: Census of India – 1991, 2001, 2011, current study estimates.
+2.1.6 | WORK FORCE PARTICIPATION RATE (WFPR)
+
+## Table 2-3 (page 89) Trends of Work Force Participation Rate (WFPR) in PMC and PCMC
+Year PMC PCMC
+1991 39% 22%
+2001 39% 36%
+Review of City Profile
+Year PMC PCMC
+2011 41% 39%
+2024 43% 44%
+Source: Census of India – 1991, 2001, 2011, current study estimates.
+2.1.7 | INDUSTRIES
+Pune has well-established manufacturing in glass, sugar and forging industries since the 1950-60s. It
+has a growing industrial hinterland, with many information technology and automotive companies
+setting up factories in Pune district.
+
+## Table 2-4 (page 90) Industrial Areas in the Study Area
+No. Name of the Industrial Area Developed By Type of Industries
+1 Hadapsar - Engineering, Auto ancillary, Food, IT
+2 Kharadi MIDC IT, Engineering
+3 Pimpri Chinchwad MIDC Engineering, Auto, Auto Ancillary, Pharmaceutical
+4 Talawade Software Park MIDC IT
+5 Hinjawadi MIDC IT, Pharmaceutical, Auto ancillary
+6 Chakan MIDC Engineering, Auto, Auto ancillary
+7 Pirangut - FMCG, Pharmaceutical, Engineering
+8 Ranjangaon MIDC White goods, FMCG, Auto, Engineering, Electronics
+9 Talegaon Dabhade MIDC Engineering, Auto, ICD
+10 Talegaon Floriculture Park MIDC Floriculture, Inland Container Deport
+Review of City Profile
+No. Name of the Industrial Area Developed By Type of Industries
+11 Sanaswadi - Steel, Engineering, Auto, Auto Ancillary
+12 Uruli Kanchan - Engineering, Paper, Agricultural Research
+Figure 2-6 | Industrial Areas in the Study Area
+2.1.8 | EDUCATION AND RESEARCH CENTRES
+Pune is known as the “Oxford of the East" due to the presence of several well-known educational
+
+## Table 2-5 (page 92) Details of Schools and Colleges (2016-2017) in PMC&PCMC and Pune District
+Institution Type PMC & PCMC Pune District
+Schools 1,810 7,198
+Colleges 156 374
+The category wise colleges located within Pune district are presented in the Table 2-6.
+
+## Table 2-6 (page 92) Category-wise Colleges in Pune District (2016-2017)
+No. Colleges Numbers
+1 Engineering and Management 160
+2 Arogya Vigyan 28
+3 B.Ed. 32
+4 Pharmacy 18
+5 Law 14
+6 Architecture 7
+7 Arts, Commerce and Science 115
+Total 374
+Source - ESR 2016-17
+2.1.9 | TOURISM
+
+## Table 2-7 (page 92) Tourist Locations in the Study Area
+No. Name Type
+1 Shaniwar Wada Historic
+2 Aga Khan Palace Historic
+3 Sinhagad Fort Historic
+4 Bund Garden Historic
+5 Lal Mahal Historic
+6 Raja Dinkar Kelkar Museum Historic
+7 Parvati Hill Historic
+8 Mahadji Shinde Chhatri Historic
+9 National War Memorial Southern Command Historic
+Review of City Profile
+No. Name Type
+10 Mahatma Phule Museum Historic
+11 Pataleshwar Cave Temples Historic
+12 Vishram Baug Wada Historic
+13 Tribal Research & Training Institute Historic
+14 Sarasbaug Ganesh Temple Leisure
+15 Rajiv Gandhi Zoological Park Leisure
+16 Khadakwasla Dam Leisure
+17 Osho International Meditation Resort Leisure
+18 Pu La Deshpande Garden Leisure
+19 Morya Gosavi Temple Religious
+20 Sant Dnyaneshwar Mandir Religious
+21 Sant Tukaram Maharaj Temple Religious
+22 Shrimant Dagdusheth Ganpati Temple Religious
+23 St Mary's Church Religious
+24 Chaturshrungi Devi Temple Religious
+25 Shri Mahalaxmi Mandir Religious
+26 Tulshi Baug Religious
+27 Ohel David Synagogue Religious
+28 Shree Chintamani Vinayaka Temple Theur Religious
+29 Prati Shirdi Religious
+2.2 | REVIEW OF EXISTING TRANSPORT SYSTEM
+
+## Table 2-8 (page 93) Details of Secondary Data collected from various Agencies
+No. Name of the Agency Data Collected
+1 RTO  Vehicle Registration Data
+ Vehicles Permits
+2 Traffic Police  Road Accidents
+3 Airport Authority of India  Traffic Data
+4 Directorate of Economics & Statistics, GoM  Employment
+ (MIDC & Other Industrial Areas)
+5 Indian Railways  Station Wise Ticket Sold
+ Data for Passengers at Station over past 5 years
+6 PMPML  Route Wise Ridership Details
+Review of City Profile
+No. Name of the Agency Data Collected
+7 MSRTC  Bus Schedules and Passengers
+8 Maha Metro  Details of Metro Corridors I and II, DPRs for upcoming Metro lines.
+9 PMC
+ Environment Status Report
+ Committed Projects
+ Population Forecast
+10 PCMC
+ Committed Projects
+ Population Forecast
+11 Directorate of Economics & Statistics, GoM  Socio - Economic Data
+12 MIDC, SEZs, Business Parks, Hinjawadi Ind. Association  Economic Growth  Major Investments
+13 PMRDA  Metro Network Details Line 3
+14 MPCB  Air Quality Index Values Details
+15 PSCDCL (Pune Smart City Development Corporation Ltd)
+ Details of ITS project implemented such as
+Advanced Traffic Management system (ATMS),
+Automatic Number Plate Recognition (ANPR) and
+Details of Junction Improvements
+16 NHAI  Committed Projects
+17 Municipal Councils  Committed Projects
+18 MSRDC  Committed Projects
+19 Cantonment Board  Population, Committed Projects
+2.2.1 | REGIONAL TRANSPORT LINKAGES
+REGIONAL ROAD NETWORK
+
+## Table 2-9 (page 97) Traffic Trends of Pune Airport
+
+## Table 2-10 (page 98) Proposed New Links near Existing Airport
+No Name Length (in m) DP width
+1 Camlot Society to Rajiv Nagar South, Viman Nagar 840 18
+3 Building Opposite to Nexa Showroom to Neco Garden Society HCMTR 750 30
+2 Oakwood Apartments to behind Weikfield IT Park, Viman Nagar 600 15
+4 Symbiosis International School Viman Nagar Link 170 18
+5 Aeromall to Sheetala Mata Mandir, Puru Society Road 950 30
+6 Ganga Business Park, Viman Nagar to Shashtri Nagar 1,000 20
+Total 4,310
+Review of City Profile
+2.2.2 | INTRA CITY TRANSPORT LINKAGES
+CITY ROAD NETWORK
+
+## Table 2-11 (page 100) Past Trends of PMPML Bus Passengers
+Year Total Passengers Average Daily Passengers
+2018-19 37,25,49,240 10,34,859
+2019-20 37,70,70,840 10,47,419
+2020-21 10,03,77,551 2,78,827
+2021-22 20,06,95,320 5,57,487
+2022-23 40,32,19,579 11,20,054
+Service types operated by PMPML are tabulated in Table 2-12, in which regular service and BRT
+services accounts for 85% of the total services operated.
+
+## Table 2-12 (page 100) Types of PMPML Services
+PMPML Service
+Types
+Number of
+Scheduled
+Services
+Percentage
+Number of
+Routes
+Atal 10 2.53%
+BRT 158 39.90%
+BRT Ladies Special 5 1.26%
+Depo Core city 17 4.29%
+Depo Core city BRT 1 0.25%
+Metro Feeder 5 1.26%
+Night Service 5 1.26%
+PCMC Darshan 1 0.25%
+Review of City Profile
+PMPML Service
+Types
+Number of
+Scheduled
+Services
+Percentage
+Number of
+Routes
+Pune Darshan 1 0.25%
+Regular 182 45.96%
+School 9 2.27%
+Tejaswini 2 0.51%
+Total 396 100.0%
+BRTS
+Pune BRTS is the first Bus Rapid Transit System in India which is named as “Rainbow BRT”. BRTS
+covers both PMC and PCMC. At present, 8 corridors of 76 km are operational. The details of BRTS
+corridors currently operational in the Study Area are presented in Table 2-13.
+
+## Table 2-13 (page 101) BRTS Corridors in the Study Area
+Corridor Name Length (Km) Area
+Sangamwadi-Vishrantwadi 8 PMC
+Katraj-Swargate 7 PMC
+Yerwada-Aple Ghar 8 PMC
+Nigdi-Dapodi 12 PCMC
+Chikhali-Kalewadi Phata 11 PCMC
+Dighi-Alandi 8 PCMC
+Sangvi Phata-Kiwale 14 PCMC
+Nashik Phata-Wakad 8 PCMC
+Total 76
+
+## Table 2-14 (page 102) Trends of Passengers Travelling by ST Buses in Pune District
+Year
+Bus Passengers (in Lakhs)
+Per Day Per Annum
+2019-20 2.62 956.00
+2020-21 0.45 164.11
+2021-22 0.52 190.35
+2022-23 1.91 698.87
+2023-24 2.15 785.89
+
+## Table 2-15 (page 102) Daily and Annual Railway Commuters in the Study Area (in Lakhs)3
+Year
+Railway Passengers
+Per Day Per Annum
+2019-20 1.03 376.17
+2020-21 0.01 4.79
+2021-22 0.13 46.49
+2022-23 0.56 204.68
+
+## Table 2-16 (page 104) Details of Operational and Proposed / Under Construction Metro Network
+Line No Route Distance (km) No of Stations Status
+Line-1
+PCMC to District Court
+17.4 14
+Operational
+District Court to Swargate Under Construction
+PCMC to Nigdi 4.4 3 Under Construction
+Swargate to Katraj 5.4 3 Sanctioned
+Line-2
+Vanaz to Ramwadi 15.7 16 Operational
+Vanaz to Chandani Chowk 1.5 2 Proposed
+Ramwadi to Wagholi 12 11 Proposed
+Line-3 Hinjawadi to District Court 23.20 23 Under Construction
+Review of City Profile
+Figure 2-11 | Map showing Metro Rail Network in the Study Area
+
+## Table 2-17 (page 107) Past Trends of Mode-wise Vehicle Registrations in PMC
+Vehicle Types
+Number of Vehicles Registered in PMC
+2020 2021 2022 2023 % Share 2023
+Two-Wheeler 96,906 1,02,363 1,61,605 1,82,735 62.3%
+Four-Wheeler 35,965 49,728 67,559 71,735 24.4%
+IPT 5,517 4,345 9,518 21,585 7.4%
+Bus 532 196 816 1,432 0.5%
+Light Vehicles 6,768 9,073 12,593 13,109 4.5%
+Heavy Vehicles 2,407 2,953 2,969 2,924 1.0%
+Total 1,48,095 1,68,658 2,55,060 2,93,520 100%
+Growth Rate 14% 51% 15%
+
+## Table 2-18 (page 107) Past Trends of Mode-wise Vehicle Registrations in PCMC
+Vehicle Types
+Number of Vehicles Registered in PCMC
+2020 2021 2022 2023 % Share 2023
+Two-Wheeler 66,114 63,598 89,463 1,06,632 59.8%
+Four-Wheeler 24,106 31,269 42,179 46,122 25.9%
+IPT 3,562 2,754 4,933 11,120 6.2%
+Bus 642 69 486 1,346 0.8%
+Light Vehicles 4,876 7,423 10,191 10,200 5.7%
+Heavy Vehicles 2,408 2,855 2,659 2,814 1.6%
+Total 1,01,708 1,07,968 1,49,911 1,78,234 100.0%
+Growth Rate 6% 39% 19%
+Figure 2-12 | Composition of Registered Vehicles in PMC/PCMC
+Two-Wheeler
+62%
+Four-
+Wheeler
+24%
+IPT
+7%
+Bus
+1%
+Light
+Vehicles
+5% Heavy
+Vehicles
+1%
+Composition of Registered Vehicles in PMC
+Review of City Profile
+2.2.7 | ROAD ACCIDENT SCENARIO
+ROAD ACCIDENT TRENDS
+
+## Table 2-19 (page 108) Trend of Road Accidents in the Study Area (2019-23)
+No. Year
+Fatal Grievous Minor Non-
+injured
+Total
+Accidents
+Total
+Victims Accident No. of Death Accident No. of Injured Accident No. of Injured
+1 2019 199 206 388 463 142 163 62 729 832
+2 2020 135 143 245 297 75 91 27 455 531
+3 2021 239 255 391 457 72 99 39 702 811
+4 2022 315 325 452 507 60 101 44 827 933
+5 2023 334 351 607 695 152 186 137 1,093 1,232
+As per 2023 statistics, 1,093 road accidents reported in which 1,232 victims were involved. Around 334
+
+## Table 2-20 (page 109) Mode-wise Total Collisions in the Study Area
+Road
+User
+Year
+2019
+%
+Share
+Year
+2020
+%
+Share
+Year
+2021
+%
+Share
+Year
+2022
+%
+Share
+Year
+2023
+%
+Share
+TW 219 27.7% 256 53.1% 420 56.7% 482 55.3% 638 51.9%
+Car 239 30.2% 47 9.8% 74 10.0% 73 8.4% 134 10.9%
+Auto 47 5.9% 13 2.7% 17 2.3% 18 2.1% 44 3.6%
+Bus 77 9.7% 1 0.2% 5 0.7% 15 1.7% 20 1.6%
+Truck 135 17.1% 12 2.5% 14 1.9% 11 1.3% 6 0.5%
+Tractor 50 6.3% 0 0.0% 0 0.0% 0 0.0% 0 0.0%
+Bicyclist 0 0.0% 13 2.7% 12 1.6% 15 1.7% 15 1.2%
+Pedestrian 0 0.0% 140 29.0% 199 26.9% 257 29.5% 344 28.0%
+Others 24 3.0% 0 0.0% 0 0.0% 0 0.0% 29 2.4%
+Total 791 100.0% 482 100.0% 741 100.0% 871 100.0% 1230 100.0%
+206
+143
+255
+325
+351
+0
+50
+100
+150
+200
+250
+300
+350
+400
+2019 2020 2021 2022 2023
+Number of Fatalities
+Over years (2019-2023)
+Fatalities
+Review of City Profile
+Statistics of road victims is presented in the Table 2-21. As per the 2023 statistics, most of the victims
+
+## Table 2-21 (page 110) Mode-wise Road Accident Victims (Fatal) in the Study Area
+Road -User
+Victim
+Year
+2019
+%
+Share
+Year
+2020
+%
+Share
+Year
+2021
+%
+Share
+Year
+2022
+%
+Share
+Year
+2023
+%
+Share
+Pedestrian 0 0.0% 41 28.7% 83 32.5% 111 34.2% 121 34.5%
+Bicyclist 0 0.0% 3 2.1% 7 2.7% 6 1.8% 2 0.6%
+TW 51 24.8% 87 60.8% 137 53.7% 187 57.5% 192 54.7%
+Car 24 11.7% 5 3.5% 15 5.9% 10 3.1% 4 1.1%
+Auto 5 2.4% 4 2.8% 4 1.6% 4 1.2% 9 2.6%
+Bus 26 12.6% 0 0.0% 2 0.8% 4 1.2% 4 1.1%
+Truck 78 37.9% 3 2.1% 7 2.7% 3 0.9% 5 1.4%
+Others 22 10.7% 0 0.0% 0 0.0% 0 0.0% 14 4.0%
+Total 206 100.0% 143 100.0% 255 100.0% 325 100.0% 351 100.0%
+IDENTIFICATION OF BLACK SPOTS
+Around 32 accident locations (black spots) have been identified by PMC based on the number and
+
+## Table 2-22 (page 111) Identified Black Spots in the Study Area (2012-17)
+No Name Jurisdiction
+1 Katraj Chowk Bharti Vidyapeeth
+2 Darji Bridge Bharti Vidyapeeth
+3 New Katraj Tunnel Bharti Vidyapeeth
+4 Mai Mangeshkar Hospital Warje Malwadi
+5 Mutha River Bridge Warje Malwadi
+6 Dukkar Khind Warje Malwadi
+7 New Bridge Sinhagad Road
+8 Selfie Point Sinhagad Road
+9 IMB Colony Hadapsar
+10 Ravi Darshan Chowk Hadapsar
+11 Kadam Vasti Loni Kalbhor
+12 Loni Station Vasti Loni Kalbhor
+13 Theur Phata Chowk Loni Kalbhor
+14 Tata Guardroom Chowk Airport
+15 Kharadi Jakat Naka Airport
+Review of City Profile
+No Name Jurisdiction
+16 Viman Nagar Chowk Airport
+17 509 Chowk Airport
+18 Kharadi Bypass Chowk Chandra Nagar
+19 Reliance Mart Chandra Nagar
+20 Mundhwa Railway Bridge Mundhwa Chowk
+21 Palkhi Visava Wadaki Handewadi
+22 Chimbli Phata Chakan
+23 Kuruli Phata Chakan
+24 Chakan – Talegaon Chowk Chakan
+25 Sabalewadi Chakan
+26 Khalumbre Mhalunge
+27 Borade Vasti Bhosari
+28 Somatane Phata Talegaon Dabhade
+29 Shinde Pump Dehu Road
+30 Punawale (Mumbai – Bengaluru Highway) Hinjawadi
+31 Wakad Bridge (Mumbai – Bengaluru Highway) Hinjawadi
+32 Bavdhan (Mumbai – Bengaluru Highway) Hinjawadi
+2.3 | TRANSPORT DEMAND SURVEYS
+
+## Table 2-23 (page 113) Details of the Traffic Counts carried out for Assessing the Growth Rate
+No Type of Survey Quantity/ Details Survey Duration
+1 Classified Traffic Volume Counts at Outer Cordon Locations 8 No. 8 hours
+2 Classified Traffic Volume Counts at Screen-lines 8 No. 8 hours
+3 Classified Traffic Volume Counts at Mid-blocks 4 No. 8 hours
+The estimated traffic growth rates at the outer cordon and screen line locations from 2018 to 2024 are
+presented in Table 2-24.
+
+## Table 2-24 (page 113) Past Growth Rates of Traffic on Screen line and Outer Cordon (2018- 2024)
+Type of Mode
+Growth Rate per annum (%)
+Screen line Outer Cordon
+Car/Jeep/Van 4.0 7.0
+Two-wheeler 4.0 2.0
+IPT/Auto 10.0 10.0
+Mini Bus 2.0 2.0
+Bus 2.0 2.0
+Truck 5.0 5.0
+Others 1.0 1.0
+
+## Table 2-25 (page 113) Details of the Primary Surveys carried out/ synthesized for Updation of CMP
+No. Type of Survey Quantity/ Details Survey Duration
+Traffic Surveys (CMP-2018)
+1 Classified Traffic Volume Counts at Inner Cordon Locations 18 No. 24 hours
+2 Classified Traffic Volume Counts at Outer Cordon Locations 12 No. 24 hours
+3 Classified Traffic Volume Counts at Screen-lines 63 No. 24/16/8 hours
+4 Classified Traffic Volume Counts at Mid-blocks 18 No. 24/16 hours
+5 Turning Volume Counts at Intersections 57 No. 24/16 hours
+6 Vehicle Occupancy Surveys 59 No. 16 hours
+Primary Surveys carried out for Updation of CMP
+7 Pedestrian Volume Count Survey 20 No. 8 hours
+8 Parking Surveys 15 No. 12 hours
+9 Passenger Terminal Survey 5 No. 12 hours
+Review of City Profile
+No. Type of Survey Quantity/ Details Survey Duration
+10 Household Interview Survey 1% of households -
+11 IPT User and IPT Operator Survey 300 Samples -
+12 NMT Opinion Survey 200 Samples -
+13 Vehicle Operator Survey 150 Samples -
+14 Goods Focal Point Survey 150 Samples -
+15 Speed and Delay Survey 517 km -
+16 Light Meter Survey 166 km -
+17 Updation of Road Network Inventory 6,547 km -
+The list of traffic survey locations and maps are presented in Annexure 2-4.
+2.4 | REVIEW OF EXISTING LAND USE PATTERN
+2.4.1 | EXISTING LAND USE OF PMC
+
+## Table 2-26 (page 114) Existing Land use of PMC
+Land use
+Area (in Sq.km)
+Total Area in %
+1987 DP Newly Merged Areas
+Residential 50.58 53.16 103.74 42.53
+Commercial 2.35 1.57 3.92 1.61
+Industrial 7.26 2.62 9.88 4.05
+Public and Semi Public 15.22 1.45 16.67 6.83
+Public Utilities 1.38 0.00 1.38 0.57
+Transport 22.00 9.81 31.81 13.04
+Reserved, Forest &Agri. 2.35 26.70 29.05 11.91
+Water Bodies 12.04 2.48 14.52 5.95
+Hills and Hill Slopes 12.45 0.00 12.45 5.10
+Recreational 12.73 7.79 20.52 8.41
+Total 138.36 105.58 243.94 100
+Source | City Sanitation Plan 2001, PMC
+Review of City Profile
+Figure 2-15 | Existing Land use Distribution – PMC Area
+Figure 2-16 | Existing Land use Map of PMC Area
+
+## Table 2-27 (page 116) Existing Land use of PCMC
+Land use
+Area in Sq.km
+Total Area in %
+1987 DP Newly Merged areas Tathawade
+Residential 10.16 22.26 0.40 32.42 19.01
+Commercial 0.40 0.19 0.05 0.59 0.35
+Industrial 10.85 1.48 0.41 12.33 7.23
+Public and Semi Public 0.84 0.82 1.16 1.66 0.97
+Public Utilities 0.42 0.39 0.00 0.81 0.48
+Transport 4.26 2.38 0.35 6.64 3.89
+Reserved, Forest & Agri. 26.27 33.27 3.91 59.54 34.92
+Water Bodies 1.89 0.95 0.10 2.84 1.67
+Quarry 0.22 2.46 2.68 1.57
+Recreational /Open spaces 0.69 0.01 0.70 0.41
+Barren /Vacant Lands 30.01 20.29 50.30 29.50
+Total 86.01 84.50 6.37 176.88 100.00
+Source | Draft Development Plan-1997, PCMC, DP 2031 for Newly merged areas of Tathawade in PCMC.
+Residential areas have been proposed in the extended areas to absorb the future population.
+
+## Table 2-28 (page 118) Existing Land use of PMR
+Land-Use Category Existing Area (Sq.km) Percentage (%)
+Residential land use 80.83 1.31%
+Mixed land use 2.40 0.04%
+Commercial land use 25.66 0.42%
+Industrial land use 37.47 0.61%
+Public semi-public use 25.49 0.41%
+Public utility 1.87 0.03%
+Agricultural use 2221.81 36.07%
+Recreation 5.89 0.10%
+Forest 824.28 13.40%
+Hilltop/hill slope area 889.95 14.45%
+Government land 111.29 1.81%
+Special areas 7.35 0.12%
+Vacant land 1447.14 23.50%
+Mines/quarries 12.51 0.20%
+Water Bodies 375.14 6.08%
+Transportation 90.23 1.45%
+Total 6,159.32 100.00%
+Figure 2-18 | Existing Land use Map of PMR
+Source | Draft Development Plan of Pune Metropolitan Region 2021-2041
+Review of City Profile
+2.5 | ANALYSIS OF EXISTING TRAFFIC/TRANSPORT CONDITIONS
+2.5.1 | HOUSEHOLD INTERVIEW SURVEY
+
+## Table 2-29 (page 119) Comparison of Household Survey (2024) and 2011 Census Data
+Items
+As per Household Survey (2024) As per Census (2011)
+PMC PCMC PMC PCMC
+Average Household size 3.43 3.41 4.2 4.0
+Sex Ratio 932 888 948 833
+Employed person per HH 1.28 1.21 1.62 1.58
+Per Capita Trip Rate
+(including walk & cycle) 1.30 1.17 - -
+SOCIO-ECONOMIC CHARACTERISTICS
+HOUSEHOLD SIZE
+Average household size in PMC and PCMC are 3.43 and 3.41 respectively. Average household size in
+the Study Area is 3.58. Distribution of household size in PMC and PCMC is presented in Table 2-30.
+
+## Table 2-30 (page 119) Distribution of Households by Size
+Household Size PMC PCMC Study Area
+1 2.9% 1.2% 1.7%
+2 24.3% 26.0% 21.5%
+3 25.1% 37.4% 27.4%
+4 29.3% 17.6% 22.3%
+5 12.2% 3.9% 7.9%
+6 1.1% 11.7% 14.0%
+7 3.4% 2.1% 4.4%
+8 1.6% 0.0% 0.8%
+9 0.0% 0.1% 0.0%
+Review of City Profile
+Household Size PMC PCMC Study Area
+10 0.1% 0.0% 0.0%
+>10 0.0% 0.0% 0.0%
+Total 100.0% 100.0% 100.0%
+HOUSEHOLD INCOME
+Average household income in PMC, PCMC is observed to be Rs. 35,523 and Rs. 31,587 respectively.
+
+## Table 2-31 (page 120) Distribution of Households by Income
+Income Range (Rs.) PMC PCMC Study Area
+Less than 2,000 3.3% 1.0% 2.1%
+2,000 - 5,000 0.1% 0.1% 0.3%
+5,001 - 7,500 0.3% 0.3% 0.9%
+7,501-10,000 1.5% 19.0% 10.4%
+10,001-15,000 8.2% 7.0% 9.3%
+15,001-20,000 17.9% 18.1% 17.5%
+20,001-30,000 23.1% 22.9% 22.0%
+30,001-40,000 22.1% 6.2% 14.2%
+40,001-50,000 9.5% 11.9% 10.1%
+50,000 - 1 lakh 10.1% 10.2% 9.5%
+Greater than 1 lakh 3.9% 3.3% 3.8%
+Total 100.0% 100.0% 100.0%
+EXPENDITURE ON TRANSPORT
+The average household monthly expenditure on transport is Rs.1,331 in PMC, Rs.1,014 in PCMC, and
+Rs.1,194 for the Study Area.
+VEHICLE OWNERSHIP
+The distribution of Households by vehicle ownership is presented in Table 2-32 and Figure 2-19.
+
+## Table 2-32 (page 120) Distribution of Households by Mode-wise Vehicle Ownership
+Mode PMC PCMC Study Area
+Cycle 1.5% 0.8% 1.2%
+Two-Wheeler 65.9% 74.5% 69.0%
+Car 0.4% 0.7% 0.6%
+Review of City Profile
+Mode PMC PCMC Study Area
+Two-Wheeler & Cycle 6.8% 5.1% 6.3%
+Car & Two-Wheeler 8.5% 9.3% 9.0%
+Car, Two-Wheeler & Cycle 2.0% 1.6% 1.9%
+Others* 2.5% 1.5% 2.3%
+No Vehicle 12.3% 6.5% 9.7%
+Total 100.0% 100.0% 100.0%
+* Others includes auto rickshaw, tempos and other vehicle combination
+Figure 2-19 | Distribution of Type of Vehicle Ownership in the Study Area
+PERSONAL CHARACTERISTICS
+EDUCATION PROFILE
+Overall, 95.2%, 93.5% and 93.2% of the total population is literate in PMC, PCMC and the Study Area
+respectively. Distribution of education level of population is presented in Table 2-33.
+
+## Table 2-33 (page 121) Distribution of Population by Education Level
+Education Level PMC PCMC Study Area
+Illiterate 4.8% 6.5% 6.8%
+Primary School(5th) 6.7% 13.4% 12.1%
+Secondary School (10th) 20.7% 18.4% 21.4%
+Higher Secondary (12th) 19.6% 21.6% 21.5%
+Technical Diploma 10.3% 8.4% 8.2%
+Graduation 31.7% 28.5% 25.7%
+Post- Graduation 5.9% 3.1% 4.1%
+Review of City Profile
+Education Level PMC PCMC Study Area
+Doctorate (PhD) 0.3% 0.2% 0.2%
+Total 100.0% 100.0% 100.0%
+EMPLOYMENT SECTOR
+
+## Table 2-34 (page 122) Distribution of Population by Employment Sector
+Employment Sector PMC PCMC Study Area
+Agro based/Farming 7.5% 1.4% 11.0%
+Construction/ Mining 5.4% 4.9% 4.4%
+Educational 2.6% 1.5% 2.5%
+Finance/Insurance/Real Estate 2.3% 0.6% 1.4%
+Informal Employment 3.4% 2.8% 8.0%
+IT/ITES 2.7% 1.4% 1.9%
+Manufacturing (Household) 2.2% 1.1% 1.7%
+Manufacturing (Others) 3.0% 4.8% 4.4%
+Retail/ Wholesale Trade 8.9% 4.8% 7.2%
+Service (Govt. Sector) 4.4% 2.8% 3.7%
+Service Sector (Private) 51.1% 71.9% 49.7%
+Tourism 0.1% 0.3% 0.3%
+Transport/Communication/Utilities 6.4% 1.7% 3.9%
+Total 100.0% 100.0% 100.0%
+WORK FORCE PARTICIPATION RATE (WFPR)
+
+## Table 2-35 (page 122) Gender wise Work Force Participation Rate
+Work Force Participation Rate
+(WFPR) PMC PCMC Rest of the PMR Overall Study Area
+Male 65% 76% 67% 67%
+Female 20% 8% 22% 18%
+Review of City Profile
+TRAVEL CHARACTERISTICS
+PER CAPITA TRIP RATE
+The per capita trip rate for the overall study area is presented in Table 2-36.
+
+## Table 2-36 (page 123) Per Capita Trip Rate (PCTR)
+Per Capita Trip Rate (PCTR) PMC PCMC Rest of PMR Overall Study Area
+All Modes (including walk & cycle) 1.30 1.17 1.47 1.32
+Motorized modes (excluding walk & cycle) 0.95 0.87 0.85 0.90
+PURPOSE WISE DISTRIBUTION OF TRIPS
+
+## Table 2-37 (page 123) Distribution of Trips by Purpose
+No. Purpose PMC PCMC Rest of PMR Overall Study Area
+1 Work / Business 77.0% 67.5% 51.3% 69.5%
+2 Education 16.6% 21.0% 26.3% 18.9%
+3 Shopping 4.1% 8.0% 14.0% 7.1%
+4 Social/ Religious/ Recreation 0.8% 0.8% 3.1% 1.6%
+5 Health/Hospital 0.2% 0.2% 1.5% 0.8%
+6 Tourism 0.1% 1.1% 0.3% 0.1%
+7 Other Purpose 1.2% 1.4% 3.5% 2.0%
+Total 100.0% 100.0% 100.0% 100.0%
+MODE WISE DISTRIBUTION OF TRIPS BY TRIP LENGTH
+The mode-wise trip length for PMC, PCMC and the Study Area is presented in Table 2-38.
+
+## Table 2-38 (page 123) Mode-wise Trip Length (km)
+Mode PMC PCMC Rest of PMR Overall Study Area
+Walk 0.44 0.33 0.30 0.34
+Cycle 1.48 0.44 1.05 0.99
+Two-Wheeler 6.35 8.16 8.10 7.54
+Auto 5.40 4.55 4.09 4.68
+Car/ Jeep/ Van 11.48 9.56 5.10 8.54
+Shared Auto 2.39 2.98 2.30 2.56
+Taxi/Ola/Uber 8.37 12.77 13.20 11.43
+Review of City Profile
+Mode PMC PCMC Rest of PMR Overall Study Area
+PMPML Bus 7.04 8.06 6.10 6.25
+Company/ School Bus 4.38 9.50 3.20 5.50
+State Bus 12.95 7.29 6.70 7.24
+Private Bus 5.14 3.91 3.20 4.08
+Average Trip Length
+(Non-Motorized) 1.08 0.43 0.68 0.73
+Average Trip Length
+(Motorized) 6.79 7.36 5.78 5.94
+Average Trip Length
+(Motorised & Non- motorized) 5.84 6.14 4.85 5.38
+2.5.2 | OPINION SURVEY ANALYSIS
+INTERMEDIATE PUBLIC TRANSPORT SURVEY
+
+## Table 2-39 (page 124) Operational Characteristics of various IPT modes
+Vehicle Type Auto Rickshaw Share Auto Tata Magic Taxi
+Average Age of vehicle (in Years) 6.4 5.3 7.0 5.3
+Average Operational Hours/day 8 9 8 8
+Average Distance covered (km/day) 115 86 113 123
+Average Number of Passengers/trips 2 6 4 2
+Average Number of trips/days 12 11 12 9
+Average Gross Earning per Day (in Rs.) 1,092 1,130 1,050 2,100
+Gross Earnings/ trip (in Rs.) 105 149 211 215
+Average Monthly Maintenance Expense (in Rs.) 1,530 1,621 1,375 1,838
+Average No. of Breakdowns in previous Month 1.3 0.7 0.5 0.9
+Average Fuel Expense (Rs. /Day) 359 380 350 742
+INTERMEDIATE PUBLIC TRANSPORT (IPT) USER SURVEY
+
+## Table 2-40 (page 126) Entry/Exit of Goods Vehicles at Goods Focal Point Survey Locations
+No. Area Entry/ Exit LCV 2 Axle 3 Axle Multi Axle Tractor/ Others
+1 Pune Station
+Entry 56 33 51 51 105
+Exit 64 38 32 46 103
+2 Undri Entry 39 14 14 10 14
+Exit 44 12 12 14 10
+3 Pimpri Market Entry 32 22 16 14 20 Exit 23 20 19 18 21
+4 Bhosari MIDC Entry 578 367 244 89 9 Exit 533 327 230 134 19
+5 Nigdi Entry 49 50 39 49 49 Exit 43 51 35 45 25
+6 Ranjangaon Entry - - - - - Exit - - - - -
+7 Hinjawadi
+Entry 104 42 39 42 30
+Exit 69 35 39 38 45
+8 Pirangut Entry - - - - -
+Exit - - - - -
+9 Hadapsar
+Entry 17 16 17 17 18
+Exit 16 17 14 15 18
+10 Market Yard
+Entry 58 28 49 59 41
+Exit 48 30 23 70 39
+11 Mahatma Phule Mandai Entry 47 19 20 12 21
+Exit 30 17 21 18 20
+12 Chakan
+Entry 206 40 45 37 29
+Exit 125 19 39 41 47
+Review of City Profile
+No. Area Entry/ Exit LCV 2 Axle 3 Axle Multi Axle Tractor/ Others
+13 Laxmi Road
+Entry 52 36 35 32 33
+Exit 45 31 20 33 36
+14 Pimpri-Chinchwad MIDC Entry 221 176 81 10 -
+Exit 190 111 28 20 25
+15 Saswad Railway Siding
+Entry 132 53 17 1 1
+Exit 104 36 17 2 3
+
+## Table 2-41 (page 128) Recommended levels of LUX values for Carriageway
+Road
+Type Road Characteristics Average Luminance level at the road surface in LUX
+A-1 Important Traffic routes Carrying fast traffic 30
+
+## Table 2-42 (page 129) Average Luminance levels on Carriageway and Footpath in the Study Area
+No. Name of Road
+Length (Km)
+Lux Value -
+Carriageway
+Standard for
+Carriageway
+Achieved
+Lux Value for
+Footpath
+Standard for
+Footpath
+Achieved
+PMC/PCMC/
+PMRDA
+1 Shivaji Nagar to Market Yard 4.69 28 30 No 20 25 No PMC
+2 Shivaji Nagar to Mitra Madal Chowk 2.70 22 30 No 17 25 No PMC
+3 RTO to Solapur Chowk 4.00 16 30 No 3 25 No PMC
+4 Shivaji Nagar to Bund Garden 5.32 24 30 No 4 25 No PMC
+5 Shivaji Nagar to Chandani Chowk 8.29 15 30 No 10 25 No PMC
+6 Shivaji Nagar to Baner Road 9.55 21 30 No 12 25 No PMC
+7 Solapur Highway 6.34 13 30 No 3 25 No PMC
+8 Kondhwa Road 2.19 14 15 No 3 25 No PMC
+9 Shivaji Nagar to Camp via Swargate 8.00 17 15 Yes 6 25 No PMC
+10 Gokhale Nagar Road 5.45 28 15 Yes 13 25 No PMC
+11 Laxmi Road 2.69 23 15 Yes 15 25 No PMC
+12 Market Yard 2.94 12 15 No 4 25 No PMC
+13 Sinhagad Road 5.10 13 15 No 3 25 No PMC
+14 Magarpatta road 12.00 25 30 No 7 25 No PMC
+15 Wakad -Chinchwad 6.28 18 30 No 5 25 No PCMC
+16 Bhosari Road 10.40 23 30 No 24 25 No PCMC
+17 Bhosari Nigdi Road 8.20 22 30 No 3 25 No PCMC
+18 Kalewadi Phata 4.18 22 15 Yes 7 25 No PCMC
+19 University Chowk to Sant Tukaram Bridge 14.20 43 30 Yes 20 25 No PMC/PCMC
+20 COEP Bridge to Bhakti Shakti 17.70 30 30 Yes 21 25 No PMC/PCMC
+21 Deccan College to Vishrantwadi 5.50 29 15 Yes 18 25 No PMC/PCMC
+22 Kharadi Bypass 6.36 24 30 No 16 25 No PMC/PCMC
+23 Bopodi-Yerwada 5.92 20 30 No 16 25 No PMC/PCMC
+24 Hinjawadi-Chinchwad Road 7.66 22 15 Yes 7 25 No PMC/PCMC / Rest of PMR
+2.6 | TRAFFIC VOLUME COUNT
+2.6.1 | CLASSIFIED TRAFFIC VOLUME COUNTS - INNER CORDONS
+
+## Table 2-43 (page 130) Traffic Intensity at Inner Cordon Locations
+No. Name of Road/ Location
+Daily Traffic Peak Hour Traffic
+Vehicles PCUs Peak Hour PCUs (%)
+1 Nashik Highway - Moshi Toll Plaza 1,10,409 1,14,553 08.30-09.30 8,492 7.4
+2 Near Sambhaji Chowk, Alandi Road 78,891 72,619 18.15-19.15 4,815 6.6
+3 Nagar Road – Janak Baba Dargah Chowk 2,02,930 1,94,843 09:00-10:00 5,215 7.2
+4 Solapur Road – Kawadipath Toll Plaza 97,293 1,03,853 08.30-09.30 6,366 6.1
+5 Saswad Road – Near Wadki 49,620 52,120 18.00-19.00 3,857 7.4
+6 Saswad - Bopdev Road- Near Singhad Nursery School 50,580 47,535 09.00-10.00 3,570 7.5
+7 Sinhagad Road- Near Nanded City 89,403 84,791 09.00-10.00 8,040 9.5
+8 NDA Academy Road - Dudane Wasti 1,08,416 93,852 08.45-09.45 8,071 8.6
+9 Mulshi Road - Near Bhugaon 60,340 55,612 09.30-10.30 4,140 7.4
+10 Hinjawadi Road - Shivaji Chowk 2,16,784 1,99,424 09.30-10.30 9,312 9.0
+11 Old Mumbai Highway - Dehu Road Toll Plaza 78,902 84,448 17.30-18.30 5,581 6.6
+12 Talwade Road- Near Talwade MIDC Junction 1,19,070 1,18,396 08.30-09.30 8,895 7.5
+13 Katraj - Satara Road- Near Mangdewadi 67,207 67,801 18.15-19.15 4,628 6.8
+14 Sus road - Near Sus Village 42,604 38,973 09.00-10.00 3,560 9.1
+15 Nande-Balewadi Road - Near Hinjawadi Police Chowk 24,845 21,658 11.30-12.30 1,807 8.3
+16 Manjari Road - Near Mula Mutha River Bridge 27,017 25,490 09.15-10.15 2,184 8.6
+17 Nirgudi-Lohegaon Road-Near CS Maharaj Statue 2,218 2,147 11.15-12.15 175 8.2
+18 Lohegaon- Wagholi Road - Near Yojana Nagar 23,377 22,477 09.00-10.00 2,010 8.9
+Total 14,49,908 14,00,590
+ About 14.50 lakh vehicles enter and leave the Study Area on a typical day out of which 7.97 lakh
+
+## Table 2-44 (page 131) Traffic Intensity at Outer Cordon Locations
+No. Name of Road/ Location
+Daily Traffic Peak Hour Traffic
+Vehicles PCUs Peak Hour PCUs (%)
+1 Khed Shivapur Toll Plaza, Satara Road 1,38,868 1,59,785 08:45-09:45 10,427 6.5
+2 Saswad - Jejuri Road and Indraprastha Road Junction 60,361 61,619 18:00-19:00 4,388 7.1
+3 Solapur Highway- Patas Toll Plaza 64,635 86,254 18:00-19:00 5,113 5.9
+4 Nagar Road - Shirur 98,083 116,201 16:00-17:00 6,398 5.5
+5 Nashik Highway- Peth 73,618 80,740 17:15-18:15 5,009 6.2
+6 Mumbai-Pune Exp.- Lonavala Toll Plaza 10,968 29,729 03:45-04:45 2,240 7.5
+7 Mumbai - Pune Highway (Lonavala) 32,317 37,295 10:00-11:00 2,328 6.2
+8 Vile - Bhagad MIDC, Mulshi Road 6,251 7,069 09:45-10:45 515 7.3
+9 Nirvi - Nhavare Road 5,525 4,798 16:00-17:00 381 7.9
+10 Kedgaon - Supa Road 15,157 17,946 09:00-10:00 1,246 6.9
+11 Uruli Kanchan- Jejuri Road 6,330 7,890 17:45-18:45 613 7.8
+12 Velhe Budruk Village Road 2,714 2,540 11:00-12:00 252 9.9
+Total 5,14,827 6,11,866
+ About 5.14 lakh vehicles enter and leave the outer cordons on a typical day out of which 2.60
+
+## Table 2-45 (page 132) Traffic Intensity at Screen line locations
+No Name of Road/ Location
+Total Traffic Peak Hour
+Vehicles PCUs Peak Hour PCUs (%)
+1 Main Bazar Road (Lonavala) 46,576 42,559 10.30-11.30 3,779 8.9
+2 Kamshet 8,295 7,016 11.15-12.15 624 8.9
+3 Kanhe 12,119 11,874 14.45-15.45 1,050 8.8
+4 Talegaon Industrial Area 20,724 29,668 08.00-09.00 2,516 8.5
+5 Talegaon Chakan Road 81,826 77,070 17.45-18.45 5,983 7.8
+6 Begdaewadi 5,939 5,223 17.15-18.15 492 9.4
+7 Dehu 65,028 61,299 18.00-19.00 4,993 8.1
+8 Manjari Village 27,017 25,490 09.15-10.15 2,184 8.6
+9 Theur Kesnand Road 14,236 17,548 10.30-11.30 1,371 7.8
+Review of City Profile
+No Name of Road/ Location
+Total Traffic Peak Hour
+Vehicles PCUs Peak Hour PCUs (%)
+10 Uruli Ashtapur Road 3,813 3,256 09.15-10.15 285 8.8
+11 Pimpalgaon Rahu Road 8,745 7,548 10.45-11.45 659 8.7
+12 SH 62, Pargaon 11,646 13,305 17.30-18.30 1,077 8.1
+13 Western Bypass Road 2,40,417 2,40,330 09.00-10.00 18,310 7.6
+14 Mahatma Jyotiba Phule Bridge 56,234 48,123 09.15-10.15 4,529 9.4
+15 Mahadji Shinde Road (Aundh) 71,770 63,803 09.30-10.30 5,747 9.0
+16 Rajiv Gandhi Bridge (Aundh Ravet Road) 99,927 93,401 09:15-10:15 15,022 16.1
+17 Jai Ganesh Chowk 92,152 79,980 09.15-10.15 6,776 8.5
+18 Old Sangavi Nera Petrol Pump 87,150 86,866 09.30-10.30 7,870 9.1
+19 Harris Bridge (Old Mumbai Highway) 2,18,198 2,08,881 18.45-19.45 14,247 6.8
+20 Bhanu Patil Road 37,029 36,867 09.15-10.15 4,365 11.8
+21 Yashwantrao Chavan Path 4,851 4,308 09.30-10.30 526 12.2
+22 Khadki Police Chowk 75,164 68,842 09.30-10.30 5,781 8.4
+23 Dhanori Alandi Road 36,645 32,881 09.30-10.30 3,402 10.3
+24 KB Joshi Path 99,804 91,764 09.15-10.15 8,198 8.9
+25 HK Firodia Bridge 2,39,450 2,33,547 09.30-10.30 16,367 7.0
+26 Juna Bazar 1,30,938 1,31,573 09.30-10.30 11,361 8.6
+27 Connaught Road (RoB) 58,060 66,469 09.45-10.45 5,305 8.0
+28 Bund Garden Road 1,06,473 1,12,935 09.45-10.45 9,395 8.3
+29 Koregaon Park Road 1,47,788 1,40,155 18.15-19.15 11,908 8.5
+30 Ghorpadi Road 62,819 59,923 19.00-20.00 5,006 8.4
+31 BT Kawade Road (RoB) 59,316 54,735 18.00-19.00 4,540 8.3
+32 Solapur Road (RoB) Kirloskar Bridge 2,56,750 2,59,448 09.15-10.15 18,880 7.3
+33 Hadapsar Road 1,01,667 1,03,467 09.00-10.00 8,323 8.0
+34 Western Bypass (After Warje) 1,86,853 1,75,573 09:00-10:00 27,413 15.6
+35 Rajaram Bridge 1,73,479 1,50,399 09.15-10.15 13,970 9.3
+36 Mhatre Bridge 1,42,379 1,35,626 18.15-19.15 11,728 8.6
+37 SM Joshi Bridge 81,579 77,491 09.30-10.30 7,503 9.7
+38 Shivaram Mhatre Road (Chavan Bridge) 56,535 42,262 09.45-10.45 3,716 8.8
+39 Sambhaji Bridge 68,402 75,446 18:30-19:30 10,962 14.5
+40 Kakasaheb Gadgil Bridge (Z Bridge) 23,896 17,794 18.15-19.15 1,831 10.3
+41 Baba Bhide Bridge 1,25,928 99,687 10.00-11.00 8,722 8.7
+42 Maha Rishi Shinde Bridge 93,473 88,629 10.00-11.00 8,030 9.1
+43 PMC Bhavan Bridge 77,761 73,365 17.45-18.45 6,453 8.8
+44 Shivaji Bridge-Nava Pool 63,052 64,281 10:00-11:00 9,122 14.2
+45 Dengale Bridge Road 1,00,031 1,05,687 10.45-11.45 9,242 8.7
+
+## Table 2-46 (page 135) Location wise Traffic on Mid-block Locations
+No Name of Road/ Location
+Total Traffic Peak Hour
+Vehicles PCUs Peak Hour PCUs (%)
+1 Main Road - Lonavala 39,422 37,199 10.30-11.30 3,147 8.5
+2 Shirur Main Road (Near Bus Stand) 42,930 36,932 10.30-11.30 2,985 8.1
+3 Baner Road (Dhanwantari Hospital) 2,23,932 2,05,434 09.15-10.15 16,883 8.2
+4 Pune – Alandi Road 1,03,893 95,660 09.00-10.00 7,859 8.2
+5 Timber Market Road 1,34,306 1,46,827 11.15-12.15 11,818 8.0
+6 Kondhwa Road (Near Kondhwa Chowk) 1,73,363 1,77,610 09.45-10.45 14,637 8.2
+7 Pashan Road (NCL) 90,859 84,669 09.15-10.15 8,421 9.9
+8 Jagannath Shankarsheth Road (Meera Hospital) 1,78,015 1,76,942 09.30-10.30 15,103 8.5
+9 Lal Bahadur Shastri Road (Near Ahilya Library) 1,13,711 1,13,361 18.00-19.00 9,063 8.0
+10 Senapati Bapat Road (Near JW Marriot) 1,17,003 1,07,211 09.30-10.30 9,395 8.8
+11 Bal Gangadhar Tilak Road (Near SP College) 98,046 96,384 10.00-11.00 8,322 8.6
+12 RB Kumthekar Road (Near Phadhatre Chowk) 30,551 34,118 11.30-12.30 3,186 9.3
+13 Spine Road 71,627 66,264 18.15-19.15 5,414 8.2
+14 Nashik Road (Near Alandi Chowk)- Below flyover 1,11,433 1,02,069 19.00-20.00 7,907 7.7
+15 Dehu Alandi-Akrudi Chikhali Road (Opp Chikali Bus Stand) 75,807 71,975 18.00-19.00 5,773 8.0
+16 PCMC Link Road (Near Shagun Chowk) 7,479 6,136 11.30-12.30 487 7.9
+17 Morewadi Road 41,308 39,404 18.30-19.30 3,182 8.1
+18 Aundh - Ravet Road 67,966 60,522 09.00-10.00 5,313 8.8
+Total 17,21,651 16,58,717
+ Traffic on Baner Road is 2,23,932 vehicles (2,05,434 PCUs) followed by Jagannath Shankar
+Seth Road (1,78,015 vehicles).
+ Peak hour traffic share is observed to vary between 7.7% and 9.9%.
+The traffic composition at mid-block locations is presented in Figure 2-26.
+Review of City Profile
+Figure 2-26 | Average Traffic Composition at Mid-block Locations
+2.6.5 | TURNING MOVEMENT VOLUME COUNTS - JUNCTIONS
+Turning Movement Volume Counts are carried out at 57 junctions for a period of 24/16 hours (6 a.m. to
+10 p.m.) on a typical working day covering both morning and evening peak periods. Video graphic
+
+## Table 2-47 (page 136) Daily and Peak Hour Traffic at Major Junctions
+No. Name of Intersection Type
+Peak Hour Traffic (PCUs)
+Total PCUs
+Morning Evening
+1 Ambethan Chowk 4-Arm 7,457 7,224 97,166
+2 Wada Road-Nashik Road Junction 3-Arm 6,274 6,059 83,320
+3 Shikrapur Junction (24 hours) 4-Arm 4,615 4,956 81,994
+4 Pabal Road – Nashik Road Junction 3-Arm 5,837 6,084 82,094
+5 Main Bazar Road Junction 4-Arm 5,625 4,990 67,466
+6 Station Chowk 4-Arm 7,503 7,313 95,122
+7 Saswad Police Chowk 4-Arm 5,254 4,972 66,731
+8 Uruli Kanchan 4-Arm 6,456 6,230 84,936
+9 Chakan Chowk 4-Arm 2,461 2,335 31,523
+10 Hinjawadi – Pirangut Road 4-Arm 4,684 4,998 62,170
+11 Kolwan – Paud Road Junction 3-Arm 1,968 1,711 22,361
+12 Kharadi Bypass Junction 3-Arm 17,011 16,130 213,629
+13 Viman Corner Junction 3-Arm 20,267 19,300 250,236
+14 Netaji Chowk Junction 4-Arm 17,294 15,061 198,291
+15 Vishrantwadi 4-Arm 15,293 13,617 183,037
+16 Pune University 5-Arm 30,143 28,708 334,805
+17 Karve Chowk 3-Arm 15,471 14,743 188,897
+Review of City Profile
+No. Name of Intersection Type
+Peak Hour Traffic (PCUs)
+Total PCUs
+Morning Evening
+18 Nalstop Chowk 3-Arm 17,325 15,426 206,059
+19 Collectorate Junction 4-Arm 17,280 16,009 210,932
+20 Shimla Office Chowk 4-Arm 25,326 22,028 319,701
+21 Market Yard Junction 3-Arm 13,801 12,948 175,848
+22 Sant Kabir Chowk 4-Arm 18,552 17,283 235,506
+23 Kadimasjid Chowk (24 hours) 4-Arm 7,937 6,752 98,362
+24 Mundhwa Chowk 4-Arm 16,545 13,721 201,207
+25 Koregoan Park East Avenue Junction 4-Arm 16,081 14,082 198,137
+26 Nagarkar Talim Chowk 4-Arm 12,011 11,676 147,945
+27 Belbaug Chowk 4-Arm 8,793 9,405 122,161
+28 Saras Baug Junction 3-Arm 18,916 17,213 222,043
+29 Bopodi Junction 4-Arm 17,276 17,359 221,844
+30 Khadki Police Chowk 4-Arm 14,391 13,110 171,632
+31 RTO Junction 4-Arm 17,699 16,216 221,166
+32 Juna Bazar Chowk 4-Arm 21,509 19,243 264,759
+33 Shahbagh Baba Dargah Chowk 4-Arm 14,614 13,297 168,338
+34 Dhole Patil Chowk 4-Arm 17,225 16,367 216,072
+35 Jhansi Lakshmi Bai Chowk 4-Arm 17,593 18,112 223,748
+36 Khanduji Baba Chowk 3-Arm 16,535 15,757 212,768
+37 Alka Chowk 4-Arm 11,620 11,550 146,191
+38 Dandekar Chowk 4-Arm 18,385 19,118 239,817
+39 Rajaram Chowk 3-Arm 26,259 24,671 295,751
+40 Shivaji Chowk (24 hours) 4-Arm 14,303 12,344 201,823
+41 Bhumkar Chowk 3-Arm 11,155 10,885 128,572
+42 Wakad Chowk 4-Arm 16,405 15,701 193,777
+43 Kaspate Chowk 3-Arm 16,061 16,470 190,005
+
+## Table 2-48 (page 138) Distribution of Road Length by Right of Way
+No. ROW (m)
+Study Area
+Length in Km % of Road Length
+1 <10 4,265.8 65.2%
+2 10-20 1,610.2 24.6%
+3 20-30 457.2 7.0%
+4 30-40 142.3 2.2%
+5 40-60 70.3 1.1%
+6 >60 1.3 0.0%
+Total 6,547.1 100.0%
+2.7.2 | CARRIAGEWAY WIDTH
+Distribution of road length by lane configuration is presented in Table 2-49.
+
+## Table 2-49 (page 138) Distribution of Road Length by Lane Configuration
+No. Lane Configuration
+Study Area
+Length in Km % of Road Length
+1 Single Lane 3,081.9 47.1%
+2 Intermediate Lane 1,579.7 24.1%
+3 Two Lane 925.6 14.1%
+4 Three Lane 121.2 1.9%
+Review of City Profile
+No. Lane Configuration
+Study Area
+Length in Km % of Road Length
+5 Four Lane 600.4 9.2%
+6 Six Lane and Above 238.2 3.6%
+Total 6,547.1 100.0%
+2.7.3 | CARRIAGEWAY TYPE
+
+## Table 2-50 (page 139) Distribution of Road Length by Type of Carriageway (Divided / Undivided)
+No. Type of Carriageway Length in Km % of Road Length
+1 Divided 766.6 11.7%
+2 Un-Divided 5,780.6 88.3%
+Total 6,547.1 100.0%
+2.7.4 | BUS ROUTE
+The length of Road by Bus Route availability is assessed and presented in Table 2-51.
+
+## Table 2-51 (page 139) Distribution of Road Length by Availability of Bus Routes
+No. Bus Route Availability
+Study Area
+Length in Km % of Road Length
+1 Yes 1,832.0 28.0%
+2 No 4,715.2 72.0%
+Total 6,547.1 100.0%
+2.7.5 | ENCROACHMENTS
+The road length based on availability of encroachment presented in Table 2-52.
+
+## Table 2-52 (page 139) Distribution of Road Length by Encroachments
+No. Encroachment
+Study Area
+Length in Km % of Road Length
+1 Encroached 1,702.2 26.0%
+2 Free of Encroachment 4,844.9 74.0%
+Total 6,547.1 100.0%
+Review of City Profile
+2.7.6 | FOOTPATH
+The details on availability of footpath are presented in Table 2-53.
+
+## Table 2-53 (page 140) Distribution of Road Length by Availability of Footpath
+No. Footpath Availability
+Study Area
+Length in Km % of Road Length
+1 Both Sides 491.4 7.5%
+2 One Side 214.0 3.3%
+3 Not Available 5,841.7 89.2%
+Total 6,547.1 100%
+2.7.7 | ON-STREET PARKING
+
+## Table 2-54 (page 140) Distribution of Road Length by Parking
+No. On-Street Parking
+Study Area
+Length in Km % of Road Length
+1 Available 1,767.7 27.0%
+2 Not Available 4,779.4 73.0%
+Total 6,547.1 100.0%
+2.8 | MODAL SHARE
+2.8.1 | MODE WISE DISTRIBUTION OF TRIPS
+The mode–wise distribution of trips for all modes and motorized modes for overall study area is
+presented in Figure 2-27.
+Review of City Profile
+Figure 2-27 | Mode wise Distribution of Trips in the Study Area
+The mode–wise distribution of trips for study area is shown in Table 2-55.
+
+## Table 2-55 (page 141) Mode–Wise Distribution of Trips in the Study Area
+Mode of Travel
+Total Trips Motorized Trips
+PMC PCMC Study Area PMC PCMC Study Area
+Walk 26.75% 25.29% 31.07% - - -
+Cycle 0.37% 0.80% 0.78% - - -
+Two-wheeler 35.11% 37.34% 36.04% 48.17% 50.52% 52.89%
+IPT 18.10% 13.77% 12.95% 24.83% 18.63% 19.00%
+Car/Jeep/Van 10.01% 12.08% 11.66% 13.74% 16.34% 17.11%
+Bus 8.47% 9.42% 7.02% 11.62% 12.75% 10.30%
+Company/ School Bus 1.16% 1.30% 0.46% 1.59% 1.76% 0.67%
+Metro 0.04% 0.00% 0.02% 0.05% 0.00% 0.03%
+Local Train 0.00% 0.00% 0.00% 0.00% 0.00% 0.00%
+Total 100.00% 100.00% 100.00% 100.00% 100.00% 100.00%
+2.9 | SPEED AND DELAY SURVEYS
+
+## Table 2-56 (page 142) Average Journey Speeds in the Study Area
+No. Area Length (km) Average of Journey Speed (kmph)
+1 PMC 188.51 20.28
+2 PCMC 122.56 25.36
+3 Cantonment 30.30 22.24
+4 PMRDA 175.78 28.07
+Total/Average 517.15 23.03
+Based on the survey results, it is noted that Journey speed varies from 8.8 kmph to 59.55 kmph.
+2.10 | PARKING SURVEYS
+On-street parking surveys are carried out at 15 locations to understand the parking pattern and
+
+## Table 2-57 (page 142) Equivalent Car Space (ECS) units for various types of Vehicles
+Vehicle Type ECS Vehicle Type ECS
+Big Car 1 Share Auto 0.5
+Two-Wheeler 0.25 Trucks 2.5
+Van/Maxi cab/Minibus 1.75 MAV 2.5
+Bus 2.5 LCV 1.75
+Auto Rickshaw 0.5 Cycles 0.1
+Shared Auto 1.75 Cycle Rickshaws 0.8
+Parking accumulation at these locations in ECS units is presented in Table 2-58 and Parking
+characteristics based on parking duration at various locations are presented in Table 2-59.
+
+## Table 2-58 (page 142) Parking Accumulation at Various Locations
+No. Name of Location
+Parking Accumulation (ECS)
+LHS RHS Total
+1 Bazar Peth Road – Talegaon (L1) 361 358 719
+2 Main Road (Opp Bus Terminal)- Saswad (L2) 548 535 1,083
+3 Solapur Highway - Loni Kalbor 431 291 722
+4 Solapur Highway - Uruli Kanchan 440 610 1,050
+5 Alandi Road (Dehu Phata to Sambhaji Chowk) (L5) 614 416 1,030
+6 Along Dange Chowk Road from Shivaji Chowk – Hinjawadi (L6) 402 326 728
+7 Satara Road from Katraj Chowk to Hotel Kinara (L7) 531 - 531
+Review of City Profile
+No. Name of Location
+Parking Accumulation (ECS)
+LHS RHS Total
+8 Vanaz Metro Station (L8) 525 481 1,006
+9 Bajirao Road (L9) 568 126 694
+10 Laxmi Road (L10) 603 514 1,117
+11 Pimpri Chinchwad Link Road, Near Chinchwad Bus Stand (L11) 433 617 1,050
+12 Near PCMC Office (L12) 390 352 742
+13 Magarpatta Road (L13) 273 529 802
+14 Balewadi High Street (L14) 380 609 989
+15 Lonavala (L15) 232 264 496
+
+## Table 2-59 (page 143) Parking Duration Distribution at various Locations
+No ID
+Quick Parkers Short Stay Parking Medium Stay Parking Long Stay Parking Very Long Stay Parking
+(upto 30 min) B/w 0.5 hr & 1 hr B/w 1 hr & 2 hr B/w 2 hr & 3 hr >3 hr
+LHS RHS LHS RHS LHS RHS LHS RHS LHS RHS
+1 L1 86% 74% 12% 17% 2% 8% - 1% - 1%
+2 L2 81% 92% 8% 4% 7% 2% 4% 2% - -
+3 L3 88% 82% 9% 11% 3% 5% - 1% - 1%
+4 L4 63% 82% 17% 8% 12% 7% 5% 2% 3% 1%
+5 L5 50% 76% 20% 15% 18% 8% 6% 1% 5% -
+6 L6 82% 89% 10% 7% 6% 4% 2% - - -
+7 L7 75% - 17% - 7% - 1% - - -
+8 L8 77% 54% 17% 25% 5% 14% 1% 3% - 4%
+9 L9 57% 90% 19% 9% 11% 1% 4% - 10% -
+10 L10 70% 65% 13% 18% 8% 12% 4% 3% 4% 2%
+11 L11 60% 75% 23% 12% 11% 7% 4% 3% 3% 3%
+12 L12 62% 74% 18% 15% 10% 7% 4% 2% 6% 1%
+13 L13 89% 55% 8% 23% 2% 12% - 3% - 7%
+14 L14 74% 84% 14% 11% 8% 4% 2% 1% 1% -
+15 L15 83% 69% 11% 20% 5% 9% 1% 1% - 2%
+
+## Table 2-60 (page 144) Peak Hour Pedestrian Flows at various Locations (in Nos.)
+No. Name of Section Along Across
+1 Station Chowk,Talegaon 489 230
+2 Chakan Chowk, Alandi 3,618 813
+3 Dange Chowk Road, Shivaji Chowk 4,221 1,788
+4 Samrat Ashok Road, Kharadi Bypass Junction 2,579 887
+5 Samrat Ashok Road, Viman Corner Junction 2,619 1,117
+6 Alandi Road, Vishrantwadi Junction 5,247 1,313
+7 Maharishi Karve Road, Karve Chowk 2,314 568
+8 Jawaharlal Nehru Road, Market Yard Chowk 832 141
+9 Magarpatta Road, Mundhawa Chowk 4,314 1,633
+10 Old Mumbai Highway, Bopodi Junction 757 373
+11 Deccan College Road, Shahabagh Baba Dargha Chowk 725 314
+12 JM Road, Khanduji Baba Chowk 3,522 608
+13 Sinhgad Road, Dhandekar Chowk 2,404 790
+14 Sinhgad Road, Rajaram Chowk 1,134 366
+15 Baner Road, Dhanwantari Hospital 692 220
+16 Philips Road Nigdi Bhosari Road Junction 4,160 973
+17 Nashik Road, Dehu Alandi Road Junction 9,854 3,181
+18 Wakad Bhosari Road, Wakad Chowk 1,451 520
+19 Old Mumbai Road, Nigdi Flyover 7,669 5,493
+20 Dehu Alandi Akrudi Chikhali Road, Opposite to Chikhali Bus Stand 3,770 1,339
+The highest pedestrian crossings was observed at Old Mumbai Road- Nigdi Flyover (5,493
+pedestrians) followed by Nashik Road- Dehu Alandi Road Junction (3,181 pedestrians) during peak
+hour due to presence of large-scale commercial activities in the vicinity.
+Review of City Profile
+2.11.2 | PASSENGER COUNTS AT TERMINALS
+
+## Table 2-61 (page 145) Passenger Counts at Bus Terminals
+No.
+Inter-city
+/Intra-
+city
+Name of
+Location
+Total Count (12 hours) Peak Hour Count
+Inflow Outflow Total Peak Hour Inflow Out- flow Total
+1 Inter-city
+MSRTC Bus
+Stand (near Pune
+Railway Station)
+6,176 4,523 10,699 17.45- 18.45 749 457 1,206
+2 Inter-city
+Shivaji Nagar
+MSRTC Bus
+Stand (near
+Wakdewadi)
+13,718 9,998 23,716 16.30- 17.30 1,151 1,149 2,300
+4 Inter-city Swargate MSRTC Bus Stand 32,273 24,929 57,202 15.15- 16.15 3,334 2,430 5,764
+3 Intra-city Hadapsar PMPML Bus Stand 35,202 23,697 58,899 09.15- 10.15 4,001 2,611 6,612
+5 Intra-city
+Nigdi Bus Stand
+(Bhakti Shakti Bus
+Stop)
+3,668 2,039 5,707 08.45- 09.45 581 164 745
+2.11.3 | NON-MOTORIZED TRANSPORT (NMT) OPINION SURVEY
+
+## Table 2-62 (page 147) Proposed Land use of PMC area for 2027 by DP (2007-2027)
+Type of Land use Area in Sq.km % of Share
+Residential 104.60 35.44%
+Commercial 4.08 1.38%
+Industrial 5.58 1.89%
+Public & Semi Public 39.07 13.24%
+Public Utilities 3.21 1.09%
+Transport 45.03 15.26%
+Reserved, Forest & Agriculture 42.48 14.39%
+Water bodies 13.92 4.72%
+Hill and Hill slopes 16.86 5.71%
+Recreational 20.34 6.89%
+Total 295.17 100.00%
+The growth direction outlined in the Development Plan is as follows:
+ The Pune Municipal Corporation (PMC) is expected to grow towards Hinjawadi, PCMC, and
+
+## Table 2-63 (page 148) Proposed Land use for the Extended Areas of PCMC
+No. Land-Use Category
+Existing Proposed
+Area
+(sq. km)
+% of
+Developed
+Land
+% of Total
+Land
+Area
+(sq. km)
+% of
+Developed
+Land
+% of Total
+Land
+1 Residential 22.26 80.84 26.34 47.28 67.25 55.94
+2 Commercial 0.19 0.70 0.23 2.68 3.81 3.17
+3 Industrial 1.48 5.37 1.75 3.22 4.58 3.81
+4 Public Utilities 0.39 1.43 0.47 0.97 1.37 1.14
+5 Public & Semi Public 0.82 2.99 0.97 2.66 3.78 3.15
+6 Transportation 2.38 8.63 2.81 10.94 15.57 12.95
+7 Recreational 0.01 0.05 0.01 2.56 3.64 3.03
+Review of City Profile
+No. Land-Use Category
+Existing Proposed
+Area
+(sq. km)
+% of
+Developed
+Land
+% of Total
+Land
+Area
+(sq. km)
+% of
+Developed
+Land
+% of Total
+Land
+8 Water Bodies 0.95 1.13 1.33 1.57
+9 Quarry 2.46 2.91 0
+10 Vacant Land 20.29 24 0
+11 Agriculture & Reserve Forest 33.27 39.37 12.89 15.25
+Total Developed Area 27.54 100.00 32.59 70.29 100.00 83.18
+Un-Developed Land 56.97 67.41 14.22 16.82
+Total 84.51 100.00 84.51 100.00
+Source | Development Plan-1997, PCMC
+Based on the above, 33% of area is developed. The Development Plan has proposed to develop 83%
+
+## Table 2-64 (page 149) Proposed Land-use of PMR
+Land-Use Category Proposed Area (Sq.km) Percentage %
+Residential land use 401.87 6.52%
+Gaothan 23.66 0.38%
+Commercial land use 33.65 0.55%
+Industrial land use 125.07 2.03%
+Logistic Zone 19.93 0.32%
+Tourism Development Zone 11.65 0.19%
+Public and Semi Public 38.57 0.63%
+Public Utility 4.24 0.07%
+Traffic and Transportation Zone 223.53 3.63%
+MIDC 98.15 1.59%
+MADC 9.55 0.16%
+Review of City Profile
+Land-Use Category Proposed Area (Sq.km) Percentage %
+SEZ 21.21 0.34%
+Defense 8.03 0.13%
+Total Developed Area 1,019.11 16.55%
+Agriculture Zone7 2,287.81 37.14%
+Water Body Zone 368.08 5.98%
+Green Belt Zone 8 88.89 1.44%
+Green Zone G-29 565.65 9.18%
+Forest Zone 824.39 13.38%
+Hill Top Hill Slope Zone 547.47 8.89%
+Recreational Zone 18.79 0.31%
+Quarry Zone 8.99 0.15%
+Afforestation Zone 10 430.17 6.98%
+Total Non-Developable Area 5,140.21 83.45%
+Total Area 6,159.32
+Source | Draft Development Plan of Pune Metropolitan Region 2021-2041
+
+## Table 2-65 (page 155) Growth Centers and its Economic Role as per PMR Development Plan
+No Growth Center Area (sq.km) Economic Role No. of Villages
+1 Chakan 257 Automobile Hub & Sub‐regional Centre 37
+2 Alandi 102 Riverfront Pilgrimage Hub 13
+3 Wagholi 103 Sub‐regional Centre & IT Hub 9
+4 Loni-Kalbhor 141 Life Sciences & Smart Agriculture Hub 11
+5 Khadakwasla 59 Commuter town 13
+6 Pirangut 110 Knowledge Hub 13
+7 Hinjawadi 118 Sub‐regional Centre & IT Hub 21
+8 Talegaon 127 Industry 4.0 Hub 26
+9 Malavali 73 Wellness Tourism & Education Hub 19
+10 Khed-Rajgurunagar 49 Integrated Residential Town 12
+11 Shikrapur 91 Logistic & Industrial Hub 6
+12 Uruli-Kanchan 72 Agro Processing Hub 9
+13 Saswad 84 Aerotropolis 12
+14 Khed Shivapur 38 Agro Processing Hub 8
+15 Nasrapur 58 Heritage Tourism & Education Hub 12
+16 Ranjangaon 75 Integrated Residential Town 5
+17 Yavat 41 Commuter town 2
+18 Kedgaon 28 Commuter town 5
+Total Area 1,626 233
+Based on the Master Plan and Current development trends, Growth Direction of development is
+assessed and presented in Figure 2-35. Major population expansion has happened in the North-
+Western and North directions. Proposed ring road will redefine the boundary of urban growth.
+Review of City Profile
+Figure 2-35 | Growth Direction of Study Area
+2.12.5 | PAST GROWTH TRENDS OF THE STUDY AREA
+
+## Table 2-66 (page 158) Sector Wise Population Forecast for the Study Area (Statistical Methods & Draft PMR
+DP)
+No. Jurisdiction 2011 2024 2034 2044 2054
+1 PMC 35,53,312 46,27,888 54,25,983 63,27,293 71,81,475
+2 PCMC 17,27,692 33,69,795 48,48,041 66,05,494 77,19,590
+3 Cantonment 1,99,426 1,99,426 2,19,426 2,29,426 2,39,426
+4 Municipal Councils 2,77,969 3,90,772 4,92,998 6,14,775 7,72,942
+5 Rest of PMR 9,29,051 17,90,123 23,68,778 28,92,064 33,60,842
+Total 66,87,450 1,03,78,004 1,33,55,226 1,66,69,052 1,92,74,274
+
+## Table 2-67 (page 158) Trends of WFPR in the Study Area
+No. Jurisdiction
+WFPR
+1991 2001 2011
+1 PMC* 39% 39% 41%
+2 PCMC** 22% 36% 39%
+3 Cantonments 28% 36% 40%
+4 Rest of PMR*** 39% 38% 41%
+PMR 35.0% 38.2% 40.8%
+* Original PMC Area; excludes land parcels/ villages between PMC and Planning Areas
+** Original PCMC Area; excludes defense lands located south to PCMC
+*** Includes Planning Areas, Municipal Councils and Rest of PMR
+
+## Table 2-68 (page 159) Sector-wise Forecast of WFPR in the Study Area
+No. Jurisdiction 2011 2024 2034 2044 2054
+1 PMC 41% 43% 43% 44% 45%
+2 PCMC 39% 44% 44% 45% 47%
+3 Cantonment 40% 40% 43% 45% 45%
+4 Municipal Councils 38% 38% 41% 43% 44%
+5 Rest of PMR 47% 48% 51% 52% 52%
+Overall Study Area 41% 44% 45% 46% 47%
+
+## Table 2-69 (page 159) Sector Wise Employment Forecast for the Study Area
+No. Jurisdiction 2011 2024 2034 2044 2054
+1 PMC 14,56,858 19,98,692 23,58,946 28,15,266 32,66,853
+2 PCMC 6,73,800 14,82,710 21,33,138 29,85,155 36,44,032
+3 Cantonment 79,770 79,770 94,353 1,03,242 1,07,742
+4 Municipal Councils 1,05,628 1,48,494 2,02,129 2,64,353 3,40,094
+5 Rest of PMR 4,36,654 8,59,259 12,08,077 15,03,874 17,47,638
+Total 27,52,710 45,68,932 59,96,611 76,71,853 91,06,353
+2.13 | REVIEW OF ENERGY AND ENVIRONMENT
+2.13.1 | VEHICULAR POLLUTION
+
+## Table 2-70 (page 159) National Ambient Air Quality Standards (NAAQS, notification dated 18th November 2009)
+No Pollutant Unit Prescribed Limit
+1 Particulate Matter Size < 10µm – (PM10) µg/m3 100
+2 Particulate Matter Size < 2.5µm – (PM2.5) µg/m3 60
+3 Nitrogen Dioxide (as NO2) µg/m3 80
+4 Carbon Monoxide (as CO) µg/m3 2
+Source: NAAQS notification dated 18th November 2009
+
+## Table 2-71 (page 160) Air Quality Levels at various Locations of the Study Area
+No. Location PM2.5 µg/m³ PM10 µg/m³ CO µg/m³ NO2 µg/m³
+1 Shivajinagar 55.24 85.3 1.25 36.5
+2 Lohegaon 82 82 1.2 41
+3 Katraj 70 70 1.2 14
+4 Hadapsar 75 75 1.25 19
+5 Pashan 76 76 1.43 7
+6 Chinchwad 26.1 59.5 0.7 12.7
+7 Kasarwadi 31.5 65.4 0.51 12.8
+8 Moshi 29.6 62.5 0.9 16.4
+Source: ESR Report, 2022-23
+
+## Table 2-72 (page 162) Summary of Service Level Benchmarks for the Study Area
+No Benchmark LOS for Study Area Inference as per MoUD Guidelines
+1 Public Transport Facilities 12
+The city has public transport system which may need
+considerable improvements in terms of supply of
+buses/coaches and coverage as many parts of the city are
+not served by it. The frequency of services available may
+need improvements. The system provided is comfortable
+2 Pedestrian Infrastructure facilities 7
+The city has pedestrian facilities which may need
+considerable improvements in terms of improvement in
+intersections, Footpaths, and street lighting as some parts
+of the city are not served by it. The footpath available need
+improvements. The system provided is comfortable and
+sustainable.
+
+## Table 3-1 (page 170) Salient Features of Coded Highway Network
+Function
+Class Lane Configuration
+Urban Rural Hilly
+Capacity
+PCUs
+Speed Flow
+Parameters Free Flow
+Speed
+Capacity
+PCUs
+Speed Flow
+Parameters Free Flow
+Speed
+Capacity
+PCUs
+Speed Flow
+Parameters Free Flow
+Speed α β α β α β
+1 1L-2W-UD 1,200 1.8 3 22 400 0.6 4.5 30 320 1.0 6.0 20
+2 1L-1W-UD 1,920 1.8 3 25 640 0.6 4.5 35 - - - -
+3 1.5L-2W-UD 1,800 1.7 3 27 1,200 4.3 3 37 1,040 1.0 6.0 25
+4 1.5L-1W-UD 2,880 1.7 3 30 1,920 4.3 3 40 - - - -
+5 2L-2W-UD 2,400 2.2 2 36 3,000 0.8 1.5 48 1,400 4.0 3.1 30
+6 2L-1W-UD 3,840 3.8 3 40 4,800 4.2 3.1 42 2,240 4.0 3.1 38
+7 3L-2W-UD 3,600 2.2 2 35 4,500 0.8 1.5 49 2,250 2.0 4.4 37
+8 3L-1W-UD 5,760 2.1 4 42 7,200 2.1 4.4 44 - - - -
+9 3L-2W-D 3,600 2.2 2 38 4,500 0.8 1.5 52 2,250 2.0 4.4 40
+10 4L-2W-UD 4,800 1.9 2 37 7,600 0.4 1.0 67 - - - -
+11 4L-1W-UD 7,680 2.9 4 45 12,160 3.5 4.0 75 - - - -
+12 4L-2W-D 4,800 1.9 2 40 7,600 0.4 1.0 70 - - - -
+13 4L-1W-D 7,680 2.9 4 45 12,160 3.5 4.0 75 - - - -
+14 6L-2W-UD 7,200 2.0 2 47 12,000 0.2 1.0 77 5,600 5.0 3.8 47
+15 6L-2W-D 7,200 2.0 2 50 12,000 0.2 1.0 80 5,600 5.0 3.8 50
+16 6L-2W-D 13,200 0.2 1 - 13,200 0.2 1.0 100 13,200 0.0 1.0 -
+L-Lane, 1 W-One Way, 2 W-Two Way, D- Divided, UD- Undivided
+Travel Demand Assessment
+Figure 3-2 | Coded Highway Network in the Study Area
+PUBLIC TRANSPORT NETWORK
+
+## Table 3-2 (page 172) Data Sources for Development of Matrices
+Category Data Source
+Internal-Internal HHI
+Internal-External RSI (growth rates applied) and supplemented by HHI
+External-Internal RSI (growth rates applied)
+External-External RSI (growth rates applied)
+HHI: Household Interview; RSI: Road Side Interview
+Travel Demand Assessment
+
+## Table 3-3 (page 173) Summary of Base Year Daily Trips by Mode
+Trip
+Component* TW CAR IPT (Auto + Taxi) PT Total
+Internal-Internal 50,23,401 17,36,236 21,68,147 14,57,161 1,03,84,946
+Internal-External 32,195 69,766 11,740 90,352 2,04,054
+External-Internal 40,529 87,832 3,066 1,10,117 2,41,545
+External-External 12,154 10,782 3,329 1,679 27,944
+Total 51,08,281 19,04,617 21,86,282 16,59,309 1,08,58,489
+VALIDATION OF BASE YEAR TRAVEL DEMAND MODEL
+The validation of base year travel demand model follows three stages as presented below:
+ Commercial Vehicle Assignment
+ Private Vehicle Assignment
+ Public Transport Assignment
+The validation process is presented in Figure 3-4.
+Travel Demand Assessment
+CUBE ANALYST: CUBE Analyst
+is a tool used in the validation
+process of Travel Demand
+Modelling for optimising the trip
+matrices obtained from primary
+surveys with traffic volume counts
+observed at screen line locations
+and outer cordon locations.
+Figure 3-4 | Travel Demand Model - Validation Process
+COMMERCIAL VEHICLE ASSIGNMENT
+Commercial vehicles matrices (Trucks, MAV, and LCV) are
+assigned on to the transport network. The mode-wise assigned
+traffic volumes are compared with observed traffic volumes at
+junction, screen line and cordon locations. The network and
+matrices are checked and corrected until the difference between
+assigned traffic volumes and observed traffic volumes comes
+with in allowable limit of +/-15%. This process is automated by
+the CUBE ANALYST software. The commercial vehicle
+validation results are presented in Table 3-4 to Table 3-6.
+
+## Table 3-4 (page 175) Commercial Vehicle Validation Results at Cordons
+Cordon
+Type Direction
+Observed PCUs Modelled PCUs % Error
+TRUCK MAV LCV TRUCK MAV LCV TRUCK MAV LCV
+Outer
+Cordon
+Towards Pune 869 634 1,717 906 590 1,805 4% -7% 5%
+Away from Pune 597 450 1,517 675 492 1,730 13% 9% 14%
+Inner
+Cordon
+Towards Pune 1,462 269 3,400 1,551 268 3,717 6% -1% 9%
+Away from Pune 1,686 277 4,067 1,814 279 4,567 8% 1% 12%
+
+## Table 3-5 (page 175) Commercial Vehicle Validation Results at Screen-lines
+Survey Type Direction
+Observed PCUs Modelled PCUs % Error
+TRUCK MAV LCV TRUCK MAV LCV TRUCK MAV LCV
+Screen-line
+North to South 806 276 2,532 687 243 2,313 -15% -12% -9%
+South to North 566 186 2,503 544 172 2,315 -4% -7% -8%
+East to West 1,309 258 5,745 1,129 221 4,968 -14% -14% -14%
+West to East 1,470 238 4,883 1,371 203 4,756 -7% -15% -3%
+
+## Table 3-6 (page 175) Commercial Vehicle Validation (Truck and MAV) Results at Junctions
+No Direction Location
+Observed PCUs Modelled PCUs % Error
+TRUCK MAV LCV TRUCK MAV LCV TRUCK MAV LCV
+1 Towards Junction Ambethan Chowk 228 74 1067 257 78 1060 13% 6% -1%
+2 Away from Junction Ambethan Chowk 226 72 1067 257 78 1060 13% 8% -1%
+3 Towards Junction Wada Road – Nashik Road Junction 236 55 650 227 62 599 -4% 14% -8%
+4 Away from Junction Wada Road – Nashik Road Junction 236 55 650 227 62 599 -4% 14% -8%
+5 Towards Junction Shikarpur Junction 405 241 791 401 242 726 -1% 0% -8%
+6 Away from Junction Shikarpur Junction 406 240 791 401 242 726 -1% 1% -8%
+Travel Demand Assessment
+No Direction Location
+Observed PCUs Modelled PCUs % Error
+TRUCK MAV LCV TRUCK MAV LCV TRUCK MAV LCV
+7 Towards Junction Pabal Road – Nashik Road Junction 228 74 697 236 62 618 4% -15% -11%
+8 Away from Junction Pabal Road – Nashik Road Junction 226 74 697 236 62 618 4% -15% -11%
+9 Towards Junction Station Chowk 263 47 805 247 42 674 -6% -11% -15%
+10 Away from Junction Station Chowk 261 47 805 247 42 674 -5% -11% -15%
+11 Towards Junction Saswad Police Chowk 118 36 328 101 30 355 -14% -15% 8%
+12 Away from Junction Saswad Police Chowk 118 36 328 101 30 355 -14% -15% 8%
+13 Towards Junction Uruli Kanchan 312 153 909 354 161 911 13% 5% 0%
+14 Away from Junction Uruli Kanchan 312 153 909 354 161 911 13% 5% 0%
+15 Towards Junction Chakan Chowk 169 8 484 149 8 436 -12% -1% -10%
+16 Away from Junction Chakan Chowk 168 9 484 149 8 436 -11% -15% -10%
+17 Towards Junction Hinjawadi – Pirangut Road 159 13 469 169 11 397 6% -15% -15%
+18 Away from Junction Hinjawadi – Pirangut Road 159 13 468 169 11 397 6% -15% -15%
+21 Towards Junction Kharadi Bypass Junction 200 0 848 171 0 831 -14% 0% -2%
+22 Away from Junction Kharadi Bypass Junction 200 0 848 171 0 831 -14% 0% -2%
+23 Towards Junction Pune University 102 0 563 94 0 544 -8% 0% -3%
+24 Away from Junction Pune University 105 0 563 94 0 544 -10% 0% -3%
+25 Towards Junction Nalstop Chowk 3 0 289 3 0 272 -2% 0% -6%
+26 Away from Junction Nalstop Chowk 3 0 289 3 0 272 -2% 0% -6%
+27 Towards Junction Shimla Office Chowk 54 0 600 45 0 615 -15% 0% 2%
+28 Away from Junction Shimla Office Chowk 54 0 599 45 0 615 -15% 0% 3%
+29 Towards Junction Khadi Masjid Chowk 347 76 1616 334 74 1617 -4% -3% 0%
+30 Away from Junction Khadi Masjid Chowk 348 76 1616 334 74 1617 -4% -3% 0%
+31 Towards Junction Mundhwa Chowk 180 3 722 168 3 708 -6% 6% -2%
+32 Away from Junction Mundhwa Chowk 181 3 722 168 3 708 -7% 6% -2%
+33 Towards Junction Belbaug Chowk 3 0 190 3 0 180 12% 0% -5%
+
+## Table 3-7 (page 179) Private Vehicle Validation Results at Cordons
+Cordon Type Direction
+Observed PCUs Modelled PCUs % Error
+2W Car IPT* 2W Car IPT* 2W Car IPT*
+Outer Cordon
+Towards Pune 5,219 5,514 781 5,057 5,471 860 -3% -1% 10%
+Away from Pune 4,270 6,036 1,414 4,735 5,774 1,248 11% -4% -12%
+Inner Cordon
+Towards Pune 17,041 8,670 3,574 17,907 7,735 3,200 5% -11% -10%
+Away from Pune 18,926 11,266 3,824 18,650 9,831 3,300 -1% -13% -14%
+
+## Table 3-8 (page 179) Private Vehicle Validation Results at Screen-line Locations
+Survey Type Direction
+Observed PCUs Modelled PCUs % Error
+2W Car IPT* 2W Car IPT* 2W Car IPT*
+Screen-line
+North to South 38,208 11,526 14,779 33,820 10,674 13,727 -11% -7% -7%
+South to North 23,941 10,376 12,605 24,953 9,896 11,318 4% -5% -10%
+East to West 91,756 25,980 37,045 88,113 29,408 35,634 -4% 13% -4%
+West to East 73,133 18,514 34,981 74,220 19,750 32,905 1% 7% -6%
+*IPT includes (Auto-Rickshaw and taxi)
+
+## Table 3-9 (page 179) Private Vehicle Validation (Two-wheeler, Car, IPT) Results at Junctions
+No Direction Location
+Observed PCUs Modelled PCUs % Error
+2W Car IPT* 2W Car IPT* 2W Car IPT*
+1 Towards Junction Ambethan Chowk 3,443 1,530 177 3,531 1,737 200 3% 13% 13%
+2 Away from Junction Ambethan Chowk 3,442 1,530 177 3,531 1,737 200 3% 13% 13%
+3 Towards Junction Wada Road – Nashik Road Junction 2,589 1,006 217 2,349 950 226 -9% -6% 4%
+Travel Demand Assessment
+No Direction Location
+Observed PCUs Modelled PCUs % Error
+2W Car IPT* 2W Car IPT* 2W Car IPT*
+4 Away from Junction Wada Road – Nashik Road Junction 2,589 1,006 219 2,349 950 226 -9% -6% 3%
+5 Towards Junction Shikrapur Junction 969 1,286 202 1,074 1,317 190 11% 2% -6%
+6 Away from Junction Shikrapur Junction 968 1,286 206 1,074 1,317 190 11% 2% -7%
+7 Towards Junction Pabal Road – Nashik Road Junction 2,842 1,361 128 2,846 1,196 137 0% -12% 7%
+8 Away from Junction Pabal Road – Nashik Road Junction 2,843 1,361 125 2,846 1,196 137 0% -12% 10%
+9 Towards Junction Station Chowk 3,328 846 544 2,859 737 501 -14% -13% -8%
+10 Away from Junction Station Chowk 3,328 846 542 2,859 737 501 -14% -13% -8%
+11 Towards Junction Saswad Police Chowk 3,251 940 154 3,251 1,022 167 0% 9% 8%
+12 Away from Junction Saswad Police Chowk 3,252 940 158 3,251 1,022 167 0% 9% 6%
+13 Towards Junction Uruli Kanchan 3,224 982 158 2,848 1,111 141 -12% 13% -11%
+14 Away from Junction Uruli Kanchan 3,224 982 158 2,848 1,111 141 -12% 13% -11%
+15 Towards Junction Chakan Chowk 1,289 400 52 1,434 330 44 11% -15% -14%
+16 Away from Junction Chakan Chowk 1,287 400 52 1,434 330 44 11% -15% -14%
+17 Towards Junction Hinjawadi – Pirangut Road 2,306 869 122 1,918 820 106 -15% -6% -13%
+18 Away from Junction Hinjawadi – Pirangut Road 2,304 869 121 1,918 820 106 -15% -6% -12%
+21 Towards Junction Kharadi Bypass Junction 8,208 4,650 2,053 7,160 4,703 1,725 -13% 1% -15%
+22 Away from Junction Kharadi Bypass Junction 8,208 4,650 2,053 7,160 4,703 1,725 -13% 1% -15%
+23 Towards Junction Pune University 12,785 6,399 2,816 13,486 6,896 2,963 5% 8% 5%
+24 Away from Junction Pune University 12,783 6,399 2,814 13,486 6,896 2,963 5% 8% 5%
+25 Towards Junction Nalstop Chowk 7,978 2,776 4,991 7,367 2,693 5,027 -8% -3% 1%
+26 Away from Junction Nalstop Chowk 7,978 2,776 4,991 7,367 2,693 5,027 -8% -3% 1%
+27 Towards Junction Shimla Office Chowk 11,061 5,204 7,405 9,742 4,771 7,070 -12% -8% -5%
+
+## Table 3-10 (page 183) Public Transport (Bus, Metro, Suburban and Share Auto) Validation Results at Cordon
+No Cordon Type Direction Observed PT Passengers Modelled PT Passengers % Error
+1 Outer Cordon
+Towards Pune 7,773 7,826 1%
+Away from Pune 8,209 8,119 -1%
+2 Inner Cordon
+Towards Pune 11,460 12,978 13%
+Away from Pune 11,825 12,577 6%
+
+## Table 3-11 (page 183) Public Transport (Bus, Metro, Suburban & Share Auto) Validation Results at Screen line
+No Cordon Type Direction Observed PT Passengers Modelled PT Passengers % Error
+1 Outer Cordon
+North to South 17,864 15,960 -11%
+South to North 15,608 15,379 -1%
+2 Inner Cordon
+East to West 27,680 26,207 -5%
+West to East 26,052 26,527 2%
+
+## Table 3-12 (page 183) Public Transport Validation Results at Junctions
+No Direction Location Observed PT Passengers Modelled PT Passengers % Error
+1 Towards Junction Ambethan Chowk 3,038 3,174 4%
+2 Away from Junction Ambethan Chowk 3,018 2,959 -2%
+3 Towards Junction Wada Road – Nashik Road Junction 2,041 2,334 14%
+4 Away from Junction Wada Road – Nashik Road Junction 2,048 2,317 13%
+5 Towards Junction Shikrapur Junction 2,033 1,924 -5%
+Travel Demand Assessment
+No Direction Location Observed PT Passengers Modelled PT Passengers % Error
+6 Away from Junction Shikrapur Junction 2,033 1,925 -5%
+7 Towards Junction Pabal Road – Nashik Road Junction 2,332 2,405 3%
+8 Away from Junction Pabal Road – Nashik Road Junction 2,316 2,425 5%
+9 Towards Junction Station Chowk 2,101 2,414 15%
+10 Away from Junction Station Chowk 2,118 2,449 15%
+11 Towards Junction Saswad Police Chowk 1,681 1,878 12%
+12 Away from Junction Saswad Police Chowk 1,689 1,919 14%
+13 Towards Junction Uruli Kanchan 1,619 1,610 -1%
+14 Away from Junction Uruli Kanchan 1,608 1,610 0%
+15 Towards Junction Chakan Chowk 13 11 -19%
+16 Away from Junction Chakan Chowk 14 13 -8%
+17 Towards Junction Hinjawadi – Pirangut Road 862 762 -12%
+18 Away from Junction Hinjawadi – Pirangut Road 849 762 -10%
+21 Towards Junction Kharadi Bypass Junction 5,766 5,281 -8%
+22 Away from Junction Kharadi Bypass Junction 5,762 5,323 -8%
+23 Towards Junction Pune University 5,101 5,369 5%
+24 Away from Junction Pune University 5,083 5,464 8%
+25 Towards Junction Nalstop Chowk 5,922 5,475 -8%
+26 Away from Junction Nalstop Chowk 5,911 5,473 -7%
+27 Towards Junction Shimla Office Chowk 9,110 8,791 -3%
+28 Away from Junction Shimla Office Chowk 9,105 8,874 -3%
+29 Towards Junction Khadki Masjid Chowk 1,263 1,395 10%
+30 Away from Junction Khadki Masjid Chowk 1,275 1,411 11%
+31 Towards Junction Mundhwa Chowk 2,469 2,204 -11%
+32 Away from Junction Mundhwa Chowk 2,485 2,204 -11%
+33 Towards Junction Belbaug Chowk 2,354 2,227 -5%
+34 Away from Junction Belbaug Chowk 2,354 2,191 -7%
+35 Towards Junction Bopodi Junction 8,070 7,883 -2%
+36 Away from Junction Bopodi Junction 8,061 7,833 -3%
+37 Towards Junction Khadki Police Chowk 5,156 5,283 2%
+38 Away from Junction Khadki Police Chowk 5,128 5,285 3%
+39 Towards Junction Dhole Patil Chowk 5,808 5,277 -9%
+40 Away from Junction Dhole Patil Chowk 5,831 5,337 -8%
+41 Towards Junction Shivaji Chowk 6,621 7,581 15%
+42 Away from Junction Shivaji Chowk 6,626 7,653 15%
+43 Towards Junction Bhumkar Chowk 2,797 3,081 10%
+44 Away from Junction Bhumkar Chowk 2,786 3,061 10%
+45 Towards Junction Nashik Road Spine Road Junction 3,845 4,072 6%
+
+## Table 3-13 (page 186) Trip End Model
+No. Area Equation R2 Value F-Value T-Value % Error
+Trip Production
+1 Urban Area 413.389 + 0.105*Population 0.71 139 1.79, 14.44 -7%
+2 Rural Area 56.207 + 0.037* Population + 4498.13*Special Zone# 0.68 65 0.44, 7.14, 9.1 -10%
+Trip Attraction
+1 Urban Area 402.005 + 0.241*Employment 0.72 155 2.13, 17.56 -4%
+2 Rural Area 581.118 + 0.072*Emp-2024 + 407.6*Special Zone# 0.83 186 3.74, 5.36, 0.15 -10%
+# Special Zones include Hinjawadi, Bhorivadi, Gandhi Nagar & Bavdhan
+TRIP DISTRIBUTION AND MODE CHOICE FUNCTION
+
+## Table 3-14 (page 187) Mode Wise Calibrated Parameters for Trip Distribution & Mode Choice
+Mode Type K α β
+TW 14.5 0.03 21
+Car 5.5 0.05 10
+IPT (Auto & Taxi) 7.75 0.02 8.5
+Public Transport 4 0.04 17
+GENERALISED COST ESTIMATION
+
+## Table 3-15 (page 187) Mode wise Vehicle Operating Cost (VOC) (Rs. per Km) for Base Year
+Mode Rs./km
+Two Wheeler 2.22
+Car 6.38
+Bus/ Train/ Auto/ Taxi Actual Fare
+Travel Demand Assessment
+
+## Table 3-16 (page 188) Mode wise Value of Travel Time (VOT) (Rs. per minute) for Base Year
+Mode Rs. per minute
+Two Wheeler 2.13
+Car 3.22
+Auto 2.27
+Bus 1.87
+Taxi 2.96
+BASE YEAR TRAVEL CHARACTERISTICS
+
+## Table 3-17 (page 189) Comparison of Observed and Estimated Travel Characteristics
+Mode Type
+Mode share Average Trip Length (in km)
+Observed (%) Estimated (%) Observed Estimated % Error
+Two-Wheeler 49% 49% 10.5 10.4 -1%
+Car 22% 22% 11.0 11.3 3%
+IPT (Auto and Taxi) 17% 17% 8.0 8.3 4%
+Public Transport 13% 13% 12.0 12.2 2%
+The comparison of trip length distribution is presented in Figure 3-7.
+Figure 3-7 | Comparison of Trip Length Distribution
+
+## Table 3-18 (page 190) Base Year (2024) Travel Characteristics
+Travel Characteristics Year-2024
+Trips Assigned in Peak Hour (excluding external trips)
+Total 10,35,830
+PMC 5,03,640
+PCMC 3,81,629
+Daily Trips (excluding external trips) 1,07,89,895
+Private Vehicle Trips (Passenger Trips) 7,17,548 (70%)
+IPT Vehicle Trips (Passenger Trips) 1,80,360 (17%)
+Public Transport Trips (Passenger Trips) 1,37,922 (13%)
+Average Trip Length in km 8.7
+Average Network Speed in Kmph 25
+Vehicle Kilometres in PCU-km (Excluding PT) in Lakhs 4,509
+Passenger Kilometres (Public Transport) in Lakhs 1,387
+Figure 3-8 | Base Year (2024) – PCU Flows Diagram
+Travel Demand Assessment
+Figure 3-9 | Base Year(2024) – Public Transit Passenger Flow Diagram
+Figure 3-10 | Base Year(2024) – Desire Line Diagram (All Modes)
+
+## Table 3-19 (page 193) Travel Characteristics for Base Year and BAU Scenario (2054)
+No. Travel Characteristics Base Year (2024) BAU (2034) BAU (2044) BAU (2054)
+1 Trips Assigned in Peak Hour (excluding external trips)
+Total 10,35,830 12,95,124 15,93,613 21,04,358
+PMC 5,03,640 5,79,577 6,65,683 8,62,031
+PCMC 3,81,629 5,37,434 7,22,667 9,72,851
+2 Daily Trips (excluding external trips) 1,07,89,895 1,34,90,875 1,66,00,135 2,19,20,395
+3 Private Vehicle Share (%) 70% 72% 72% 73%
+4 Public Transport Share (%) 13% 7% 5% 3%
+5 Intermediate Public Transport Share (%) 17% 21% 23% 24%
+6 Average Network speed in KMPH 25.2 22.5 21.2 19.7
+7 Average Trip Length in Km 8.7 10.7 9.8 8.9
+8 PCU-Km (Private Vehicles) in Lakhs 4,509 5,968 7,665 9,353
+9 Pass-Km (Public Transport) in Lakhs 1,387 1,124 767 469
+10 Emission in Tonnes per day 132 187 243 330
+
+## Table 3-20 (page 198) Travel Characteristics for BAU Scenario and SUT- Option 1
+No. Travel Characteristics BAU (2054) SUT (2054) – Option 1
+1 Trips Assigned in Peak Hour (excluding external trips)
+Total 21,04,358 21,04,358
+PMC 8,62,031 8,62,031
+PCMC 9,72,851 9,72,851
+2 Daily Trips (excluding external trips) 2,19,20,395 2,19,20,395
+3 Private Vehicle Share (%) 73% 59%
+4 Public Transport Share (%) 3% 34%
+5 Intermediate Public Transport Share (%) 24% 7%
+6 Average Network speed in KMPH 19.7 23.0
+7 Average Trip Length in Km 8.9 9.1
+8 PCU-Km (Private Vehicles) in Lakhs 9,353 6,093
+9 Pass-Km (Public Transport) in Lakhs 469 9,352
+10 Emission in Tonnes per day 330 300
+ In SUT option-1 scenario, Public Transport Augmentation, Improving Operational Efficiency,
+Multi-Modal Integration, Augmented Road Network and Normal Land Use were considered.
+ The share of private vehicles and IPT decreased from 73% in BAU scenario to 59% in SUT
+option-1 scenario in the horizon year 2054.
+ The share of public transport increased from 3% in BAU scenario to 34% in SUT option-1
+scenario in the horizon year 2054.
+ Average network speed increased from 19.7 kmph in BAU scenario to 23.0 kmph in SUT option-1
+scenario in the horizon year 2054.
+ Vehicular pollutant emissions decreased from 330 tonnes per day in BAU scenario to 300 tonnes
+per day in SUT option-1 scenario in the horizon year 2054.
+Option 2 | Comprehensive Mobility Strategy: Public Transport Augmentation + Improving
+Operational Efficiency + Multi Modal Integration + Augmented Road Network + TOD Scenario +
+Travel Demand Management (Strategies 1, 2, 3, 4, 5 and 6)
+
+## Table 3-21 (page 198) Travel Characteristics for BAU Scenario and SUT- Option 2
+No. Travel Characteristics BAU (2054) SUT (2054) – Option 2
+1 Trips Assigned in Peak Hour (excluding external trips)
+Total 21,04,358 21,04,358
+PMC 8,62,031 8,62,031
+PCMC 9,72,851 9,72,851
+2 Daily Trips (excluding external trips) 2,19,20,395 2,19,20,395
+3 Private Vehicle Share (%) 73% 36%
+Travel Demand Assessment
+No. Travel Characteristics BAU (2054) SUT (2054) – Option 2
+4 Public Transport Share (%) 3% 61%
+5 Intermediate Public Transport Share (%) 24% 3%
+6 Average Network speed in KMPH 19.7 27.2
+7 Average Trip Length in Km 8.9 6.8
+8 PCU-Km (Private Vehicles) in Lakhs 9,353 1,863
+9 Pass-Km (Public Transport) in Lakhs 469 18,372
+10 Emission in Tonnes per day 330 238
+ In SUT option-2 scenario, Public Transport Augmentation, Improving Operational Efficiency,
+Multi-Modal Integration, Augmented Road Network, Transit-Oriented Development and Travel
+Demand Management strategies were considered.
+ The share of private vehicles and IPT decreased from 73% in BAU scenario to 36% in SUT
+option-2 scenario in the horizon year 2054.
+ The share of public transport increased from 3% in BAU scenario to 61% in SUT option-2
+scenario in the horizon year 2054.
+ Average network speed increased from 19.7 kmph in BAU scenario to 27.2 kmph in SUT option-2
+scenario in the horizon year 2054.
+ Vehicular pollutant emissions decreased from 330 tonnes per day in BAU scenario to 238 tonnes
+per day in SUT option-2 scenario in the horizon year 2054.
+The PCU flow diagram and map showing V/C ratio for SUT scenarios are shown from Figure 3-14 to
+Figure 3-17. Table 3-22 presents the scenario comparison of trips for the Base Year with the horizon
+year for Business as Usual scenario and Sustainable Urban Transport Scenario.
+
+## Table 3-22 (page 199) Scenario Comparison
+No. Travel Characteristics Base Year (2024) BAU (2054) SUT (2054) – Option 1 SUT (2054) – Option 2
+1
+Trips Assigned in Peak Hour
+(excluding external trips)
+Total 10,35,830 21,04,358 21,04,358 21,04,358
+PMC 5,03,640 8,62,031 8,62,031 8,62,031
+PCMC 3,81,629 9,72,851 9,72,851 9,72,851
+2 Daily Trips (excluding external trips) 1,07,89,895 21,05,358 2,19,20,395 2,19,20,395
+3 Private Vehicle Share (%) 70% 73% 59% 36%
+4 Public Transport Share (%) 13% 3% 34% 61%
+5 Intermediate Public Transport Share (%) 17% 24% 7% 3%
+6 Average Network speed in KMPH 25.2 19.7 23.0 27.2
+7 Average Trip Length in Km 8.7 8.9 9.1 6.8
+8 PCU-Km (Private Vehicles) in Lakhs 4,509 9,353 6,093 1,863
+9 Pass-Km (Public Transport) in Lakhs 1,387 469 9,352 18,372
+10 Emission in Tonnes per day 132 330 300 238
+Travel Demand Assessment
+3.2.4 | TECHNOLOGY TRANSITIONS UNDER A LOW CARBON SCENARIO
+The new technological improvement and intelligent transport systems are to be considered and
+
+## Table 3-23 (page 200) Travel Characteristics for Base Year and BAU Scenario (2054)
+No. Scenario
+Emission in Tonnes per Day (includes CO, VOC, HCNOx, PM2.5 and NOx)
+Base Year (2024) 2034 2044 2054
+1 BAU Scenario 132 187 243 330
+2 SUT Option-1 Scenario 132 172 227 300
+3 SUT Option-2 Scenario 132 168 189 238
+Travel Demand Assessment
+Figure 3-14 | Horizon Year (2054) - PCU Flows for SUT Option-1 Scenario
+
+## Table 3-24 (page 205) Comparison of Existing and SUT Scenario Service Level Benchmarks
+
+## Table 3-25 (page 205) Comparison of Travel Characteristics of Pune with other cities
+Parameter Pune# Mumbai* Delhi* Kolkata* Chennai* Bengaluru* Hyderabad* Ahmedabad*
+Public Transport
+Share (%) 13% 78% 54% 77% 47% 42% 40% 33%
+PCTR (All) 1.32 1.79 1.48 1.49 1.59 1.48 1.26 1.46
+Average Trip
+length in Km by
+Car
+8.54 13.95 12.74 4.82 15.52 13.71 13.05 10.07
+CO2 Emissions
+(Kg/trip/day) 0.17 0.05 0.12 0.05 0.19 0.19 0.23 0.13
+
+## Table 3-26 (page 206) Mobility Indicators for BAU and Sustainable Transport Scenarios
+No. Mobility Indicator Base Year BAU Scenario Sustainable Transport Scenario
+1 Presence of Organized Public Transport System in Urban Area (%) 63% 63% 100%
+2 Extent of Supply Availability of Public Transport 0.28 0.14 0.50
+3 % of Fleet as per Urban Bus specification 77% 77% 100%
+4 Percentage of City Covered (%) by Footpaths 10.6% 10.6% 20%
+5 % of Network Covered by NMT facilities 0.91% 0.91% 19%
+6 Average speed of Personal Vehicles (Kmph) 25.0 19.7 27.2
+7 % network with exclusive ROW for transit 9% 24% 48%
+8 Availability of Passenger Information System 28% 45% 75%
+GOALS AND TARGETS ACHIEVED
+
+## Table 3-27 (page 206) Sustainable Transport Goals and Targets Achieved
+Goal Target Achieved Target Year
+Mode share
+Increasing the public transport share to
+50% in 30 years.
+61% achieved in SUT- Option2 scenario
+in the year 2054 30 years
+Walking and cycling should account for
+35% of all person trips*
+Walking and cycling would account for
+35% of all person trips* 10 years
+Population
+with
+Access to
+Public
+Transport
+80% of the population in the city should be
+within a walk-able distance of 500m from a
+basic public transport service with a
+frequency of at least 12 buses/ hour.
+83% of the population in the city would
+be within a walk-able distance of 500m
+from a basic public transport service with
+a frequency of at least 12 buses/ hour.
+5 years
+50% of the population in the city should be
+within a walk-able distance of 500m from
+its mass rapid transit network.
+51% of the population in the city would
+be within a walk-able distance of 500m
+from its mass rapid transit network.
+10 years
+Jobs near
+transit
+At least 60% of jobs in the city should be
+within a walk-able distance of 500m from a
+basic public transport service with a
+frequency of at least 12 buses/ hour.
+At least 66% of jobs in the city would be
+within a walk-able distance of 500m from
+a basic public transport service with a
+frequency of at least 12 buses/ hour.
+5 years
+At least 40% of jobs in the city should be
+within a walkable distance of 500m from
+its mass rapid transit network.
+At least 48% of jobs in the city would be
+within a walkable distance of 500m from
+its mass rapid transit network.
+10 years
+Parking
+On-street parking on arterial/sub-arterial
+roads shall be based on parking fees.
+ Phase-1: 30% of the roads
+Targets could be achieved by enforcing
+the parking management measures as
+proposed in mobility management
+measures of section 4.7 of Chapter-4.
+5 years
+10 years
