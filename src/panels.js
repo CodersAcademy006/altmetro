@@ -192,8 +192,16 @@ const gradeTxt = g => (ST.grades.find(x => x[0] === g) || [])[2] || '';
 const terminalOrBig = hid => { const H = M.H[hid], ends = H.plats.some(x => { const p = M.P[x], L = M.lineById[p.line]; return p.k === 0 || p.k === L.stations.length - (L.loop ? 2 : 1); }); return ends || new Set(H.plats.map(x => M.P[x].line)).size > 1; };   // an end of a line, or an interchange
 function role(hid) { const H = M.H[hid], d = Math.hypot((H.lat - M.centre[0]) * 110.574, (H.lng - M.centre[1]) * 111.32 * Math.cos(M.centre[0] * Math.PI / 180));
   return terminalOrBig(hid) || d > 14 ? 'Park-and-ride station: an end, an interchange or far from the centre' : 'City station: walk, bus or drop-off'; }
+// a pack with bus routes near its stations but no walking grade
+function busesOnly(hid) {
+  const H = M.H[hid], f = ST && [H.name, ...H.plats.map(x => M.P[x].name)].map(n => ST.stations[n]).find(x => x?.allRoutes);
+  if (!f) return '';
+  return h`<div class="sec" id="access-st"><h3>Getting to the station</h3><div class="kv"><span>Nearby bus routes (busiest, not designated feeders)</span><b>${f.feeders?.length ? f.feeders.join(', ') : 'None within 400 m'}</b>
+    ${f.busTrips != null ? h`<span>All bus trips stopping within 400 m</span><b>${fmt.n(f.busTrips)} a weekday</b>` : ''}</div>
+    <p class="note">${ST.method}</p><p class="note">${ST.notes.join(' ')}</p>${sources({ sources: ST.sources.map(x => x[1]) })}</div>`;
+}
 function stationAccess(hid) {
-  const f = stationFacts(hid); if (!f) return '';
+  const f = stationFacts(hid); if (!f) return busesOnly(hid);
   const lines = new Set(M.H[hid].plats.map(x => M.P[x].line)), openNow = [...lines].some(id => M.lineById[id].cat === 'open');
   const park = f.parkNone ? `None${f.parkNoneSrc ? ` (${f.parkNoneSrc})` : ''}` : f.parkTwBm != null ? `${fmt.n(f.parkTwBm)} two-wheelers${f.parkCarBm >= 0 ? `, ${fmt.n(f.parkCarBm)} cars` : ''} (${f.parkSrc})` : f.parkTwProp != null ? `Proposed: ${fmt.n(f.parkTwProp)} two-wheelers${f.parkCarProp ? `, ${fmt.n(f.parkCarProp)} cars` : ''} ${f.parkPropSrc ? ` (${f.parkPropSrc})` : ' (proposed)'}` : openNow ? 'Not listed by BMRCL' : 'Not announced';
   const osm = [f.parkCar ? `${f.parkCar} for cars` : '', f.parkTw ? `${f.parkTw} for two-wheelers` : '', f.parkBike ? `${f.parkBike} for cycles` : ''].filter(Boolean).join(', ');

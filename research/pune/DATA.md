@@ -15,7 +15,7 @@
 | Jobs per resident, trip length, mode split, value of time, train capacity | Pune CMP, October 2024 | base year 2024 | mobility-plan.md, used |
 | Extension costs | project reports on punemetrorail.org | July 2022 prices and later | costs.md, used |
 | Purple and Aqua fare slabs | Pune-Metro-GTFS (official fare chart) | feed of 27 Nov 2026 | used |
-| Buses near each station | github.com/croyla/pmpml-gtfs (MIT-0) | valid 14 Nov 2026 to 13 May 2027 | cities/pune/stations.json, not yet shown in the app |
+| Buses near each station | github.com/croyla/pmpml-gtfs (MIT-0) | valid 14 Nov 2026 to 13 May 2027 | cities/pune/stations.json, shown in each station panel |
 
 ## Found, not yet used
 | Data | Source | Date of data |
