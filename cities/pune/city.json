@@ -1,0 +1,202 @@
+{
+ "format": 1,
+ "id": "pune",
+ "name": "Pune",
+ "test": true,
+ "brand": {
+  "title": "Pune Metro (rough draft)",
+  "tagline": "Real lines, placeholder people and jobs",
+  "pageTitle": "Pune Metro simulator: rough draft",
+  "description": "A rough draft. People, jobs and ridership results are not real.",
+  "logo": [
+   "#7B2D8E",
+   "#00AEEF",
+   "#F91C91",
+   "#f2a03d"
+  ],
+  "railName": "metro",
+  "subName": "local train",
+  "subTrain": "local train",
+  "disclaimer": "Draft. Lines and fares are real; people, jobs and road times are placeholders. Quote no number.",
+  "attribution": "Lines: Pune-Metro-GTFS (ODbL)"
+ },
+ "map": {
+  "center": [
+   73.84,
+   18.545
+  ],
+  "zoom": 11.2,
+  "minZoom": 9,
+  "maxZoom": 16
+ },
+ "centre": [
+  18.5196,
+  73.8553
+ ],
+ "units": {
+  "numbers": "indian",
+  "currency": "₹",
+  "costUnit": "cr",
+  "costUnitValue": 10000000
+ },
+ "baseYear": 2026,
+ "par": {
+  "tripRate": 0.9,
+  "targetTripKm": 9,
+  "maxDensity": 30000,
+  "metroKmh": 32,
+  "trainCapacity": 975,
+  "newHeadway": 7,
+  "feederCostKm": 0.25,
+  "privCostKm": 0.2,
+  "busCostKm": 0.08,
+  "vot": 150,
+  "freeFlowKmh": 45,
+  "peakKmh": 24,
+  "outerKmh": 38,
+  "outerFreeKmh": 70,
+  "subKmh": 50,
+  "subHeadway": 20,
+  "subTrainCapacity": 900,
+  "gridCo2": 0.7,
+  "vehicles": [
+   {
+    "key": "scooter",
+    "label": "two-wheeler",
+    "share": 0.7,
+    "occ": 1.2,
+    "co2": 40,
+    "pm": 0.02,
+    "nox": 0.2
+   },
+   {
+    "key": "car",
+    "label": "car",
+    "share": 0.3,
+    "occ": 1.4,
+    "co2": 160,
+    "pm": 0.02,
+    "nox": 0.3
+   }
+  ],
+  "busCo2Pkm": 25,
+  "cityCo2TPerDay": 5000,
+  "cityPmKgPerDay": 900,
+  "cityNoxKgPerDay": 9000
+ },
+ "fares": {
+  "metro": {
+   "slabs": [
+    [
+     2,
+     12
+    ],
+    [
+     4,
+     25
+    ],
+    [
+     8,
+     37
+    ],
+    [
+     12,
+     43
+    ],
+    [
+     18,
+     49
+    ],
+    [
+     null,
+     62
+    ]
+   ],
+   "index": 1,
+   "label": "₹10 to ₹62"
+  }
+ },
+ "calibration": {
+  "lines": [
+   "purple",
+   "aqua"
+  ],
+  "privateShare": 0.8,
+  "periodLabel": "1 to 3 Dec 2026, line totals only",
+  "tripSource": "assumed"
+ },
+ "groups": [],
+ "presets": [
+  [
+   "Today",
+   []
+  ]
+ ],
+ "budget": {
+  "options": [
+   [
+    0,
+    "No limit"
+   ]
+  ],
+  "start": 0
+ },
+ "rating": {
+  "strongRpk": 0.4,
+  "strongCost": 30000,
+  "weakRpk": 0.15,
+  "weakCost": 90000
+ },
+ "grade": {
+  "densityShare": 0.45,
+  "valueCost": 40000
+ },
+ "missions": [],
+ "traffic": {
+  "mix": {
+   "scooter": 0.2,
+   "car": 0.72,
+   "bus": 0.08
+  },
+  "busiest": 120000
+ },
+ "world": {
+  "parking": {
+   "max": 100,
+   "step": 5
+  }
+ },
+ "areas": {
+  "central": "The centre",
+  "north": "North",
+  "south": "South",
+  "east": "East",
+  "west": "West",
+  "outside": "Outside the city",
+  "not-here": "I do not live here"
+ },
+ "about": {
+  "real": [
+   [
+    "Lines, stations, train gaps and fares.",
+    "Pune-Metro-GTFS, ODbL."
+   ]
+  ],
+  "estimated": [
+   [
+    "People, jobs and road times.",
+    "Placeholders made from distances in scripts/make-pune-city.mjs."
+   ]
+  ],
+  "limits": [
+   "No number from this draft is a fact about Pune."
+  ],
+  "sources": [
+   [
+    "Lines and fares",
+    "Pune-Metro-GTFS",
+    "https://github.com/TracksideTransport/Pune-Metro-GTFS"
+   ]
+  ]
+ }
+}
