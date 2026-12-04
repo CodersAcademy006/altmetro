@@ -62,6 +62,17 @@ access measures, money accounts (annual report is company-wide, includes Nagpur)
 Per-line, per-station and crowding results. Purple + Aqua are fitted only as one network total; with Pink on, the model puts
 Pink at about 2.25 lakh a day against 40,000 to 50,000 in press reports.
 
+## Line split check (found 4 Dec 2026, from ridership-daily.csv, median weekday)
+| | Purple | Aqua | Both |
+|---|---|---|---|
+| Counted, 1 Oct to 3 Nov 2026 (before Pink) | 106,399 | 138,334 | 246,719 |
+| Counted, 4 Nov to 3 Dec 2026 (Pink open in part) | 116,610 | 135,613 | 253,194 |
+| Model boardings, Pink off | 233,288 | 77,699 | 248,474 journeys |
+| Model boardings, Pink on | 241,962 | 128,757 | 442,654 journeys (Pink 225,486) |
+
+Medians are taken column by column, so lines need not add up to the total. Model boardings count a change twice, so they are not the same unit as the counted rides.
+The model has the busier line the wrong way round. The pack also has all 23 Pink stations open; press reports say fewer (17 from 4 Nov, 19 from 25 Nov 2026, not checked with the operator).
+
 ## City tables from the mobility plan (cmp-tables.txt, 103 tables, extracted by script, unchecked)
 People, jobs, income, vehicle ownership, trips, land use, PMPML and state bus riders, rail commuters, vehicle registrations,
 accidents, road length by width/lanes/footpath, traffic counts, speeds, parking, pedestrians, bus terminals, air quality.
