@@ -6,7 +6,7 @@
 | Open lines, stations, shapes, train gaps, fares | github.com/TracksideTransport/Pune-Metro-GTFS v2026.11.27.2 | released 27 Nov 2026 | ODbL |
 | People, ~540 m cells | Meta/CIESIN HRSL general population v1.5, "latest" file | model estimate, not a census count; base imagery and census are years older | CC BY 4.0 |
 | Roads, land use, workplaces, extension stations | OpenStreetMap, Geofabrik western-zone extract 261203 | 3 Dec 2026 | ODbL |
-| Purple + Aqua riders a day (fit target 2,56,871) | punemetrorail.org/Daily-Ridership-Bits | 1 to 3 Dec 2026 | official page |
+| Purple + Aqua riders a day (first fit target, replaced, see below) | punemetrorail.org/Daily-Ridership-Bits | 1 to 3 Dec 2026 | official page |
 | Extension status | Wikipedia, "Pune Metro" | read 4 Dec 2026, not checked with Maha Metro | |
 
 ## Added later on 4 Dec 2026
@@ -45,9 +45,22 @@ one station constant for all stations; extension shapes (straight lines).
     node scripts/make-pune-city.mjs <Pune-Metro-GTFS/gtfs>
     node scripts/calibrate.mjs pune && node scripts/fit-pune.mjs
 
+## Added to the pack after the first pass (4 Dec 2026)
+| Data | Source | Date of data | Where |
+|---|---|---|---|
+| Six counted roads (daily vehicles, both ways split equally) | Pune CMP table 2-43; road shapes OpenStreetMap | counts as given in the October 2024 plan | corridors.json, data.json. Road to count match set by hand; quality C |
+| Station walking grades, 72 station names | OpenStreetMap extract | 3 Dec 2026 | stations.json, scripts/build_walk.py + pune_stations.py |
+| Trees: PCMC to Nigdi 258 (PDF p.120; draft and one annex 154), Swargate to Katraj 175 (PDF p.124; draft 69) | Maha Metro environment reports | read 4 Dec 2026 | nature.json |
+| Trees on the two Aqua extensions | estimate, 100 per km (rate from Bengaluru) | not a Pune count | nature.json |
+| Lakes, drains | OpenStreetMap, against straight lines | 3 Dec 2026 | nature.json, rough |
+
 ## Bengaluru pack parts that Pune does not have yet
-Suburban rail line in the model (no ridership figure found for Pune-Lonavala), road works layer, nature cost layer,
-hourly loads (not public), walking grades, access measures, money accounts (annual reports downloaded, not mined).
+Suburban rail line (no ridership figure found for Pune-Lonavala), road works layer, hourly loads (not public),
+access measures, money accounts (annual report is company-wide, includes Nagpur).
+
+## Do not quote yet
+Per-line, per-station and crowding results. Purple + Aqua are fitted only as one network total; with Pink on, the model puts
+Pink at about 2.25 lakh a day against 40,000 to 50,000 in press reports.
 
 ## City tables from the mobility plan (cmp-tables.txt, 103 tables, extracted by script, unchecked)
 People, jobs, income, vehicle ownership, trips, land use, PMPML and state bus riders, rail commuters, vehicle registrations,
